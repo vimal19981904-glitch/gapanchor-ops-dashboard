@@ -28,6 +28,8 @@ export interface TranscriptRecord {
   interestTier: 'High' | 'Medium' | 'Low';
   nextAction: string;
   whatsappDraft?: string | null;
+  contactStatus?: string;
+  isConverted?: boolean;
   source: 'database_call' | 'local_file';
 }
 
@@ -113,6 +115,8 @@ export async function getTranscriptKnowledgeSnapshot(forceRefresh = false): Prom
       const candidateName = call.enquiry?.participantName || 'Candidate';
       const course = call.clientNeed || call.enquiry?.trainingType || call.enquiry?.topic || 'Supply Chain Training';
       const interestTier = evaluateInterestTier(call.score, call.timeline, call.budget);
+      const contactStatus = call.enquiry?.contactStatus || 'Active';
+      const isConverted = ['converted', 'enrolled'].includes(contactStatus.trim().toLowerCase());
 
       records.push({
         id: call.id,
@@ -137,6 +141,8 @@ export async function getTranscriptKnowledgeSnapshot(forceRefresh = false): Prom
         interestTier,
         nextAction: call.nextAction || 'Follow up with curriculum & batch schedule',
         whatsappDraft: call.whatsappDraft,
+        contactStatus,
+        isConverted,
         source: 'database_call',
       });
     }
@@ -253,6 +259,8 @@ export async function getTranscriptKnowledgeSnapshot(forceRefresh = false): Prom
     leadId: r.enquiryId,
     candidate: r.candidateName,
     course: r.course,
+    contactStatus: r.contactStatus || 'Active',
+    isConverted: Boolean(r.isConverted),
     score: `${r.score}/10`,
     interestTier: r.interestTier,
     duration: `${r.durationMinutes}m`,

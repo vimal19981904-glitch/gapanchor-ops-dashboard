@@ -1692,13 +1692,22 @@ export function evaluateAllCandidatesPriorities(
   prompt: string,
   leads: ComprehensiveLeadProfile[]
 ): { answer: string; actionAdvice: string; matchedIds: string[]; recommendedFilter: string } {
-  const p = prompt.toLowerCase();
+  const isConvertedStatus = (status?: string | null) =>
+    ['converted', 'enrolled'].includes((status || '').trim().toLowerCase());
 
-  const candidatesWithCallsOrTranscripts = leads
-    .filter((l) => (typeof l.score === 'number' && l.score >= 5) || l.transcriptSummary || (l.notes && l.notes.length > 10))
+  const unconvertedCandidates = leads
+    .filter(
+      (l) =>
+        !isConvertedStatus(l.contactStatus) &&
+        ((typeof l.score === 'number' && l.score >= 5) || l.transcriptSummary || (l.notes && l.notes.length > 10))
+    )
     .sort((a, b) => (b.score || 0) - (a.score || 0));
 
-  if (candidatesWithCallsOrTranscripts.length === 0) {
+  const convertedWithTranscriptOrNotes = leads.filter(
+    (l) => isConvertedStatus(l.contactStatus) && (l.transcriptSummary || (l.notes && l.notes.length > 10))
+  );
+
+  if (unconvertedCandidates.length === 0 && convertedWithTranscriptOrNotes.length === 0) {
     return {
       answer: 'I have analyzed our operational database, boss. No high-urgency candidate evaluations are currently recorded.',
       actionAdvice: 'Sync Teams transcripts or import recent enquiries to populate intelligence records.',
@@ -1707,28 +1716,35 @@ export function evaluateAllCandidatesPriorities(
     };
   }
 
-  const tier1 = candidatesWithCallsOrTranscripts.filter((c) => (c.score || 0) >= 8);
-  const tier2 = candidatesWithCallsOrTranscripts.filter((c) => (c.score || 0) >= 6 && (c.score || 0) < 8);
+  const tier1 = unconvertedCandidates.filter((c) => (c.score || 0) >= 8);
+  const tier2 = unconvertedCandidates.filter((c) => (c.score || 0) >= 6 && (c.score || 0) < 8);
 
-  const matchedIds = [...tier1, ...tier2].map((c) => c.id);
+  const matchedIds = [...tier1, ...tier2, ...convertedWithTranscriptOrNotes].map((c) => c.id);
+  const convertedNote =
+    convertedWithTranscriptOrNotes.length > 0
+      ? ` Also note that ${convertedWithTranscriptOrNotes.slice(0, 2).map((c) => c.name).join(' and ')} ${convertedWithTranscriptOrNotes.length === 1 ? 'is' : 'are'} already converted, though transcript notes should still be checked and closed out.`
+      : '';
 
   let answer = '';
   let actionAdvice = '';
 
   if (tier1.length >= 2) {
-    const c1 = tier1[0];
-    const c2 = tier1[1];
-    answer = `Based on a comprehensive review of all call transcripts, notes, and scoring metrics, our top priority candidates are Arya Suriyanarayanan [${c1.leadCode}] and Bhuvanesh, both scoring 9 out of 10 in Manhattan WMS, along with Shorya Garg at 8 out of 10 in Blue Yonder.`;
-    actionAdvice = `Prioritize Arya Suriyanarayanan [${c1.leadCode}] and Bhuvanesh for enrollment confirmation, and deliver syllabus breakdown to Shorya Garg.`;
+    const topNames = tier1.slice(0, 3).map((c) => `${c.name} in ${c.course} (${c.score} out of 10)`).join(', ');
+    answer = `Based on all call transcripts, notes, and scoring metrics, our top unconverted priority candidates are ${topNames}.${convertedNote}`;
+    actionAdvice = `Prioritize ${tier1[0].name} and ${tier1[1].name} for enrollment confirmation and follow up.`;
   } else if (tier1.length === 1) {
     const c1 = tier1[0];
-    const runnerUps = tier2.slice(0, 2).map((c) => `${c.name} [${c.leadCode}] (${c.course}, ${c.score}/10)`).join(' and ');
-    answer = `Evaluating across all candidate transcripts and notes, ${c1.name} [${c1.leadCode}] leads with a ${c1.score} out of 10 rating for ${c1.course}, followed closely by ${runnerUps || 'active prospects'}.`;
-    actionAdvice = `Initiate immediate follow-up with ${c1.name} [${c1.leadCode}] and review call notes in the detail drawer.`;
+    const runnerUps = tier2.slice(0, 2).map((c) => `${c.name} (${c.course}, ${c.score} out of 10)`).join(' and ');
+    answer = `Evaluating across all candidate transcripts and notes, ${c1.name} leads unconverted prospects with a ${c1.score} out of 10 rating for ${c1.course}, followed closely by ${runnerUps || 'active prospects'}.${convertedNote}`;
+    actionAdvice = `Initiate immediate follow up with ${c1.name} and review call notes in the detail drawer.`;
+  } else if (unconvertedCandidates.length > 0) {
+    const top3 = unconvertedCandidates.slice(0, 3).map((c) => `${c.name} (${c.course})`).join(', ');
+    answer = `Evaluating all candidate activity and call notes, our leading unconverted prospects are ${top3}.${convertedNote}`;
+    actionAdvice = 'Review candidate notes and initiate follow ups.';
   } else {
-    const top3 = candidatesWithCallsOrTranscripts.slice(0, 3).map((c) => `${c.name} [${c.leadCode}] (${c.course})`).join(', ');
-    answer = `Evaluating all candidate activity and call notes, our leading prospects are ${top3}.`;
-    actionAdvice = 'Review candidate notes and initiate follow-ups.';
+    const convNames = convertedWithTranscriptOrNotes.slice(0, 3).map((c) => c.name).join(', ');
+    answer = `Boss, ${convNames} are already marked as Converted, though their transcript notes or follow up logs are still open to check and close out.`;
+    actionAdvice = 'Verify onboarding status and close out completed checklist items in Customer Experience.';
   }
 
   return {

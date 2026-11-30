@@ -23,6 +23,7 @@ export interface ClientActionItemProfile {
   completed: string[];
   priority: 'High' | 'Medium' | 'Low';
   isImmediateAction: boolean;
+  isConverted: boolean;
   isLost: boolean;
   isOverdue: boolean;
   dueDate: string | null;
@@ -34,6 +35,12 @@ function isLostLeadStatus(contactStatus?: string | null, status?: string | null)
   const c = (contactStatus || '').trim().toLowerCase();
   const s = (status || '').trim().toLowerCase();
   return c === 'lost' || c === 'not interested' || s === 'lost';
+}
+
+function isConvertedLeadStatus(contactStatus?: string | null, status?: string | null): boolean {
+  const c = (contactStatus || '').trim().toLowerCase();
+  const s = (status || '').trim().toLowerCase();
+  return c === 'converted' || c === 'enrolled' || s === 'converted';
 }
 
 function sanitizeActionTextForSpeech(raw: string): string {
@@ -316,6 +323,7 @@ export async function getAllLeadActionItemProfiles(
 
     const clientName = (c.enquiry.participantName || 'Unknown Lead').trim();
     const isLost = isLostLeadStatus(c.enquiry.contactStatus, c.enquiry.status);
+    const isConverted = isConvertedLeadStatus(c.enquiry.contactStatus, c.enquiry.status);
     const items = extractActionItems(c.customerExperience, c.nextAction);
     if (items.length === 0) continue;
 
@@ -349,6 +357,7 @@ export async function getAllLeadActionItemProfiles(
 
     const isImmediateAction =
       !isLost &&
+      !isConverted &&
       pending.length > 0 &&
       (hasHighPriorityItem || isOverdue || (c.score !== null && c.score >= 8) || c.enquiry.leadQuality === 'High');
 
@@ -387,6 +396,7 @@ export async function getAllLeadActionItemProfiles(
       completed,
       priority,
       isImmediateAction,
+      isConverted,
       isLost,
       isOverdue,
       dueDate: dueDateStr,
@@ -402,6 +412,7 @@ export async function getAllLeadActionItemProfiles(
     const clientName = e.participantName.trim();
     const isLost = isLostLeadStatus(e.contactStatus, e.status);
     if (isLost) continue;
+    const isConverted = isConvertedLeadStatus(e.contactStatus, e.status);
 
     const notes = (e.processedNotes || '').trim();
     let isOverdue = false;
@@ -424,6 +435,10 @@ export async function getAllLeadActionItemProfiles(
 
     if (existing) {
       if (!existing.sources.includes('CRM Notes')) existing.sources.push('CRM Notes');
+      if (isConverted) {
+        existing.isConverted = true;
+        existing.isImmediateAction = false;
+      }
       for (const ep of extraPending) {
         const prefix = ep.slice(0, 14).toLowerCase();
         if (!existing.pending.some((p) => p.toLowerCase().includes(prefix))) {
@@ -435,14 +450,14 @@ export async function getAllLeadActionItemProfiles(
       }
       if (isOverdue) {
         existing.isOverdue = true;
-        existing.isImmediateAction = !existing.isLost;
+        existing.isImmediateAction = !existing.isLost && !existing.isConverted;
         existing.priority = 'High';
       }
       if (dueDateStr && !existing.dueDate) existing.dueDate = dueDateStr;
     } else {
       const firstName = clientName.split(' ')[0] || clientName;
       const course = e.trainingType || e.topic || 'Enterprise Training';
-      const isImmediate = isOverdue || e.leadQuality === 'High' || (typeof e.callScore === 'number' && e.callScore >= 8);
+      const isImmediate = !isConverted && (isOverdue || e.leadQuality === 'High' || (typeof e.callScore === 'number' && e.callScore >= 8));
       const priority: 'High' | 'Medium' | 'Low' = isImmediate ? 'High' : 'Medium';
 
       clientsByEnquiryId.set(e.id, {
@@ -461,6 +476,7 @@ export async function getAllLeadActionItemProfiles(
         completed: [],
         priority,
         isImmediateAction: isImmediate,
+        isConverted,
         isLost: false,
         isOverdue,
         dueDate: dueDateStr,
@@ -501,6 +517,7 @@ export async function getAllLeadActionItemProfiles(
       completed: [],
       priority: isImmediate ? 'High' : 'Medium',
       isImmediateAction: isImmediate,
+      isConverted: false,
       isLost: false,
       isOverdue: false,
       dueDate: null,
@@ -543,6 +560,9 @@ export function formatActionItemsReportForJarvis(
 
     if (match) {
       if (match.pending.length === 0) {
+        if (match.isConverted) {
+          return `Boss, ${match.clientName} is already marked as Converted, and all ${match.completedCount} transcript or Customer Experience action items are cleared. ${match.clientSummary}`;
+        }
         return `Boss, all ${match.completedCount} Customer Experience action items for ${match.clientName} are already completed. ${match.clientSummary}`;
       }
 
@@ -557,6 +577,10 @@ export function formatActionItemsReportForJarvis(
           ? ` We have already completed ${match.completedCount} item${match.completedCount === 1 ? '' : 's'} including ${sanitizeActionTextForSpeech(match.completed[0]).toLowerCase()}.`
           : '';
 
+      if (match.isConverted) {
+        return `Boss, ${match.clientName} is already marked as Converted, though transcript or Customer Experience notes still have ${match.pendingCount} open item${match.pendingCount === 1 ? '' : 's'} to verify and close out: ${itemsSpoken}.${completedNote}`;
+      }
+
       const urgencyNote = match.isImmediateAction ? ' This needs immediate action.' : '';
 
       return `Boss, for ${match.clientName}, we have ${match.pendingCount} pending action item${match.pendingCount === 1 ? '' : 's'} open: ${itemsSpoken}.${urgencyNote}${completedNote}`;
@@ -568,6 +592,7 @@ export function formatActionItemsReportForJarvis(
   const activePendingProfiles = profiles
     .filter((p) => !p.isLost && p.pendingCount > 0)
     .sort((a, b) => {
+      if (a.isConverted !== b.isConverted) return a.isConverted ? 1 : -1;
       if (a.isImmediateAction !== b.isImmediateAction) return a.isImmediateAction ? -1 : 1;
       if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
       return (b.score || 0) - (a.score || 0) || b.pendingCount - a.pendingCount;
@@ -585,6 +610,9 @@ export function formatActionItemsReportForJarvis(
       .join(' and ');
     const capped = rawTasks.length > 180 ? rawTasks.slice(0, 177).trimEnd() : rawTasks;
     const taskText = capped ? capped.charAt(0).toLowerCase() + capped.slice(1) : 'follow up';
+    if (p.isConverted) {
+      return `${p.clientName} is already converted, though transcript or checklist notes still show ${p.pendingCount} open ${p.pendingCount === 1 ? 'item' : 'items'} ${connector} ${taskText}.`;
+    }
     return `${p.clientName} has ${p.pendingCount} action ${p.pendingCount === 1 ? 'item' : 'items'} open ${connector} ${taskText}.`;
   };
 
@@ -628,8 +656,10 @@ export function formatActionItemsReportForJarvis(
     return `Boss, all action items across our Teams transcripts, Customer Experience records, and CRM notes are cleared with ${totalCompleted} tasks completed.`;
   }
 
-  const immediateLeads = activePendingProfiles.filter((p) => p.isImmediateAction);
-  const standardLeads = activePendingProfiles.filter((p) => !p.isImmediateAction);
+  const unconvertedPending = activePendingProfiles.filter((p) => !p.isConverted);
+  const convertedWithOpenNotes = activePendingProfiles.filter((p) => p.isConverted);
+  const immediateLeads = unconvertedPending.filter((p) => p.isImmediateAction);
+  const standardLeads = unconvertedPending.filter((p) => !p.isImmediateAction);
 
   const sentences: string[] = [];
   sentences.push(
@@ -638,15 +668,24 @@ export function formatActionItemsReportForJarvis(
 
   // Separate each lead with a period so the pipelined speech chunker groups them into fast <=380-char TTS chunks
   if (immediateLeads.length > 0) {
-    sentences.push(`These ${immediateLeads.length} leads need immediate action.`);
+    sentences.push(`These ${immediateLeads.length} active leads need immediate action.`);
     for (const p of immediateLeads) {
       sentences.push(formatLeadSentence(p, 'to', 2));
     }
   }
 
   if (standardLeads.length > 0) {
-    sentences.push(`Remaining open follow ups cover ${standardLeads.length} leads.`);
+    sentences.push(`Remaining open follow ups cover ${standardLeads.length} active leads.`);
     for (const p of standardLeads) {
+      sentences.push(formatLeadSentence(p, 'to', 1));
+    }
+  }
+
+  if (convertedWithOpenNotes.length > 0) {
+    sentences.push(
+      `Note that ${convertedWithOpenNotes.length} already converted ${convertedWithOpenNotes.length === 1 ? 'lead still has' : 'leads still have'} open transcript or checklist items to verify and close out.`
+    );
+    for (const p of convertedWithOpenNotes) {
       sentences.push(formatLeadSentence(p, 'to', 1));
     }
   }

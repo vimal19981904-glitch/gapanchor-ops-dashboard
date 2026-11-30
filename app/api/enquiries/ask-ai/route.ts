@@ -662,7 +662,7 @@ export async function POST(req: NextRequest) {
     const isWaitingResponseQuery = /\b(waiting\s+for\s+(?:a\s+)?response|waiting\s+on\s+us|who\s+is\s+waiting|clients?\s+waiting)\b/i.test(pLower);
 
     const isTranscriptOrCxSummaryQuery =
-      /\b(cx|customer\s+experience|teams?\s+transcripts?)\b/i.test(pLower) &&
+      /\b(cx|customer\s+experience|teams?\s+transcripts?|transcripts?)\b/i.test(pLower) &&
       !/\b(filter|filtrate)\b/i.test(pLower);
 
     const isActionItemsQuery =
@@ -877,9 +877,18 @@ export async function POST(req: NextRequest) {
         }));
 
       // Evaluated candidates with scores, call transcripts, callback reminders
+      // Sort unconverted high-score / due prospects ahead of already converted leads
       const evaluatedCandidates = opsContext.allLeads
         .filter((l) => l.score || l.transcriptSummary || l.notes || l.followUpDate || l.hasRedFlag)
-        .slice(0, 15)
+        .sort((a, b) => {
+          const aConv = (a.contactStatus || '').trim().toLowerCase() === 'converted' ? 1 : 0;
+          const bConv = (b.contactStatus || '').trim().toLowerCase() === 'converted' ? 1 : 0;
+          if (aConv !== bConv) return aConv - bConv;
+          const scoreDiff = (b.score || 0) - (a.score || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          return (b.dateOfEntry || '').localeCompare(a.dateOfEntry || '');
+        })
+        .slice(0, 20)
         .map((l) => ({
           id: l.id,
           primaryKey: l.leadCode,
@@ -893,6 +902,7 @@ export async function POST(req: NextRequest) {
           quality: l.leadQuality,
           status: l.status,
           contactStatus: l.contactStatus,
+          isConverted: ['converted', 'enrolled'].includes((l.contactStatus || '').trim().toLowerCase()),
           due: l.followUpDate,
           isDue: l.isDue,
           notes: l.notes || null,
@@ -963,6 +973,8 @@ ${JSON.stringify(fullDbFilter.matchedLeads.map(l => ({
   course: l.course,
   country: l.country,
   status: l.status,
+  contactStatus: l.contactStatus,
+  isConverted: ['converted', 'enrolled'].includes((l.contactStatus || '').trim().toLowerCase()),
   score: l.score,
   transcriptSummary: l.transcriptSummary ? l.transcriptSummary.slice(0, 250) : null,
   notes: l.notes
@@ -987,6 +999,11 @@ OPERATIONAL INSTRUCTIONS & PERSONA (MANDATORY):
    - Address the user as "boss" naturally and conversationally, but do NOT force "boss" into every sentence.
    - BANNED ROBOTIC INTROS: NEVER say "Alright boss, here is the rundown", "Here is the breakdown of your calendar", "Here are the key priorities".
    - NATURAL OPENINGS: Use conversational hooks: "Boss, you've got three sessions scheduled today.", "Boss, looking at your schedule...", "Boss, there are several pending items that need your attention."
+   - CONVERTED LEAD AWARENESS (CRITICAL):
+     * Always inspect each candidate's contactStatus and isConverted flag before recommending follow up or outreach.
+     * If a candidate is already marked Converted (contactStatus is "Converted" or isConverted is true), NEVER pitch them as an open sales prospect needing sales closing or initial demo outreach.
+     * Instead, explicitly state that the lead is already converted, while noting whether their transcript, Customer Experience checklist, or call notes still have open items to verify or close out.
+     * Prioritize unconverted active prospects (Talked, In Touch, Pending) ahead of already converted leads whenever ranking priorities.
 
 2. ZERO HYPHENS DIRECTIVE (STRICT ENFORCEMENT):
    - Never use hyphens or dash-based wording in your spoken answer or action advice.
@@ -1235,7 +1252,7 @@ async function buildExecutiveSystemBriefing(
       : await getAllLeadActionItemProfiles(prisma);
 
   const activePendingProfiles = actionProfiles
-    .filter((p) => !p.isLost && p.pendingCount > 0)
+    .filter((p) => !p.isLost && !p.isConverted && p.pendingCount > 0)
     .sort((a, b) => {
       if (a.isImmediateAction !== b.isImmediateAction) return a.isImmediateAction ? -1 : 1;
       const aHasCx = a.sources.includes('CX') ? 1 : 0;
@@ -1243,6 +1260,8 @@ async function buildExecutiveSystemBriefing(
       if (bHasCx !== aHasCx) return bHasCx - aHasCx;
       return (b.score || 0) - (a.score || 0) || b.pendingCount - a.pendingCount;
     });
+
+  const convertedOpenProfiles = actionProfiles.filter((p) => !p.isLost && p.isConverted && p.pendingCount > 0);
 
   const totalPendingItems = activePendingProfiles.reduce((sum, p) => sum + p.pendingCount, 0);
   const immediateLeads = activePendingProfiles.filter((p) => p.isImmediateAction);
@@ -1268,7 +1287,13 @@ async function buildExecutiveSystemBriefing(
       .slice(0, 4)
       .map((p) => `${p.clientName} (${p.pendingCount} open)`)
       .join(', ');
-    actionItemsPart = `For pending action items across our Teams transcripts, Customer Experience records, and call notes, we have ${totalPendingItems} items open across ${activePendingProfiles.length} leads, with immediate action needed for ${topImmediateNames}.`;
+    const convertedSuffix =
+      convertedOpenProfiles.length > 0
+        ? ` Additionally, ${convertedOpenProfiles.slice(0, 3).map((p) => p.clientName).join(', ')} ${convertedOpenProfiles.length === 1 ? 'is' : 'are'} already converted, though open transcript or checklist items still remain to close out.`
+        : '';
+    actionItemsPart = `For pending action items across our Teams transcripts, Customer Experience records, and call notes, we have ${totalPendingItems} items open across ${activePendingProfiles.length} active leads, with immediate action needed for ${topImmediateNames}.${convertedSuffix}`;
+  } else if (convertedOpenProfiles.length > 0) {
+    actionItemsPart = `All unconverted prospect action items are cleared, though ${convertedOpenProfiles.length} already converted lead(s) including ${convertedOpenProfiles.slice(0, 3).map((p) => p.clientName).join(', ')} still have open transcript or checklist items to verify and close out.`;
   } else {
     actionItemsPart = 'All action items across Teams transcripts and Customer Experience records are completely cleared.';
   }
@@ -1344,7 +1369,7 @@ async function fallbackComprehensiveOperations(
     } catch {}
 
     const profiles = intentContext.actionItemProfiles || await getAllLeadActionItemProfiles(prisma);
-    const pendingClients = profiles.filter((p: any) => !p.isLost && p.pendingCount > 0);
+    const pendingClients = profiles.filter((p: any) => !p.isLost && !p.isConverted && p.pendingCount > 0);
     const immediateWaiters = pendingClients.filter((p: any) => p.isImmediateAction).map((p: any) => p.clientName).slice(0, 4);
     const demoWaiters = pendingClients.filter((p: any) => p.category === 'demo').map((p: any) => p.clientName).slice(0, 2);
     const pricingWaiters = pendingClients.filter((p: any) => p.category === 'pricing').map((p: any) => p.clientName).slice(0, 2);
