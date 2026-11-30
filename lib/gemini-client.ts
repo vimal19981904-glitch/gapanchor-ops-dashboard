@@ -9,8 +9,6 @@ export interface GeminiStatus {
   model: string;
 }
 
-export const HARDCODED_GEMINI_KEY = 'AIzaSyAldjFJ1NwNGe_sgl8n2dfKumv4lX6Nx0A';
-
 let circuitBreakerUntil = 0;
 
 export function isGeminiCircuitOpen(): boolean {
@@ -26,13 +24,17 @@ export function getGeminiConfig(): { apiKey: string | null; model: string } {
     process.env.GEMINI_API_KEY ||
     process.env.GOOGLE_AI_KEY ||
     process.env.GOOGLE_API_KEY ||
-    HARDCODED_GEMINI_KEY;
+    null;
   const rawModel = (process.env.GEMINI_MODEL || '').trim();
-  const model = /^[a-z0-9.\-]+$/i.test(rawModel) && rawModel.length < 48 ? rawModel : 'gemini-2.0-flash';
+  const isDeprecatedModel = /^gemini-(1\.5|2\.0|2\.5)-flash(?:-lite)?$/i.test(rawModel);
+  const model =
+    !isDeprecatedModel && /^[a-z0-9.\-]+$/i.test(rawModel) && rawModel.length < 48
+      ? rawModel
+      : 'gemini-3.5-flash';
   return { apiKey, model };
 }
 
-let cachedWorkingModel = 'gemini-2.0-flash';
+let cachedWorkingModel = 'gemini-3.5-flash';
 
 async function runGeminiGenerateContent(
   contents: any[],
@@ -51,27 +53,29 @@ async function runGeminiGenerateContent(
   }
 
   const { apiKey: envKey, model: defaultModel } = getGeminiConfig();
-  const apiKey = options?.apiKey || envKey || HARDCODED_GEMINI_KEY;
+  const apiKey = options?.apiKey || envKey;
   const requestedModel = options?.model || defaultModel;
 
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured in environment or provided in request.');
   }
 
-  // Prioritize verified active high-speed production models on Google AI Studio
+  // Prioritize verified responsive production models on Google AI Studio
   const modelCandidates = [
     requestedModel,
     cachedWorkingModel,
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
-    'gemini-flash-latest',
+    'gemini-3.5-flash',
+    'gemini-3-flash-preview',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   let lastErrorText = '';
 
   for (const m of modelCandidates) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
+    const timeoutId = setTimeout(() => controller.abort(), 6500);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
 
