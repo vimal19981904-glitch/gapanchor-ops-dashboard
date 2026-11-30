@@ -573,6 +573,21 @@ export function formatActionItemsReportForJarvis(
       return (b.score || 0) - (a.score || 0) || b.pendingCount - a.pendingCount;
     });
 
+  const formatLeadSentence = (
+    p: ClientActionItemProfile,
+    connector: 'to' | 'for',
+    maxTasks: number
+  ): string => {
+    const rawTasks = p.pending
+      .slice(0, maxTasks)
+      .map((t) => sanitizeActionTextForSpeech(t))
+      .filter(Boolean)
+      .join(' and ');
+    const capped = rawTasks.length > 180 ? rawTasks.slice(0, 177).trimEnd() : rawTasks;
+    const taskText = capped ? capped.charAt(0).toLowerCase() + capped.slice(1) : 'follow up';
+    return `${p.clientName} has ${p.pendingCount} action ${p.pendingCount === 1 ? 'item' : 'items'} open ${connector} ${taskText}.`;
+  };
+
   // 2. Overdue activities filter
   if (options?.overdueOnly) {
     const overdueClients = activePendingProfiles.filter((p) => p.isOverdue);
@@ -580,10 +595,11 @@ export function formatActionItemsReportForJarvis(
       return 'Boss, zero action item deadlines are overdue right now.';
     }
 
-    const details = overdueClients
-      .map((p) => `${p.clientName} with ${p.pendingCount} open item${p.pendingCount === 1 ? '' : 's'} to ${sanitizeActionTextForSpeech(p.pending[0]).toLowerCase()}`)
-      .join(', ');
-    return `Boss, for overdue deadlines requiring immediate action, we have ${overdueClients.length} leads past due: ${details}.`;
+    const sentences = [
+      `Boss, for overdue deadlines requiring immediate action, we have ${overdueClients.length} leads past due.`,
+      ...overdueClients.map((p) => formatLeadSentence(p, 'to', 1)),
+    ];
+    return sentences.join(' ');
   }
 
   // 3. Clients waiting for a response filter
@@ -596,11 +612,11 @@ export function formatActionItemsReportForJarvis(
       return 'Boss, zero clients are currently waiting on a demo, pricing, or enrollment response from us.';
     }
 
-    const list = waitingClients
-      .map((p) => `${p.clientName} (${p.pendingCount} open item${p.pendingCount === 1 ? '' : 's'} for ${sanitizeActionTextForSpeech(p.pending[0]).toLowerCase()})`)
-      .join(', ');
-
-    return `Boss, we have ${waitingClients.length} leads waiting on our response: ${list}.`;
+    const sentences = [
+      `Boss, we have ${waitingClients.length} leads waiting on our response.`,
+      ...waitingClients.map((p) => formatLeadSentence(p, 'for', 1)),
+    ];
+    return sentences.join(' ');
   }
 
   // 4. Full Lead-by-Lead Pending Action Items & Progress Summary (CX + Teams Transcripts + CRM Notes)
@@ -620,28 +636,19 @@ export function formatActionItemsReportForJarvis(
     `Boss, I scanned all leads across our Teams transcripts, Customer Experience dossiers, and CRM notes. Right now we have ${totalPending} pending action items open across ${activePendingProfiles.length} leads, with ${totalCompleted} tasks already completed.`
   );
 
+  // Separate each lead with a period so the pipelined speech chunker groups them into fast <=380-char TTS chunks
   if (immediateLeads.length > 0) {
-    const immediateDescriptions = immediateLeads.map((p) => {
-      const topTasks = p.pending
-        .slice(0, 2)
-        .map((t) => sanitizeActionTextForSpeech(t))
-        .join(' and ');
-      const taskText = topTasks ? topTasks.charAt(0).toLowerCase() + topTasks.slice(1) : 'follow up';
-      return `${p.clientName} has ${p.pendingCount} action ${p.pendingCount === 1 ? 'item' : 'items'} open to ${taskText}`;
-    });
-    sentences.push(
-      `These ${immediateLeads.length} leads need immediate action: ${immediateDescriptions.join('; ')}.`
-    );
+    sentences.push(`These ${immediateLeads.length} leads need immediate action.`);
+    for (const p of immediateLeads) {
+      sentences.push(formatLeadSentence(p, 'to', 2));
+    }
   }
 
   if (standardLeads.length > 0) {
-    const standardDescriptions = standardLeads.map((p) => {
-      const topTask = sanitizeActionTextForSpeech(p.pending[0]);
-      return `${p.clientName} with ${p.pendingCount} open item${p.pendingCount === 1 ? '' : 's'} to ${topTask.charAt(0).toLowerCase() + topTask.slice(1)}`;
-    });
-    sentences.push(
-      `Remaining open follow ups cover ${standardLeads.length} leads: ${standardDescriptions.join('; ')}.`
-    );
+    sentences.push(`Remaining open follow ups cover ${standardLeads.length} leads.`);
+    for (const p of standardLeads) {
+      sentences.push(formatLeadSentence(p, 'to', 1));
+    }
   }
 
   if (clearedLeads.length > 0) {
