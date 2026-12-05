@@ -13,8 +13,10 @@ import LegendItem from './LegendItem';
 import ExpenseChart from './ExpenseChart';
 import CategoryDrillDownModal from './CategoryDrillDownModal';
 import { formatCurrency } from '@/lib/utils';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 export default function ExpenseBreakdownDashboard({ refreshTrigger }: { refreshTrigger?: any } = {}) {
+  const { isDark, tooltipBg, tooltipBorder, tooltipText } = useThemeColors();
   const {
     dateRange,
     setDateRange,
@@ -211,17 +213,17 @@ export default function ExpenseBreakdownDashboard({ refreshTrigger }: { refreshT
               <AreaChart data={trendLine}>
                 <defs>
                   <linearGradient id="miniTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor={isDark ? '#10b981' : '#818cf8'} stopOpacity={isDark ? 0.35 : 0.25} />
+                    <stop offset="95%" stopColor={isDark ? '#10b981' : '#818cf8'} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="month" hide />
                 <YAxis hide />
                 <Tooltip
                   formatter={(v: number) => [formatCurrency(v), 'Expense']}
-                  contentStyle={{ background: '#0f172a', borderColor: '#334155', borderRadius: '8px', fontSize: '11px' }}
+                  contentStyle={{ background: tooltipBg, borderColor: tooltipBorder, color: tooltipText, borderRadius: '8px', fontSize: '11px' }}
                 />
-                <Area type="monotone" dataKey="amount" stroke="#10b981" strokeWidth={2} fill="url(#miniTrendGrad)" />
+                <Area type="monotone" dataKey="amount" stroke={isDark ? '#10b981' : '#818cf8'} strokeWidth={2} fill="url(#miniTrendGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -5,6 +5,7 @@ import { DollarSign, PlusCircle, Filter, Download, TrendingUp, Eye, Trash2, X, A
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { toast } from 'sonner';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#ec4899', '#8b5cf6'];
 
 export default function FinanceCard({ financeData, onOpenModal, onRefresh, loading }: Props) {
+  const { isDark } = useThemeColors();
   const [activeTab, setActiveTab] = useState<'charts' | 'transactions'>('charts');
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
   const [breakdownView, setBreakdownView] = useState<'combined' | 'income' | 'expense'>('combined');
@@ -39,7 +41,18 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
   const expensePieData = Object.entries(expenseByCategory).map(([name, value]) => ({ name, value: value as number }));
   const incomePieData = Object.entries(incomeBySource).map(([name, value]) => ({ name, value: value as number }));
 
-  const CATEGORY_COLORS: Record<string, { solid: string; glow: string }> = {
+  const LIGHT_CATEGORY_COLORS: Record<string, { solid: string; glow: string }> = {
+    'Training Fees': { solid: '#22c55e', glow: 'rgba(34, 197, 94, 0.35)' },
+    'Other Revenue': { solid: '#818cf8', glow: 'rgba(129, 140, 248, 0.35)' },
+    'Salary': { solid: '#818cf8', glow: 'rgba(129, 140, 248, 0.35)' },
+    'Ops & Venue Logistics': { solid: '#e879f9', glow: 'rgba(232, 121, 249, 0.35)' },
+    'Operation Cost': { solid: '#ec4899', glow: 'rgba(236, 72, 153, 0.35)' },
+    'Infrastructure': { solid: '#18181b', glow: 'rgba(24, 24, 27, 0.25)' },
+    'Marketing': { solid: '#f59e0b', glow: 'rgba(245, 158, 11, 0.35)' },
+    'Software': { solid: '#ec4899', glow: 'rgba(236, 72, 153, 0.35)' },
+  };
+
+  const DARK_CATEGORY_COLORS: Record<string, { solid: string; glow: string }> = {
     'Training Fees': { solid: '#10b981', glow: 'rgba(16, 185, 129, 0.5)' },
     'Other Revenue': { solid: '#06b6d4', glow: 'rgba(6, 182, 212, 0.5)' },
     'Salary': { solid: '#6366f1', glow: 'rgba(99, 102, 241, 0.5)' },
@@ -51,11 +64,16 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
   };
 
   const getSliceColor = (name: string, type: 'income' | 'expense', index: number) => {
-    if (CATEGORY_COLORS[name]) return CATEGORY_COLORS[name];
-    const fallbackInc = ['#10b981', '#06b6d4', '#3b82f6', '#14b8a6'];
-    const fallbackExp = ['#6366f1', '#8b5cf6', '#f59e0b', '#ec4899', '#f43f5e'];
+    const paletteMap = isDark ? DARK_CATEGORY_COLORS : LIGHT_CATEGORY_COLORS;
+    if (paletteMap[name]) return paletteMap[name];
+    const fallbackInc = isDark
+      ? ['#10b981', '#06b6d4', '#3b82f6', '#14b8a6']
+      : ['#22c55e', '#818cf8', '#e879f9', '#f59e0b'];
+    const fallbackExp = isDark
+      ? ['#6366f1', '#8b5cf6', '#f59e0b', '#ec4899', '#f43f5e']
+      : ['#818cf8', '#e879f9', '#ec4899', '#f59e0b', '#18181b'];
     const solid = type === 'income' ? fallbackInc[index % fallbackInc.length] : fallbackExp[index % fallbackExp.length];
-    return { solid, glow: 'rgba(16, 185, 129, 0.4)' };
+    return { solid, glow: isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(129, 140, 248, 0.35)' };
   };
 
   const handleFilterChange = (f: 'all' | 'income' | 'expense') => {
@@ -207,12 +225,12 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
                 <AreaChart data={quarterlyTrends}>
                   <defs>
                     <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor={isDark ? '#10b981' : '#818cf8'} stopOpacity={isDark ? 0.4 : 0.25} />
+                      <stop offset="95%" stopColor={isDark ? '#10b981' : '#818cf8'} stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                      <stop offset="5%" stopColor={isDark ? '#f43f5e' : '#e879f9'} stopOpacity={isDark ? 0.4 : 0.22} />
+                      <stop offset="95%" stopColor={isDark ? '#f43f5e' : '#e879f9'} stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="quarter" stroke="var(--text-tertiary)" fontSize={11} />
@@ -222,8 +240,8 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
                     contentStyle={{ background: 'var(--surface-1)', backdropFilter: 'blur(16px)', borderColor: 'var(--border-primary)', borderRadius: '12px', color: 'var(--text-primary)', fontSize: '12px', fontWeight: 'bold' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', fontWeight: '600' }} />
-                  <Area type="monotone" dataKey="income" name="Income" stroke="#10b981" strokeWidth={2.5} fillOpacity={1} fill="url(#incomeGrad)" />
-                  <Area type="monotone" dataKey="expense" name="Expense" stroke="#f43f5e" strokeWidth={2.5} fillOpacity={1} fill="url(#expenseGrad)" />
+                  <Area type="monotone" dataKey="income" name="Income" stroke={isDark ? '#10b981' : '#818cf8'} strokeWidth={2.5} fillOpacity={1} fill="url(#incomeGrad)" />
+                  <Area type="monotone" dataKey="expense" name="Expense" stroke={isDark ? '#f43f5e' : '#e879f9'} strokeWidth={2.5} fillOpacity={1} fill="url(#expenseGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

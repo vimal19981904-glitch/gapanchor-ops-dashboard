@@ -1,4 +1,5 @@
 import './globals.css';
+import './light-theme.css';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { NavigationProvider } from '@/components/NavigationContext';
 import { Toaster } from 'sonner';

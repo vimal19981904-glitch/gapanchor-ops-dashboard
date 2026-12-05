@@ -11,6 +11,7 @@ import { expenseDashboardTheme } from '@/config/dashboardTheme';
 import { formatCurrency } from '@/lib/utils';
 import LegendItem from './LegendItem';
 import MetricCard from './MetricCard';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 interface CollectionsAllocationProps {
   totalIncome?: number;
@@ -23,6 +24,7 @@ export default function CollectionsAllocationDashboard({
   totalExpense = 596482.96,
   onOpenAddModal
 }: CollectionsAllocationProps) {
+  const { isDark, tooltipBg, tooltipBorder, tooltipText } = useThemeColors();
   const [dateRange, setDateRange] = useState<string>('all');
   const [trainerPercentage, setTrainerPercentage] = useState<number>(50); // Default 50%
   const [trainerPaidRatio, setTrainerPaidRatio] = useState<number>(50); // 50% of trainer cost paid so far
@@ -72,7 +74,7 @@ export default function CollectionsAllocationDashboard({
       amount: trainerPaid,
       value: trainerPaid,
       percentage: effectiveCollections > 0 ? Math.round((trainerPaid / effectiveCollections) * 100) : 0,
-      color: '#10b981', // Emerald
+      color: isDark ? '#10b981' : '#22c55e', // Mint Emerald
       badge: 'Disbursed',
       description: 'Amount already paid out to trainers'
     },
@@ -81,7 +83,7 @@ export default function CollectionsAllocationDashboard({
       amount: trainerPayable,
       value: trainerPayable,
       percentage: effectiveCollections > 0 ? Math.round((trainerPayable / effectiveCollections) * 100) : 0,
-      color: '#f59e0b', // Amber / Orange
+      color: '#f59e0b', // Amber
       badge: 'Committed Liability',
       description: 'Outstanding money owed to trainers — NOT PROFIT'
     },
@@ -90,7 +92,7 @@ export default function CollectionsAllocationDashboard({
       amount: grossMargin,
       value: grossMargin,
       percentage: effectiveCollections > 0 ? Math.round((grossMargin / effectiveCollections) * 100) : 0,
-      color: '#6366f1', // Indigo / Purple
+      color: isDark ? '#6366f1' : '#818cf8', // Periwinkle Indigo
       badge: 'Business Portion',
       description: 'Gross business earnings before operating expenses'
     }
@@ -98,11 +100,18 @@ export default function CollectionsAllocationDashboard({
 
   return (
     <div
-      className="relative rounded-3xl p-5 sm:p-7 border backdrop-blur-xl shadow-2xl transition-all duration-300 space-y-6"
-      style={{
-        background: 'linear-gradient(145deg, rgba(13, 20, 36, 0.95), rgba(8, 14, 26, 0.98))',
-        borderColor: 'rgba(99, 102, 241, 0.3)',
-      }}
+      className="relative rounded-3xl p-5 sm:p-7 border backdrop-blur-xl shadow-sm dark:shadow-2xl transition-all duration-300 space-y-6"
+      style={
+        isDark
+          ? {
+              background: 'linear-gradient(145deg, rgba(13, 20, 36, 0.95), rgba(8, 14, 26, 0.98))',
+              borderColor: 'rgba(99, 102, 241, 0.3)',
+            }
+          : {
+              background: '#ffffff',
+              borderColor: '#e4e4e7',
+            }
+      }
     >
       {/* Header Section */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
@@ -265,7 +274,7 @@ export default function CollectionsAllocationDashboard({
                     <Cell
                       key={`cell-${index}`}
                       fill={entry.color}
-                      stroke="rgba(15, 23, 42, 0.8)"
+                      stroke={isDark ? 'rgba(15, 23, 42, 0.8)' : '#ffffff'}
                       strokeWidth={3}
                       className="transition-all duration-300 hover:opacity-80 cursor-pointer"
                     />
@@ -277,10 +286,10 @@ export default function CollectionsAllocationDashboard({
                     name
                   ]}
                   contentStyle={{
-                    background: '#0f172a',
-                    borderColor: '#334155',
+                    background: tooltipBg,
+                    borderColor: tooltipBorder,
                     borderRadius: '12px',
-                    color: '#fff',
+                    color: tooltipText,
                     fontSize: '12px',
                     fontWeight: 'bold',
                   }}

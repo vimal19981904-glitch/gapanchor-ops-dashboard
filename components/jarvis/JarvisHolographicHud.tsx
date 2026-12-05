@@ -48,6 +48,7 @@ import {
   isSpeechRecognitionSupported,
 } from '@/lib/jarvis-listener';
 import { jarvisAudioFx } from '@/lib/jarvis-audio-fx';
+import { useTheme } from '@/components/ui/ThemeProvider';
 
 export type JarvisUiState = 'idle' | 'listening' | 'processing' | 'briefing' | 'alert';
 
@@ -64,6 +65,8 @@ export function JarvisHolographicHud({
   onClose,
   fullScreen = true,
 }: JarvisHolographicHudProps) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   // System State
   const [uiState, setUiState] = useState<JarvisUiState>('idle');
   const [promptInput, setPromptInput] = useState(initialPrompt);
@@ -345,8 +348,64 @@ export function JarvisHolographicHud({
     }
   };
 
-  // State Color Palette Mapping
+  // State Color Palette Mapping (Dark untouched; Light uses Pink/Orchid/Periwinkle)
   const stateTheme = useMemo(() => {
+    if (!isDark) {
+      switch (uiState) {
+        case 'listening':
+          return {
+            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
+            ringOuter: 'border-pink-400',
+            ringMiddle: 'border-fuchsia-400/80',
+            ringInner: 'border-pink-300/60',
+            glowColor: 'rgba(236, 72, 153, 0.42)',
+            label: 'VOICE CAPTURE ACTIVE',
+            badgeBg: 'bg-pink-50 text-pink-600 border-pink-200',
+          };
+        case 'processing':
+          return {
+            coreGradient: 'from-fuchsia-400 via-pink-500 to-indigo-400',
+            ringOuter: 'border-indigo-400',
+            ringMiddle: 'border-fuchsia-400/80',
+            ringInner: 'border-pink-400/70',
+            glowColor: 'rgba(232, 121, 249, 0.45)',
+            label: 'NEURAL COMPUTE REASONING',
+            badgeBg: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+          };
+        case 'briefing':
+          return {
+            coreGradient: 'from-pink-400 via-rose-400 to-emerald-400',
+            ringOuter: 'border-pink-400',
+            ringMiddle: 'border-emerald-400/80',
+            ringInner: 'border-pink-300/60',
+            glowColor: 'rgba(236, 72, 153, 0.4)',
+            label: 'VOCAL BRIEFING IN PROGRESS',
+            badgeBg: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+          };
+        case 'alert':
+          return {
+            coreGradient: 'from-rose-500 via-pink-600 to-amber-500',
+            ringOuter: 'border-rose-500',
+            ringMiddle: 'border-pink-400/90',
+            ringInner: 'border-amber-500/70',
+            glowColor: 'rgba(236, 72, 153, 0.5)',
+            label: 'SYSTEM ANOMALY DETECTED',
+            badgeBg: 'bg-rose-50 text-rose-600 border-rose-200',
+          };
+        case 'idle':
+        default:
+          return {
+            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
+            ringOuter: 'border-pink-400/50',
+            ringMiddle: 'border-fuchsia-400/40',
+            ringInner: 'border-pink-300/30',
+            glowColor: 'rgba(236, 72, 153, 0.28)',
+            label: 'SYSTEM STANDBY // READY',
+            badgeBg: 'bg-pink-50 text-pink-600 border-pink-200',
+          };
+      }
+    }
+
     switch (uiState) {
       case 'listening':
         return {
@@ -400,7 +459,7 @@ export function JarvisHolographicHud({
           badgeBg: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20',
         };
     }
-  }, [uiState]);
+  }, [uiState, isDark]);
 
   return (
     <div
@@ -408,20 +467,21 @@ export function JarvisHolographicHud({
       onMouseLeave={handleMouseLeave}
       className={`relative w-full ${
         fullScreen ? 'min-h-screen' : 'h-[640px]'
-      } bg-[#030712] text-slate-100 flex flex-col justify-between overflow-hidden select-none font-sans`}
+      } bg-[#fafafa] dark:bg-[#030712] text-zinc-900 dark:text-slate-100 flex flex-col justify-between overflow-hidden select-none font-sans`}
       style={{
         perspective: '1200px',
-        backgroundImage: `radial-gradient(circle at 50% 50%, rgba(8, 20, 48, 0.7) 0%, rgba(3, 7, 18, 0.98) 100%)`,
+        backgroundImage: isDark
+          ? `radial-gradient(circle at 50% 50%, rgba(8, 20, 48, 0.7) 0%, rgba(3, 7, 18, 0.98) 100%)`
+          : `radial-gradient(circle at 50% 50%, rgba(253, 242, 248, 0.85) 0%, #fafafa 100%)`,
       }}
     >
       {/* ─── Optical Background Caustic Grid ─── */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-20"
+        className="absolute inset-0 pointer-events-none opacity-25 dark:opacity-20"
         style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(0, 242, 254, 0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0, 242, 254, 0.08) 1px, transparent 1px)
-          `,
+          backgroundImage: isDark
+            ? `linear-gradient(to right, rgba(0, 242, 254, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 242, 254, 0.08) 1px, transparent 1px)`
+            : `linear-gradient(to right, rgba(236, 72, 153, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 72, 153, 0.08) 1px, transparent 1px)`,
           backgroundSize: '40px 40px',
         }}
       />
@@ -442,7 +502,7 @@ export function JarvisHolographicHud({
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-mono">
-              Mark VII Neural Architecture • Voice: <span className="text-cyan-300">{voiceName}</span>
+              Mark VII Neural Architecture • Voice: <span className="text-pink-600 dark:text-cyan-300" data-jarvis-accent>{voiceName}</span>
             </p>
           </div>
         </div>
@@ -458,8 +518,8 @@ export function JarvisHolographicHud({
             }}
             className={`p-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
               soundFxEnabled
-                ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+                ? 'bg-pink-50 border-pink-200 text-pink-600 dark:bg-cyan-500/20 dark:border-cyan-500/40 dark:text-cyan-300'
+                : 'bg-zinc-100 border-zinc-200 text-zinc-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-500'
             }`}
             title="Toggle Synthesizer Sound FX"
           >
@@ -496,8 +556,8 @@ export function JarvisHolographicHud({
                 }}
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold capitalize transition-all cursor-pointer ${
                   uiState === st
-                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_8px_rgba(0,242,254,0.5)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-cyan-500 dark:text-slate-950 dark:shadow-[0_0_8px_rgba(0,242,254,0.5)]'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {st}
@@ -524,11 +584,13 @@ export function JarvisHolographicHud({
         {ripples.map((ripple) => (
           <div
             key={ripple.id}
-            className="absolute rounded-full pointer-events-none animate-[ping_1.6s_cubic-bezier(0,0,0.2,1)_forwards] border border-cyan-400/80"
+            className="absolute rounded-full pointer-events-none animate-[ping_1.6s_cubic-bezier(0,0,0.2,1)_forwards] border border-pink-400/80 dark:border-cyan-400/80"
             style={{
               width: '420px',
               height: '420px',
-              boxShadow: '0 0 45px rgba(0, 242, 254, 0.4), inset 0 0 35px rgba(0, 242, 254, 0.3)',
+              boxShadow: isDark
+                ? '0 0 45px rgba(0, 242, 254, 0.4), inset 0 0 35px rgba(0, 242, 254, 0.3)'
+                : '0 0 45px rgba(236, 72, 153, 0.3), inset 0 0 35px rgba(236, 72, 153, 0.2)',
             }}
           />
         ))}
@@ -568,7 +630,9 @@ export function JarvisHolographicHud({
             style={{
               width: '540px',
               height: '540px',
-              background: `conic-gradient(from 0deg, transparent 75%, rgba(0, 242, 254, 0.15) 98%, rgba(0, 242, 254, 0.4) 100%)`,
+              background: isDark
+                ? `conic-gradient(from 0deg, transparent 75%, rgba(0, 242, 254, 0.15) 98%, rgba(0, 242, 254, 0.4) 100%)`
+                : `conic-gradient(from 0deg, transparent 75%, rgba(236, 72, 153, 0.12) 98%, rgba(236, 72, 153, 0.32) 100%)`,
               animation: 'spin 5s linear infinite',
             }}
           />
@@ -577,13 +641,13 @@ export function JarvisHolographicHud({
           {radarPings.map((ping) => (
             <div
               key={ping.id}
-              className="absolute pointer-events-none flex items-center gap-1 text-[9px] font-mono text-cyan-300 animate-pulse"
+              className="absolute pointer-events-none flex items-center gap-1 text-[9px] font-mono text-pink-600 dark:text-cyan-300 animate-pulse"
               style={{
                 transform: `rotate(${ping.angle}deg) translate(${ping.dist}px) rotate(-${ping.angle}deg)`,
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(0,242,254,0.9)]" />
-              <span className="bg-slate-950/90 px-1 rounded border border-cyan-500/30">{ping.label}</span>
+              <span className="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.75)] dark:bg-cyan-400 dark:shadow-[0_0_8px_rgba(0,242,254,0.9)]" />
+              <span className="bg-white/95 dark:bg-slate-950/90 px-1.5 py-0.5 rounded border border-pink-200 dark:border-cyan-500/30">{ping.label}</span>
             </div>
           ))}
 
@@ -599,8 +663,8 @@ export function JarvisHolographicHud({
             }}
           >
             {/* Centrifugal Particle Spoke Indicator */}
-            <div className="absolute top-1/2 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
-            <div className="absolute top-0 left-1/2 w-[1px] h-full bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent" />
+            <div className="absolute top-1/2 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-pink-400/35 dark:via-cyan-400/40 to-transparent" />
+            <div className="absolute top-0 left-1/2 w-[1px] h-full bg-gradient-to-b from-transparent via-pink-400/35 dark:via-cyan-400/40 to-transparent" />
           </div>
 
           {/* Ring 1: Inner Ring (Slow ~28s, Low-Level System Telemetry) */}
@@ -712,7 +776,7 @@ export function JarvisHolographicHud({
             </div>
             <div className="w-full bg-slate-900 h-1 rounded-full overflow-hidden">
               <div
-                className="bg-cyan-400 h-full transition-all duration-500"
+                className="bg-gradient-to-r from-pink-500 to-fuchsia-500 dark:bg-cyan-400 dark:bg-none h-full transition-all duration-500"
                 style={{ width: `${metrics.cpuLoad}%` }}
               />
             </div>
@@ -772,7 +836,7 @@ export function JarvisHolographicHud({
             {speechEnergy.map((h, i) => (
               <span
                 key={i}
-                className="w-1.5 rounded-full bg-gradient-to-t from-cyan-500 to-indigo-400 transition-all duration-75"
+                className="w-1.5 rounded-full bg-gradient-to-t from-pink-500 to-indigo-400 dark:from-cyan-500 dark:to-indigo-400 transition-all duration-75"
                 style={{
                   height: `${h}px`,
                   opacity: uiState === 'listening' || uiState === 'briefing' ? 0.9 : 0.35,
@@ -843,7 +907,7 @@ export function JarvisHolographicHud({
             className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-center ${
               uiState === 'listening'
                 ? 'bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.6)] animate-pulse'
-                : 'bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+                : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border-pink-200 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/30'
             }`}
             title={uiState === 'listening' ? 'Click to stop listening' : 'Click to speak'}
           >
@@ -867,7 +931,7 @@ export function JarvisHolographicHud({
             <button
               type="submit"
               disabled={!promptInput.trim() || uiState === 'processing'}
-              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md transition-all disabled:opacity-30 cursor-pointer"
+              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-600 dark:hover:from-cyan-400 dark:hover:to-indigo-500 dark:text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md transition-all disabled:opacity-30 cursor-pointer"
             >
               <span>DISPATCH</span>
               <ArrowRight className="w-3.5 h-3.5" />

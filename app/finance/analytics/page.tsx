@@ -18,6 +18,7 @@ import IncomeBreakdownDashboard from '@/components/Finance/IncomeBreakdownDashbo
 import AddCollectionModal from '@/components/Finance/AddCollectionModal';
 import SessionFinanceBarChart from '@/components/Finance/SessionFinanceBarChart';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 
 const CHART_COLORS = ['#cbd5e1', '#94a3b8', '#64748b', '#475569', '#334155', '#1e293b', '#52525b'];
@@ -83,6 +84,7 @@ function formatParticularsAndRef(notes: string | null) {
 }
 
 export default function FinanceAnalyticsPage() {
+  const { isDark, grid: themeGrid, tooltipBg, tooltipBorder, tooltipText, textColor: themeText } = useThemeColors();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -819,7 +821,9 @@ export default function FinanceAnalyticsPage() {
                         breakdownView === 'combined'
                           ? [
                             ...incomePieData.map((item, i) => {
-                              const fallbackInc = ['#cbd5e1', '#94a3b8', '#64748b', '#475569'];
+                              const fallbackInc = isDark
+                                ? ['#cbd5e1', '#94a3b8', '#64748b', '#475569']
+                                : ['#22c55e', '#818cf8', '#e879f9', '#f59e0b'];
                               const color = fallbackInc[i % fallbackInc.length];
                               return {
                                 ...item,
@@ -830,7 +834,9 @@ export default function FinanceAnalyticsPage() {
                               };
                             }),
                             ...expensePieData.map((item, i) => {
-                              const fallbackExp = ['#64748b', '#475569', '#334155', '#1e293b', '#52525b'];
+                              const fallbackExp = isDark
+                                ? ['#64748b', '#475569', '#334155', '#1e293b', '#52525b']
+                                : ['#818cf8', '#e879f9', '#ec4899', '#f59e0b', '#18181b'];
                               const color = fallbackExp[i % fallbackExp.length];
                               return {
                                 ...item,
@@ -843,7 +849,9 @@ export default function FinanceAnalyticsPage() {
                           ]
                           : breakdownView === 'income'
                             ? incomePieData.map((item, i) => {
-                              const fallbackInc = ['#cbd5e1', '#94a3b8', '#64748b', '#475569'];
+                              const fallbackInc = isDark
+                                ? ['#cbd5e1', '#94a3b8', '#64748b', '#475569']
+                                : ['#22c55e', '#818cf8', '#e879f9', '#f59e0b'];
                               return {
                                 ...item,
                                 rawName: item.name,
@@ -853,7 +861,9 @@ export default function FinanceAnalyticsPage() {
                               };
                             })
                             : expensePieData.map((item, i) => {
-                              const fallbackExp = ['#64748b', '#475569', '#334155', '#1e293b', '#52525b'];
+                              const fallbackExp = isDark
+                                ? ['#64748b', '#475569', '#334155', '#1e293b', '#52525b']
+                                : ['#818cf8', '#e879f9', '#ec4899', '#f59e0b', '#18181b'];
                               return {
                                 ...item,
                                 rawName: item.name,
@@ -868,7 +878,7 @@ export default function FinanceAnalyticsPage() {
                       innerRadius={52}
                       outerRadius={78}
                       paddingAngle={3}
-                      stroke="rgba(15, 23, 42, 0.9)"
+                      stroke={isDark ? 'rgba(15, 23, 42, 0.9)' : '#ffffff'}
                       strokeWidth={3}
                       dataKey="value"
                       nameKey="name"
@@ -1047,16 +1057,16 @@ export default function FinanceAnalyticsPage() {
             <div className="h-48 sm:h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={quarterlyTrends} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.6} />
-                  <XAxis dataKey="quarter" stroke="#94a3b8" fontSize={10} />
-                  <YAxis stroke="#94a3b8" fontSize={10} tickFormatter={(v) => `₹${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={themeGrid} opacity={0.8} />
+                  <XAxis dataKey="quarter" stroke={themeText} fontSize={10} />
+                  <YAxis stroke={themeText} fontSize={10} tickFormatter={(v) => `₹${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} />
                   <Tooltip
                     formatter={(v: number) => [formatCurrency(v), '']}
-                    contentStyle={{ background: '#0b1329', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
+                    contentStyle={{ background: tooltipBg, borderColor: tooltipBorder, borderRadius: '10px', color: tooltipText, fontSize: '11px' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
-                  <Bar dataKey="income" name="Income" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expense" name="Expense" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="income" name="Income" fill={isDark ? '#10b981' : '#22c55e'} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expense" name="Expense" fill={isDark ? '#f43f5e' : '#e879f9'} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="net" name="Net Margin" fill="#818cf8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

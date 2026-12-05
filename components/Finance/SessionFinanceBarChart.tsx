@@ -512,24 +512,24 @@ export default function SessionFinanceBarChart() {
                 {/* SVG Gradients for Modern Refined Bars */}
                 <defs>
                   <linearGradient id="gradCyan" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#0284c7" stopOpacity={0.7} />
+                    <stop offset="0%" stopColor={isDark ? '#38bdf8' : '#818cf8'} stopOpacity={0.92} />
+                    <stop offset="100%" stopColor={isDark ? '#0284c7' : '#6366f1'} stopOpacity={0.78} />
                   </linearGradient>
                   <linearGradient id="gradEmerald" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#34d399" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#059669" stopOpacity={0.7} />
+                    <stop offset="0%" stopColor={isDark ? '#34d399' : '#22c55e'} stopOpacity={0.92} />
+                    <stop offset="100%" stopColor={isDark ? '#059669' : '#16a34a'} stopOpacity={0.78} />
                   </linearGradient>
                   <linearGradient id="gradIndigo" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#818cf8" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#4f46e5" stopOpacity={0.7} />
+                    <stop offset="0%" stopColor={isDark ? '#818cf8' : '#18181b'} stopOpacity={0.9} />
+                    <stop offset="100%" stopColor={isDark ? '#4f46e5' : '#27272a'} stopOpacity={0.78} />
                   </linearGradient>
                   <linearGradient id="gradRose" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f472b6" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#db2777" stopOpacity={0.7} />
+                    <stop offset="0%" stopColor={isDark ? '#f472b6' : '#e879f9'} stopOpacity={0.92} />
+                    <stop offset="100%" stopColor={isDark ? '#db2777' : '#ec4899'} stopOpacity={0.78} />
                   </linearGradient>
                   <linearGradient id="gradAmber" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#d97706" stopOpacity={0.7} />
+                    <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.92} />
+                    <stop offset="100%" stopColor={isDark ? '#d97706' : '#f59e0b'} stopOpacity={0.78} />
                   </linearGradient>
                 </defs>
 

@@ -6,6 +6,9 @@ import { expenseDashboardTheme } from '@/config/dashboardTheme';
 import { formatCurrency } from '@/lib/utils';
 import { CategoryData } from '@/hooks/useExpenseData';
 import { Loader2 } from 'lucide-react';
+import { useThemeColors } from '@/hooks/useThemeColors';
+
+const LIGHT_EXPENSE_SLICE_COLORS = ['#818cf8', '#e879f9', '#ec4899', '#22c55e', '#f59e0b', '#6366f1'];
 
 interface ExpenseChartProps {
   data: CategoryData[];
@@ -24,6 +27,7 @@ export default function ExpenseChart({
   onSelectCategory,
   centerTitle = 'Total Expense',
 }: ExpenseChartProps) {
+  const { isDark } = useThemeColors();
   if (!data || data.length === 0) {
     return (
       <div className="relative w-full h-64 sm:h-72 flex flex-col items-center justify-center space-y-3">
@@ -46,15 +50,18 @@ export default function ExpenseChart({
 
   return (
     <div className="relative w-full h-64 sm:h-72 flex items-center justify-center animate-fade-in">
-      {/* SVG Gradient definitions for monochrome chart slices */}
+      {/* SVG Gradient definitions for chart slices */}
       <svg className="absolute w-0 h-0 overflow-hidden">
         <defs>
-          {Object.entries(expenseDashboardTheme.colors.categories).map(([key, config]) => (
-            <linearGradient key={key} id={`grad-${key.replace(/[^a-zA-Z0-9]/g, '-')}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={config.solid} />
-              <stop offset="100%" stopColor={config.stroke} />
-            </linearGradient>
-          ))}
+          {Object.entries(expenseDashboardTheme.colors.categories).map(([key, config], idx) => {
+            const lightColor = LIGHT_EXPENSE_SLICE_COLORS[idx % LIGHT_EXPENSE_SLICE_COLORS.length];
+            return (
+              <linearGradient key={key} id={`grad-${key.replace(/[^a-zA-Z0-9]/g, '-')}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={isDark ? config.solid : lightColor} />
+                <stop offset="100%" stopColor={isDark ? config.stroke : lightColor} />
+              </linearGradient>
+            );
+          })}
         </defs>
       </svg>
 
@@ -62,19 +69,26 @@ export default function ExpenseChart({
       {activeData && activeConfig && (
         <div
           className="absolute top-0 right-0 z-30 p-2 sm:p-2.5 rounded-xl border shadow-xl backdrop-blur-md animate-fade-in text-xs space-y-0.5 pointer-events-none"
-          style={{
-            background: 'rgba(15, 23, 42, 0.95)',
-            borderColor: 'rgba(255, 255, 255, 0.2)',
-          }}
+          style={
+            isDark
+              ? {
+                  background: 'rgba(15, 23, 42, 0.95)',
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                }
+              : {
+                  background: '#ffffff',
+                  borderColor: '#e4e4e7',
+                }
+          }
         >
-          <div className="flex items-center gap-1.5 font-bold text-slate-200">
-            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: activeConfig.solid }} />
+          <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-slate-200">
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: isDark ? activeConfig.solid : '#818cf8' }} />
             <span className="truncate max-w-[120px]">{activeData.name}</span>
           </div>
-          <div className="text-xs font-bold font-mono text-white">
+          <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white">
             {formatCurrency(activeData.amount)}
           </div>
-          <div className="text-[10px] text-slate-400 font-semibold">
+          <div className="text-[10px] text-zinc-500 dark:text-slate-400 font-semibold">
             {activeData.percentage}% of total ({activeData.count || 1} items)
           </div>
         </div>
@@ -90,7 +104,7 @@ export default function ExpenseChart({
             outerRadius={expenseDashboardTheme.chart.outerRadius}
             paddingAngle={expenseDashboardTheme.chart.paddingAngle}
             dataKey="amount"
-            stroke="rgba(15, 23, 42, 0.9)"
+            stroke={isDark ? 'rgba(15, 23, 42, 0.9)' : '#ffffff'}
             strokeWidth={4}
             cornerRadius={6}
             onMouseEnter={(_, index) => onHoverCategory(data[index]?.name || null)}

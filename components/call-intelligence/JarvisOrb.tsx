@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { useTheme } from '@/components/ui/ThemeProvider';
 
 export type JarvisOrbState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'active';
 
@@ -17,6 +18,9 @@ export function JarvisOrb({
   className = '',
   onClick,
 }: JarvisOrbProps) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme !== 'dark';
+
   // Dimension in pixels (clean & compact)
   const pxSize = useMemo(() => {
     if (typeof size === 'number') return size;
@@ -33,8 +37,49 @@ export function JarvisOrb({
     }
   }, [size]);
 
-  // Color & Gradient Palette by State
+  // Color & Gradient Palette by State (Light Mode uses signature Pink/Orchid, Dark Mode untouched)
   const theme = useMemo(() => {
+    if (isLight) {
+      switch (state) {
+        case 'listening':
+          return {
+            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
+            glowColor: 'rgba(236, 72, 153, 0.55)',
+            pulseDuration: '1.2s',
+            pingAura: true,
+          };
+        case 'thinking':
+          return {
+            coreGradient: 'from-pink-200 via-fuchsia-400 to-indigo-400',
+            glowColor: 'rgba(232, 121, 249, 0.50)',
+            pulseDuration: '1.2s',
+            pingAura: true,
+          };
+        case 'speaking':
+          return {
+            coreGradient: 'from-rose-300 via-pink-500 to-fuchsia-500',
+            glowColor: 'rgba(236, 72, 153, 0.50)',
+            pulseDuration: '1.4s',
+            pingAura: false,
+          };
+        case 'active':
+          return {
+            coreGradient: 'from-pink-300 via-fuchsia-400 to-pink-500',
+            glowColor: 'rgba(236, 72, 153, 0.42)',
+            pulseDuration: '1.5s',
+            pingAura: false,
+          };
+        case 'idle':
+        default:
+          return {
+            coreGradient: 'from-pink-200 via-pink-400 to-fuchsia-400',
+            glowColor: 'rgba(236, 72, 153, 0.35)',
+            pulseDuration: '1.5s',
+            pingAura: false,
+          };
+      }
+    }
+
     switch (state) {
       case 'listening':
         return {
@@ -73,7 +118,7 @@ export function JarvisOrb({
           pingAura: false,
         };
     }
-  }, [state]);
+  }, [state, isLight]);
 
   return (
     <div

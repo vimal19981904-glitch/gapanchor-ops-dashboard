@@ -22,8 +22,8 @@ const JarvisParticleSphere = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-[180px] h-[180px] rounded-full border border-cyan-500/30 bg-slate-950/40 flex items-center justify-center animate-pulse">
-        <span className="text-[10px] font-mono text-cyan-400">Loading Sphere…</span>
+      <div className="w-[180px] h-[180px] rounded-full border border-pink-400/30 dark:border-cyan-500/30 bg-pink-50/70 dark:bg-slate-950/40 flex items-center justify-center animate-pulse">
+        <span className="text-[10px] font-mono text-pink-600 dark:text-cyan-400">Loading Sphere…</span>
       </div>
     ),
   }

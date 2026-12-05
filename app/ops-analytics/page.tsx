@@ -15,7 +15,7 @@ import { NavDrawerButton } from '@/components/NavigationContext';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { toast } from 'sonner';
 
-// Monochrome Slate / Black-Grey Gradient Palette (Matching Leads Dashboard)
+// Monochrome Slate / Black-Grey Gradient Palette (Matching Leads Dashboard Dark Mode)
 const MONO_RING_TIERS = [
   { from: '#ffffff', to: '#94a3b8', css: 'linear-gradient(135deg, #ffffff 0%, #94a3b8 100%)' }, // Pearl Silver -> Slate
   { from: '#e2e8f0', to: '#64748b', css: 'linear-gradient(135deg, #e2e8f0 0%, #64748b 100%)' }, // Cool Steel -> Graphite
@@ -24,16 +24,26 @@ const MONO_RING_TIERS = [
   { from: '#64748b', to: '#1e293b', css: 'linear-gradient(135deg, #64748b 0%, #1e293b 100%)' }, // Deep Charcoal
 ];
 
+// Curated Light Mode Ring & Swatch Tiers
+const LIGHT_RING_TIERS = [
+  { from: '#818cf8', to: '#6366f1', css: 'linear-gradient(135deg, #818cf8 0%, #6366f1 100%)' }, // Periwinkle
+  { from: '#e879f9', to: '#ec4899', css: 'linear-gradient(135deg, #e879f9 0%, #ec4899 100%)' }, // Orchid Pink
+  { from: '#22c55e', to: '#16a34a', css: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)' }, // Mint Emerald
+  { from: '#f59e0b', to: '#d97706', css: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' }, // Warm Amber
+  { from: '#ec4899', to: '#f472b6', css: 'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)' }, // Rose Pink
+];
+
 type TimeFrame = 'daily' | 'weekly' | 'monthly';
 
-function resolveTooltipSwatch(rawColor?: string, index = 0): string {
+function resolveTooltipSwatch(rawColor?: string, index = 0, isDark = true): string {
+  const tiers = isDark ? MONO_RING_TIERS : LIGHT_RING_TIERS;
   if (rawColor && !rawColor.startsWith('url(')) {
     return rawColor;
   }
   if (rawColor?.toLowerCase().includes('secondary')) {
-    return MONO_RING_TIERS[3].css;
+    return isDark ? tiers[3].css : tiers[1].css;
   }
-  return MONO_RING_TIERS[index % 2 === 1 ? 3 : 0].css;
+  return tiers[index % 2 === 1 ? (isDark ? 3 : 1) : 0].css;
 }
 
 // Returns a native SVG <defs> node so Recharts mounts gradients inside <svg class="recharts-surface">
@@ -42,24 +52,24 @@ function renderMonoSvgDefs(prefix: string, isDark: boolean = true) {
     return (
       <defs>
         <linearGradient id={`${prefix}Primary`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2563eb" stopOpacity={0.98} />
-          <stop offset="50%" stopColor="#3b82f6" stopOpacity={0.92} />
-          <stop offset="100%" stopColor="#60a5fa" stopOpacity={0.86} />
+          <stop offset="0%" stopColor="#818cf8" stopOpacity={0.98} />
+          <stop offset="55%" stopColor="#818cf8" stopOpacity={0.9} />
+          <stop offset="100%" stopColor="#a5b4fc" stopOpacity={0.85} />
         </linearGradient>
         <linearGradient id={`${prefix}Secondary`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#059669" stopOpacity={0.98} />
-          <stop offset="55%" stopColor="#10b981" stopOpacity={0.98} />
-          <stop offset="100%" stopColor="#34d399" stopOpacity={1} />
+          <stop offset="0%" stopColor="#e879f9" stopOpacity={0.98} />
+          <stop offset="55%" stopColor="#ec4899" stopOpacity={0.94} />
+          <stop offset="100%" stopColor="#f472b6" stopOpacity={0.9} />
         </linearGradient>
         <linearGradient id={`${prefix}AreaFill`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2563eb" stopOpacity={0.25} />
-          <stop offset="55%" stopColor="#3b82f6" stopOpacity={0.10} />
+          <stop offset="0%" stopColor="#818cf8" stopOpacity={0.22} />
+          <stop offset="55%" stopColor="#818cf8" stopOpacity={0.07} />
           <stop offset="100%" stopColor="#ffffff" stopOpacity={0.0} />
         </linearGradient>
         <linearGradient id={`${prefix}AreaStroke`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1d4ed8" />
-          <stop offset="50%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#3b82f6" />
+          <stop offset="0%" stopColor="#818cf8" />
+          <stop offset="50%" stopColor="#6366f1" />
+          <stop offset="100%" stopColor="#818cf8" />
         </linearGradient>
       </defs>
     );
@@ -93,14 +103,15 @@ function renderMonoSvgDefs(prefix: string, isDark: boolean = true) {
 
 // Custom HTML Legend so gradient bars/lines render visible gradient swatches outside SVG defs scope
 function MonoChartLegend({ payload }: { payload?: any[] }) {
+  const { isDark } = useThemeColors();
   if (!payload || payload.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-4 pt-2 text-[11px] font-bold">
       {payload.map((entry, idx) => (
-        <div key={`leg-${idx}`} className="flex items-center gap-1.5 text-slate-300">
+        <div key={`leg-${idx}`} className="flex items-center gap-1.5 text-zinc-600 dark:text-slate-300">
           <span
-            className="w-3 h-3 rounded-[4px] border border-white/30 shrink-0"
-            style={{ background: resolveTooltipSwatch(entry.color, idx) }}
+            className="w-3 h-3 rounded-[4px] border border-zinc-200 dark:border-white/30 shrink-0"
+            style={{ background: resolveTooltipSwatch(entry.color, idx, isDark) }}
           />
           <span>{entry.value}</span>
         </div>
@@ -121,6 +132,7 @@ function CircularGauge({
   subtext: string;
   tier?: number;
 }) {
+  const { isDark } = useThemeColors();
   const uid = useId().replace(/:/g, '');
   const gradId = `gauge-grad-${uid}`;
   const clamped = Math.min(100, Math.max(0, value));
@@ -128,7 +140,8 @@ function CircularGauge({
   const stroke = 6.5;
   const circumference = 2 * Math.PI * r;
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
-  const stopColors = MONO_RING_TIERS[tier % MONO_RING_TIERS.length];
+  const tiers = isDark ? MONO_RING_TIERS : LIGHT_RING_TIERS;
+  const stopColors = tiers[tier % tiers.length];
 
   return (
     <div className="bg-white dark:bg-slate-900/70 backdrop-blur-md border border-slate-200 dark:border-slate-700/50 hover:border-slate-300 dark:hover:border-slate-600/70 transition-colors p-3 sm:p-4 rounded-2xl shadow-sm dark:shadow-lg flex flex-col justify-between gap-2 min-w-0">
@@ -179,6 +192,7 @@ function CircularGauge({
 
 // Custom Tooltip matching Dashboard Palette
 function CustomChartTooltip({ active, payload, label, unit = '' }: any) {
+  const { isDark } = useThemeColors();
   if (active && payload && payload.length) {
     return (
       <div className="bg-white dark:bg-slate-950/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-700/60 p-3 rounded-2xl shadow-xl dark:shadow-2xl space-y-1.5 text-xs text-slate-800 dark:text-white z-50">
@@ -188,14 +202,14 @@ function CustomChartTooltip({ active, payload, label, unit = '' }: any) {
         </p>
         {payload.map((item: any, index: number) => (
           <div key={`tt-${index}`} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-300">
+            <span className="flex items-center gap-1.5 font-semibold text-zinc-600 dark:text-slate-300">
               <span
-                className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                style={{ background: resolveTooltipSwatch(item.color || item.fill, index) }}
+                className="w-2.5 h-2.5 rounded-full border border-zinc-200 dark:border-white/25 shrink-0"
+                style={{ background: resolveTooltipSwatch(item.color || item.fill, index, isDark) }}
               />
               {item.name}:
             </span>
-            <span className="font-black font-mono text-white">
+            <span className="font-black font-mono text-zinc-900 dark:text-white">
               {typeof item.value === 'number' &&
               (item.name?.toLowerCase().includes('income') ||
                 item.name?.toLowerCase().includes('expense') ||
@@ -228,6 +242,8 @@ function ConcentricRadialArcGraph({
   unit?: string;
   hideCenterText?: boolean;
 }) {
+  const { isDark } = useThemeColors();
+  const activeRingTiers = isDark ? MONO_RING_TIERS : LIGHT_RING_TIERS;
   const uid = useId().replace(/:/g, '');
   const total = data.reduce((a, b) => a + b.value, 0);
   const maxVal = Math.max(...data.map((d) => d.value), 1);
@@ -255,7 +271,7 @@ function ConcentricRadialArcGraph({
           <div className="relative w-[164px] h-[164px] sm:w-[176px] sm:h-[176px] flex items-center justify-center">
             <svg viewBox={`0 0 ${svgSize} ${svgSize}`} className="w-full h-full overflow-visible">
               <defs>
-                {MONO_RING_TIERS.map((tier, idx) => (
+                {activeRingTiers.map((tier, idx) => (
                   <linearGradient key={`rg-${idx}`} id={`ring-grad-${uid}-${idx}`} x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor={tier.from} />
                     <stop offset="100%" stopColor={tier.to} />
@@ -276,7 +292,7 @@ function ConcentricRadialArcGraph({
                       cy={center}
                       r={r}
                       fill="none"
-                      stroke="rgba(148, 163, 184, 0.1)"
+                      stroke={isDark ? 'rgba(148, 163, 184, 0.1)' : '#f4f4f5'}
                       strokeWidth={strokeWidth}
                       strokeDasharray={`${maxArcLength} ${circumference}`}
                       strokeLinecap="round"
@@ -287,7 +303,7 @@ function ConcentricRadialArcGraph({
                       cy={center}
                       r={r}
                       fill="none"
-                      stroke={`url(#ring-grad-${uid}-${idx % MONO_RING_TIERS.length})`}
+                      stroke={`url(#ring-grad-${uid}-${idx % activeRingTiers.length})`}
                       strokeWidth={strokeWidth}
                       strokeDasharray={`${filledLength} ${circumference}`}
                       strokeLinecap="round"
@@ -316,7 +332,7 @@ function ConcentricRadialArcGraph({
 
         <div className="sm:col-span-7 lg:col-span-1 space-y-2 min-w-0">
           {data.map((item, idx) => {
-            const tier = MONO_RING_TIERS[idx % MONO_RING_TIERS.length];
+            const tier = activeRingTiers[idx % activeRingTiers.length];
             const pct = total > 0 ? (item.value / total) * 100 : 0;
 
             return (
@@ -422,6 +438,7 @@ export default function OpsAnalyticsPage() {
 
   // Independent Timeframe Frame for Each Component Graph
   const [financeFrame, setFinanceFrame] = useState<TimeFrame>('daily');
+  const { isDark } = useThemeColors();
   const [leadsFrame, setLeadsFrame] = useState<TimeFrame>('daily');
   const [jobSupportFrame, setJobSupportFrame] = useState<TimeFrame>('daily');
   const [opsFrame, setOpsFrame] = useState<TimeFrame>('daily');
@@ -1118,7 +1135,7 @@ export default function OpsAnalyticsPage() {
                   data={getComponentData(financeAnalytics, financeFrame)}
                   margin={{ top: 10, right: 8, left: -10, bottom: 0 }}
                 >
-                  {renderMonoSvgDefs('fin')}
+                  {renderMonoSvgDefs('fin', isDark)}
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.12)" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -1195,7 +1212,7 @@ export default function OpsAnalyticsPage() {
                   data={getComponentData(leadsAnalytics, leadsFrame)}
                   margin={{ top: 10, right: 8, left: -14, bottom: 0 }}
                 >
-                  {renderMonoSvgDefs('leads')}
+                  {renderMonoSvgDefs('leads', isDark)}
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.12)" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -1261,7 +1278,7 @@ export default function OpsAnalyticsPage() {
                   data={getComponentData(jobSupportAnalytics, jobSupportFrame)}
                   margin={{ top: 10, right: 8, left: -14, bottom: 0 }}
                 >
-                  {renderMonoSvgDefs('js')}
+                  {renderMonoSvgDefs('js', isDark)}
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.12)" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -1327,7 +1344,7 @@ export default function OpsAnalyticsPage() {
                   data={getComponentData(opsAnalyticsData, opsFrame)}
                   margin={{ top: 10, right: 8, left: -14, bottom: 0 }}
                 >
-                  {renderMonoSvgDefs('ops')}
+                  {renderMonoSvgDefs('ops', isDark)}
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.12)" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -1403,7 +1420,7 @@ export default function OpsAnalyticsPage() {
                   data={getComponentData(calendarAnalytics, calendarFrame)}
                   margin={{ top: 10, right: 8, left: -14, bottom: 0 }}
                 >
-                  {renderMonoSvgDefs('cal')}
+                  {renderMonoSvgDefs('cal', isDark)}
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.12)" vertical={false} />
                   <XAxis
                     dataKey="label"

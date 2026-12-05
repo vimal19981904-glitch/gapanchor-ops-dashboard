@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Users, Award, BookOpen, UserCheck, Calendar, Sparkles, BarChart2 } from 'lucide-react';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 interface TrainersDonutChartProps {
   trainers: any[];
@@ -10,31 +11,42 @@ interface TrainersDonutChartProps {
 }
 
 export default function TrainersDonutChart({ trainers = [], summary }: TrainersDonutChartProps) {
+  const { isDark, tooltipBg, tooltipBorder, tooltipText } = useThemeColors();
   const [selectedTrainerId, setSelectedTrainerId] = useState<string>('all');
   const [chartMode, setChartMode] = useState<'workload' | 'courses'>('workload');
 
   const selectedTrainer = trainers.find((t) => t.id === selectedTrainerId);
 
-  // Vibrant Gradient Palette Fills
-  const roleData = summary?.roleDistribution || [
+  const mapLightColor = (hex: string, name?: string, idx = 0) => {
+    if (isDark) return hex;
+    const lower = (name || '').toLowerCase();
+    if (lower.includes('job support') || lower.includes('manhattan') || hex === '#22d3ee' || hex === '#38bdf8') return '#e879f9';
+    if (lower.includes('dual') || lower.includes('kinaxis') || hex === '#34d399') return '#22c55e';
+    if (lower.includes('sap') || lower.includes('experience') || hex === '#fbbf24') return '#f59e0b';
+    if (lower.includes('batch') || lower.includes('blue yonder')) return '#818cf8';
+    return ['#818cf8', '#e879f9', '#22c55e', '#f59e0b'][idx % 4];
+  };
+
+  // Palette Fills (Dark untouched, Light matches screenshot Periwinkle/Orchid/Mint/Amber)
+  const roleData = (summary?.roleDistribution || [
     { name: 'Batch Trainers', value: 4, color: '#818cf8', gradient: 'url(#indigoGradient)' },
     { name: 'Job Support Staff', value: 3, color: '#22d3ee', gradient: 'url(#cyanGradient)' },
     { name: 'Dual Role (Both)', value: 2, color: '#34d399', gradient: 'url(#emeraldGradient)' },
-  ];
+  ]).map((item: any, idx: number) => ({ ...item, color: mapLightColor(item.color, item.name, idx) }));
 
-  const courseData = summary?.courseDistribution || [
+  const courseData = (summary?.courseDistribution || [
     { name: 'Manhattan WMS', value: 3, color: '#38bdf8', gradient: 'url(#skyGradient)' },
     { name: 'Blue Yonder', value: 2, color: '#818cf8', gradient: 'url(#indigoGradient)' },
     { name: 'Kinaxis', value: 1, color: '#34d399', gradient: 'url(#emeraldGradient)' },
     { name: 'SAP S/4HANA', value: 1, color: '#fbbf24', gradient: 'url(#amberGradient)' },
-  ];
+  ]).map((item: any, idx: number) => ({ ...item, color: mapLightColor(item.color, item.name, idx) }));
 
   // Specific Trainer Donut Data (if a trainer is selected)
   const trainerSpecificData = selectedTrainer
     ? [
         { name: 'Batches Taken', value: selectedTrainer.totalBatches || 0, color: '#818cf8', gradient: 'url(#indigoGradient)' },
-        { name: 'Job Support Leads', value: selectedTrainer.jobSupportLeads || 0, color: '#22d3ee', gradient: 'url(#cyanGradient)' },
-        { name: 'Years Experience', value: Math.round(selectedTrainer.experienceYears || 3), color: '#fbbf24', gradient: 'url(#amberGradient)' },
+        { name: 'Job Support Leads', value: selectedTrainer.jobSupportLeads || 0, color: isDark ? '#22d3ee' : '#e879f9', gradient: 'url(#cyanGradient)' },
+        { name: 'Years Experience', value: Math.round(selectedTrainer.experienceYears || 3), color: isDark ? '#fbbf24' : '#f59e0b', gradient: 'url(#amberGradient)' },
       ]
     : null;
 
@@ -116,30 +128,30 @@ export default function TrainersDonutChart({ trainers = [], summary }: TrainersD
         {/* Donut Visual with Neon Radial Glow */}
         <div className="md:col-span-5 relative flex justify-center items-center h-52">
           {/* Background Neon Halo Glow */}
-          <div className="absolute w-36 h-36 rounded-full bg-gradient-to-tr from-indigo-500/20 via-cyan-500/20 to-emerald-500/20 blur-xl pointer-events-none" />
+          <div className="absolute w-36 h-36 rounded-full bg-gradient-to-tr from-indigo-500/15 via-pink-500/15 to-emerald-500/15 dark:from-indigo-500/20 dark:via-cyan-500/20 dark:to-emerald-500/20 blur-xl pointer-events-none" />
 
           <ResponsiveContainer width="100%" height="100%" style={{ outline: 'none' }}>
             <PieChart style={{ outline: 'none' }}>
               <defs>
                 <linearGradient id="indigoGradient" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#818cf8" />
-                  <stop offset="100%" stopColor="#4f46e5" />
+                  <stop offset="100%" stopColor={isDark ? '#4f46e5' : '#6366f1'} />
                 </linearGradient>
                 <linearGradient id="cyanGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#22d3ee" />
-                  <stop offset="100%" stopColor="#0891b2" />
+                  <stop offset="0%" stopColor={isDark ? '#22d3ee' : '#e879f9'} />
+                  <stop offset="100%" stopColor={isDark ? '#0891b2' : '#ec4899'} />
                 </linearGradient>
                 <linearGradient id="emeraldGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#34d399" />
-                  <stop offset="100%" stopColor="#059669" />
+                  <stop offset="0%" stopColor={isDark ? '#34d399' : '#22c55e'} />
+                  <stop offset="100%" stopColor={isDark ? '#059669' : '#16a34a'} />
                 </linearGradient>
                 <linearGradient id="skyGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#0284c7" />
+                  <stop offset="0%" stopColor={isDark ? '#38bdf8' : '#818cf8'} />
+                  <stop offset="100%" stopColor={isDark ? '#0284c7' : '#a5b4fc'} />
                 </linearGradient>
                 <linearGradient id="amberGradient" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#fbbf24" />
-                  <stop offset="100%" stopColor="#d97706" />
+                  <stop offset="100%" stopColor={isDark ? '#d97706' : '#f59e0b'} />
                 </linearGradient>
               </defs>
 
@@ -164,12 +176,12 @@ export default function TrainersDonutChart({ trainers = [], summary }: TrainersD
               </Pie>
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#090d16',
-                  borderColor: '#374151',
+                  backgroundColor: tooltipBg,
+                  borderColor: tooltipBorder,
                   borderRadius: '12px',
                   fontSize: '12px',
-                  color: '#fff',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)',
+                  color: tooltipText,
+                  boxShadow: isDark ? '0 10px 25px -5px rgba(0, 0, 0, 0.5)' : '0 4px 14px rgba(24, 24, 27, 0.08)',
                 }}
               />
             </PieChart>
