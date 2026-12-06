@@ -4,53 +4,51 @@
 @tailwind utilities;
 
 :root {
-  --surface-0: #fafafa;
-  --surface-1: #ffffff;
-  --surface-2: #ffffff;
-  --surface-3: #f4f4f5;
-  --border-primary: #e4e4e7;
-  --border-secondary: #d4d4d8;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-tertiary: #71717a;
-  --glass-shadow: 0 1px 3px rgba(9, 9, 11, 0.04), 0 1px 2px rgba(9, 9, 11, 0.02);
+  --surface-0: #FFFFFF;
+  --surface-1: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-3: #F8FAFC;
+  --border-primary: #E2E8F0;
+  --border-secondary: #CBD5E1;
+  --text-primary: #475569;
+  --text-secondary: #64748B;
+  --text-tertiary: #94A3B8;
+  --glass-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 
-  /* Semantic Light Palette (AgenticCRM Crisp White + Charcoal + Periwinkle + Pink + Mint + Amber) */
-  --bg-page: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-surface-subtle: #f4f4f5;
-  --bg-surface-elevated: #ffffff;
-  --bg-surface-hover: rgba(24, 24, 27, 0.03);
-  --border-default: #e4e4e7;
-  --border-subtle: #f4f4f5;
-  --border-strong: #d4d4d8;
-  --border-focus: #818cf8;
-  --text-muted: #71717a;
-  --text-inverse: #ffffff;
-  --accent-primary: #18181b;
-  --accent-hover: #27272a;
-  --accent-subtle: #eef2ff;
-  --accent-ring: rgba(129, 140, 248, 0.25);
-  --accent-periwinkle: #818cf8;
-  --accent-pink: #ec4899;
-  --accent-orchid: #e879f9;
-  --status-success: #22c55e;
-  --status-success-bg: #ecfdf5;
-  --status-danger: #ec4899;
-  --status-danger-bg: #fdf2f8;
-  --status-warning: #f59e0b;
-  --status-warning-bg: #fffbeb;
-  --status-info: #818cf8;
-  --status-info-bg: #eef2ff;
-  --chart-grid: #f4f4f5;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #e4e4e7;
-  --chart-text: #71717a;
-  --chart-s1: #818cf8;
-  --chart-s2: #e879f9;
-  --chart-s3: #22c55e;
-  --chart-s4: #f59e0b;
-  --chart-s5: #18181b;
+  /* Global Light Mode Design System (Dark Mode completely untouched below) */
+  --bg-page: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F8FAFC;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-surface-hover: #F5F7FF;
+  --border-default: #E2E8F0;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-focus: #6366F1;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+  --accent-primary: #6366F1;
+  --accent-hover: #4F46E5;
+  --accent-secondary: #818CF8;
+  --accent-subtle: #EEF2FF;
+  --accent-ring: rgba(99, 102, 241, 0.2);
+  --status-success: #16A34A;
+  --status-success-bg: #ECFDF5;
+  --status-danger: #E11D48;
+  --status-danger-bg: #FFF1F2;
+  --status-warning: #D97706;
+  --status-warning-bg: #FFFBEB;
+  --status-info: #6366F1;
+  --status-info-bg: #EEF2FF;
+  --chart-grid: #E2E8F0;
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-border: #CBD5E1;
+  --chart-text: #64748B;
+  --chart-s1: #6366F1;
+  --chart-s2: #818CF8;
+  --chart-s3: #22C55E;
+  --chart-s4: #F59E0B;
+  --chart-s5: #475569;
 }
 
 .dark,
@@ -213,7 +211,7 @@
 
   /* ─── Apple Style Buttons ────────────────────────────────────────── */
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-xl bg-zinc-900 text-white font-bold px-4 py-2 text-xs shadow-sm hover:bg-zinc-800 active:scale-[0.98] transition-all disabled:opacity-50;
+    @apply inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white font-bold px-4 py-2 text-xs shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition-all disabled:opacity-50;
   }
 
   .dark .btn-primary,
@@ -223,7 +221,7 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 shadow-sm hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.98] transition-all disabled:opacity-50;
+    @apply inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-sm hover:bg-[#F5F7FF] hover:border-indigo-300 hover:text-indigo-700 active:scale-[0.98] transition-all disabled:opacity-50;
   }
 
   .dark .btn-secondary,
@@ -232,12 +230,13 @@
   }
 
   .btn-process {
-    @apply inline-flex items-center gap-2 rounded-xl bg-zinc-900 text-white font-extrabold px-4 py-2 text-xs shadow-sm hover:bg-zinc-800 active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white font-extrabold px-4 py-2 text-xs shadow-sm hover:bg-indigo-700 active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .dark .btn-process,
   [data-theme="dark"] .btn-process {
-    @apply bg-transparent bg-gradient-to-b from-white/[0.22] to-white/[0.08] border border-white/30 text-white shadow-[0_2px_12px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.4)] backdrop-blur-xl hover:from-white/[0.28] hover:to-white/[0.12] hover:border-white/40;
+    @apply bg-transparent bg-gradient-to-b from-white/[0.22] to-white/[0.08] border border-white/30 text-white backdrop-blur-xl hover:from-white/[0.28] hover:to-white/[0.12] hover:border-white/40;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
   /* ─── Payment Status Indicator Dots ────────────────────────── */

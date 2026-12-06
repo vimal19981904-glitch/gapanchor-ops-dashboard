@@ -22,22 +22,26 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#0a0d14',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0d14' },
+  ],
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export const metadata = {
-  title: 'GapAnchor Ops Dashboard | Finance, Training & WhatsApp Analytics',
-  description: 'Enterprise-grade internal operations dashboard for GapAnchor: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Dev progress tracker.',
+  title: 'GapLink | Agentic CRM & Operations Dashboard',
+  description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'GapAnchor',
+    title: 'GapLink',
   },
   icons: {
-    icon: '/icons/icon-192x192.png',
+    icon: '/gaplink-logo-light.svg',
     apple: '/icons/apple-touch-icon.png',
   },
 };

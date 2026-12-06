@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="144" viewBox="-10 144 376 296" role="img" aria-label="GapLink">
+<defs><linearGradient id="gd" x1="0" y1="160" x2="360" y2="425" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.28" stop-color="#B9BFC9"/><stop offset="0.5" stop-color="#6F757F"/><stop offset="0.72" stop-color="#DDE1E8"/><stop offset="1" stop-color="#7B818B"/></linearGradient></defs>
+<g fill="none" stroke="url(#gd)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+<path d="M98 342 H60 C28 342 5 318 5 290 C5 258 30 233 62 233 C90 233 112 226 128 214 C135 180 168 160 205 160 C240 160 270 178 283 205 C318 206 350 245 350 285 C350 318 328 342 298 342 H255"/>
+<path d="M112 263 H244 Q256 263 256 275 V372 Q256 384 244 384 H160 L124 422 L122 384 H112 Q100 384 100 372 V275 Q100 263 112 263 Z"/>
+<rect x="133" y="292" width="90" height="34" rx="17" stroke-width="14"/>
+<circle cx="160" cy="309" r="9.5" fill="url(#gd)" stroke="none"/>
+<circle cx="196" cy="309" r="9.5" fill="url(#gd)" stroke="none"/>
+<rect x="150" y="342" width="56" height="12" rx="6" fill="url(#gd)" stroke="none"/>
+</g>
+</svg>

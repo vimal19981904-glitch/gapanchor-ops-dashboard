@@ -1,7 +1,7 @@
 {
-  "name": "GapAnchor Ops Dashboard",
-  "short_name": "GapAnchor",
-  "description": "Enterprise operations dashboard for GapAnchor CRM, training ops, and communication analytics.",
+  "name": "GapLink — Your Agentic CRM",
+  "short_name": "GapLink",
+  "description": "GapLink Agentic CRM, training ops, and communication analytics.",
   "start_url": "/enquiries",
   "scope": "/",
   "display": "standalone",

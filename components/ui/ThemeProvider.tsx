@@ -32,6 +32,10 @@ function ThemeSyncBridge({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (mounted && resolvedTheme) {
       document.documentElement.setAttribute('data-theme', resolvedTheme);
+      const themeBg = resolvedTheme === 'dark' ? '#0a0d14' : '#FFFFFF';
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+        meta.setAttribute('content', themeBg);
+      });
     }
   }, [mounted, resolvedTheme]);
 

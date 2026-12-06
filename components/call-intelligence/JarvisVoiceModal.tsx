@@ -457,10 +457,10 @@ export function JarvisVoiceModal({
             }}
             className={`mt-2 px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border ${
               stage === 'listening'
-                ? 'bg-pink-50 dark:bg-rose-500/20 text-pink-600 dark:text-rose-300 border-pink-300 dark:border-rose-500/50 shadow-md shadow-pink-500/15 dark:shadow-rose-500/25 animate-pulse'
+                ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-300 dark:border-rose-500/50 shadow-md shadow-rose-500/15 dark:shadow-rose-500/25 animate-pulse'
                 : stage === 'speaking_output' || stage === 'greeting'
-                ? 'bg-pink-50 dark:bg-cyan-500/20 text-pink-600 dark:text-cyan-300 border-pink-300 dark:border-cyan-500/50 shadow-md shadow-pink-500/15 dark:shadow-cyan-500/25'
-                : 'bg-zinc-100 dark:bg-slate-800 text-zinc-800 dark:text-slate-300 border-zinc-200 dark:border-slate-700 hover:border-pink-400 dark:hover:border-cyan-400 hover:text-zinc-900 dark:hover:text-white'
+                ? 'bg-[#EEF2FF] dark:bg-cyan-500/20 text-indigo-600 dark:text-cyan-300 border-indigo-200 dark:border-cyan-500/50 shadow-md shadow-indigo-500/15 dark:shadow-cyan-500/25'
+                : 'bg-[#F8FAFC] dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-cyan-400 hover:text-indigo-700 dark:hover:text-white'
             }`}
           >
             {stage === 'listening' ? (

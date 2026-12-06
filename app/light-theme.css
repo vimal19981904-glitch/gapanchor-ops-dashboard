@@ -1,49 +1,61 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   GAPANCHOR LIGHT MODE DESIGN SYSTEM (100% Scoped to Light Mode ONLY)
-   Strictly derived from the reference palette:
-   - Canvas / Surfaces: Crisp White (#ffffff), Soft Paper (#fafafa), Zinc Wash (#f4f4f5)
-   - Charcoal / Ink: Deep Charcoal (#18181b), Muted Zinc (#52525b / #71717a / #a1a1aa)
-   - Borders: Crisp Zinc (#e4e4e7 / #d4d4d8)
-   - Strictly Curated Accents:
-       * Periwinkle Indigo: #818cf8 (soft tint #eef2ff)
-       * Orchid Pink / Rose-Pink: #e879f9 / #ec4899 (soft tint #fdf2f8) — J.A.R.V.I.S. Pink
-       * Mint Emerald: #22c55e (soft tint #ecfdf5)
-       * Warm Amber: #f59e0b (soft tint #fffbeb)
-   NEVER matches inside .dark / Dark Mode.
+   GAPLINK CRM — GLOBAL LIGHT MODE DESIGN SYSTEM (100% Scoped to html:not(.dark))
+   Approved Palette:
+   - Main / Card Surface: #FFFFFF | Secondary Surface: #F8FAFC | Hover: #F5F7FF
+   - Primary Text: #475569 (Headings: #334155) | Secondary: #64748B | Muted: #94A3B8
+   - Primary Accent: #6366F1 | Secondary Accent: #818CF8 | Light Accent: #EEF2FF
+   - Borders: #E2E8F0 | Stronger Borders: #CBD5E1
+   DARK MODE (.dark / [data-theme="dark"]) IS COMPLETELY UNTOUCHED.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-html:not(.dark) body {
-  background-color: #fafafa !important;
-  background-image: none !important;
-  color: #18181b !important;
-}
-
-/* Force light canvas on subpages that hardcoded dark backgrounds */
+html:not(.dark) body,
 html:not(.dark) main:not(.dark):not([data-theme="dark"]),
 html:not(.dark) div.min-h-screen:not(.dark):not([data-theme="dark"]) {
-  background-color: #fafafa !important;
+  background-color: #FFFFFF !important;
   background-image: none !important;
-  color: #18181b !important;
+  color: #475569 !important;
 }
 
-/* Sticky dark-only subpage headers -> Clean Crisp White Bar */
+/* Sticky subpage headers -> Clean White Bar */
 html:not(.dark) header:not(.glass-card) {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  border-color: #e4e4e7 !important;
-  color: #18181b !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #E2E8F0 !important;
+  color: #475569 !important;
 }
 
-/* Glass cards & generic dark containers -> Pure Crisp White Card */
-html:not(.dark) .glass-card {
-  background: #ffffff !important;
-  background-image: none !important;
-  border: 1px solid #e4e4e7 !important;
-  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04) !important;
+/* Fix Root Cause of Child Hover Fading:
+   Disable globals.css filter: brightness(1.05) on parent card/container hover */
+html:not(.dark) .glass-card:hover,
+html:not(.dark) .glass-card [class*="rounded-"]:not(table):not(thead):not(tbody):not(tr):hover,
+html:not(.dark) [class*="rounded-2xl"][class*="border"]:not(table):not(thead):not(tbody):not(tr):hover,
+html:not(.dark) [class*="rounded-xl"][class*="border"]:not(table):not(thead):not(tbody):not(tr):hover,
+html:not(.dark) .badge:hover {
+  filter: none !important;
+}
+
+/* Prevent backdrop-blur compositing flicker on scroll in Light Mode */
+html:not(.dark) [class*="backdrop-blur"]:not(.fixed.inset-0):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* Convert hardcoded dark panel/modal/card utility classes ONLY in Light Mode
-   (Excluding NavigationDrawer panel which uses the signature #18181b Charcoal Sidebar) */
+/* Cards & Major Containers */
+html:not(.dark) .glass-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Modal & Drawer Overlays stay semi-transparent so background stays visible */
+html:not(.dark) div.fixed.inset-0,
+html:not(.dark) div.fixed.inset-0:has(.animate-drawer-slide-in) > div:first-child {
+  background-color: rgba(15, 23, 42, 0.35) !important;
+  background-image: none !important;
+}
+
+/* Convert hardcoded dark panel/card/modal utility classes ONLY in Light Mode
+   (Excluding full-screen .fixed.inset-0 overlays & #18181b NavigationDrawer) */
 html:not(.dark) :is(
   [class*="bg-[#0"],
   [class*="bg-slate-950"],
@@ -55,14 +67,14 @@ html:not(.dark) :is(
   [class*="bg-brand-950"],
   [class*="from-slate-950"],
   [class*="from-slate-900"]
-):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  background-color: #ffffff !important;
+):not(.fixed.inset-0):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #FFFFFF !important;
   background-image: none !important;
-  border-color: #e4e4e7 !important;
-  color: #18181b !important;
+  border-color: #E2E8F0 !important;
+  color: #475569 !important;
 }
 
-/* Ensure subtle dark inputs/pills/sub-containers sit cleanly on #f4f4f5 */
+/* Sub-containers, Inputs, Selects & Textareas -> Soft Surface #F8FAFC */
 html:not(.dark) :is(
   input,
   select,
@@ -70,55 +82,106 @@ html:not(.dark) :is(
   [class*="bg-slate-800/"],
   [class*="bg-slate-950/"],
   [class*="bg-white/[0.0"]
-):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *) {
-  background-color: #f4f4f5 !important;
+):not(.fixed.inset-0):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *) {
+  background-color: #F8FAFC !important;
   background-image: none !important;
-  border-color: #e4e4e7 !important;
-  color: #18181b !important;
+  border-color: #E2E8F0 !important;
+  color: #475569 !important;
+}
+
+html:not(.dark) input:not(.animate-drawer-slide-in *):focus,
+html:not(.dark) select:not(.animate-drawer-slide-in *):focus,
+html:not(.dark) textarea:not(.animate-drawer-slide-in *):focus {
+  background-color: #FFFFFF !important;
+  border-color: #6366F1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14) !important;
+  outline: none !important;
 }
 
 html:not(.dark) input::placeholder,
 html:not(.dark) textarea::placeholder {
-  color: #a1a1aa !important;
+  color: #94A3B8 !important;
 }
 
-/* Gradient transparent headings -> Sharp Solid Charcoal Ink */
+/* Crisp borders for dark-only border utilities */
+html:not(.dark) :is(
+  [class*="border-white/"],
+  [class*="border-slate-700"],
+  [class*="border-slate-800"]
+):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  border-color: #E2E8F0 !important;
+}
+
+/* Gradient transparent headings -> Rich Slate Ink (avoiding harsh pure black) */
 html:not(.dark) .bg-clip-text.text-transparent,
 html:not(.dark) [class*="bg-clip-text"][class*="text-transparent"] {
   background-image: none !important;
-  -webkit-text-fill-color: #18181b !important;
-  color: #18181b !important;
+  -webkit-text-fill-color: #334155 !important;
+  color: #334155 !important;
 }
 
-/* Dark-only light ink classes on light cards -> Crisp Charcoal / Zinc Ink */
+/* Headings & Primary Bold Numbers */
+html:not(.dark) :is(h1, h2, h3, h4):not(.animate-drawer-slide-in *) {
+  color: #334155;
+}
+
+/* Dark-only light ink classes -> Approved Slate Palette (#475569 / #64748B / #94A3B8) */
 html:not(.dark) :is(
   .text-white,
   .text-slate-100,
   .text-slate-200,
   .text-slate-300
-):not(.btn-primary):not(.btn-process):not(button.bg-zinc-900):not(a.bg-zinc-900):not(button.bg-blue-600):not(a.bg-blue-600):not(button.bg-indigo-600):not(a.bg-indigo-600):not([class*="from-cyan-600"]):not([class*="from-indigo-600"]):not([class*="from-brand-500"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  color: #18181b !important;
+):not(.btn-primary):not(.btn-process):not(button.bg-zinc-900):not(a.bg-zinc-900):not(button.bg-indigo-600):not(a.bg-indigo-600):not(button.bg-blue-600):not(a.bg-blue-600):not([class*="from-cyan-600"]):not([class*="from-indigo-600"]):not([class*="from-brand-500"]):not([class*="bg-indigo-"]):not([class*="bg-brand-"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  color: #475569 !important;
+}
+
+/* Preserve white initials inside solid Indigo/Brand/Dark round avatars */
+html:not(.dark) :is(
+  [class*="bg-indigo-500"],
+  [class*="bg-indigo-600"],
+  [class*="bg-brand-500"],
+  [class*="bg-brand-600"],
+  .bg-zinc-900
+).text-white:not(.animate-drawer-slide-in *) {
+  color: #FFFFFF !important;
 }
 
 html:not(.dark) .text-slate-400:not(.animate-drawer-slide-in *),
-html:not(.dark) .text-slate-500:not(.animate-drawer-slide-in *) {
-  color: #71717a !important;
+html:not(.dark) .text-zinc-400:not(.animate-drawer-slide-in *),
+html:not(.dark) .text-gray-400:not(.animate-drawer-slide-in *) {
+  color: #64748B !important;
+  opacity: 1 !important;
 }
 
-/* Primary Buttons & Header Brand Pill -> Crisp Deep Charcoal (#18181b) */
+html:not(.dark) .text-slate-500:not(.animate-drawer-slide-in *),
+html:not(.dark) .text-zinc-500:not(.animate-drawer-slide-in *),
+html:not(.dark) .text-gray-500:not(.animate-drawer-slide-in *) {
+  color: #64748B !important;
+  opacity: 1 !important;
+}
+
+/* Icon & Logo Contrast */
+html:not(.dark) svg.text-slate-400:not(.animate-drawer-slide-in *),
+html:not(.dark) svg.text-slate-500:not(.animate-drawer-slide-in *),
+html:not(.dark) svg.text-zinc-400:not(.animate-drawer-slide-in *),
+html:not(.dark) svg.text-zinc-500:not(.animate-drawer-slide-in *) {
+  color: #475569 !important;
+}
+
+/* Primary Action Buttons -> Approved Indigo Accent (#6366F1 -> #4F46E5) */
 html:not(.dark) :is(
   button[class*="bg-blue-600"],
   a[class*="bg-blue-600"],
   button[class*="bg-indigo-600"],
   a[class*="bg-indigo-600"],
-  [class*="from-cyan-600"][class*="to-indigo-600"],
-  header .from-brand-500.via-indigo-500.to-cyan-500
+  button[class*="from-cyan-600"][class*="to-indigo-600"],
+  a[class*="from-cyan-600"][class*="to-indigo-600"]
 ) {
-  background: #18181b !important;
+  background: #6366F1 !important;
   background-image: none !important;
-  border-color: #18181b !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.12) !important;
+  border-color: #6366F1 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(99, 102, 241, 0.2) !important;
 }
 
 html:not(.dark) :is(
@@ -126,10 +189,12 @@ html:not(.dark) :is(
   a[class*="bg-blue-600"],
   button[class*="bg-indigo-600"],
   a[class*="bg-indigo-600"],
-  [class*="from-cyan-600"][class*="to-indigo-600"]
+  button[class*="from-cyan-600"][class*="to-indigo-600"],
+  a[class*="from-cyan-600"][class*="to-indigo-600"]
 ):hover {
-  background: #27272a !important;
-  color: #ffffff !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
 }
 
 html:not(.dark) :is(
@@ -137,20 +202,29 @@ html:not(.dark) :is(
   a[class*="bg-blue-600"],
   button[class*="bg-indigo-600"],
   a[class*="bg-indigo-600"],
-  [class*="from-cyan-600"][class*="to-indigo-600"],
-  header .from-brand-500.via-indigo-500.to-cyan-500
+  button[class*="from-cyan-600"][class*="to-indigo-600"],
+  a[class*="from-cyan-600"][class*="to-indigo-600"]
 ) * {
-  color: #ffffff !important;
+  color: #FFFFFF !important;
 }
 
-/* ── Banish Off-Palette Cyan & Loud Royal Blue -> Periwinkle (#818cf8) / Pink (#ec4899) ── */
+/* Lead Profile Avatars (Desktop & Mobile) -> Crisp Soft Lavender Pill with Indigo Initial */
+html:not(.dark) div[class*="from-cyan-600"][class*="to-indigo-600"],
+html:not(.dark) div[class*="from-cyan-500"][class*="to-indigo-"] {
+  background: #EEF2FF !important;
+  background-image: none !important;
+  border-color: #C7D2FE !important;
+  color: #4F46E5 !important;
+}
+
+/* Unified Indigo / Secondary Accent Mapping */
 html:not(.dark) :is(
   [class*="text-cyan-"],
   [class*="text-sky-"],
   [class*="text-blue-"],
   [class*="text-brand-"]
-):not(.animate-drawer-slide-in *):not([data-jarvis-accent]) {
-  color: #6366f1 !important;
+):not(.animate-drawer-slide-in *) {
+  color: #6366F1 !important;
 }
 
 html:not(.dark) :is(
@@ -158,8 +232,8 @@ html:not(.dark) :is(
   [class*="border-sky-"],
   [class*="border-blue-"],
   [class*="border-brand-"]
-):not(button[class*="bg-blue-600"]):not(a[class*="bg-blue-600"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  border-color: #c7d2fe !important;
+):not(button[class*="bg-blue-600"]):not(a[class*="bg-blue-600"]):not(button[class*="bg-indigo-600"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  border-color: #CBD5E1 !important;
 }
 
 html:not(.dark) :is(
@@ -171,241 +245,315 @@ html:not(.dark) :is(
   .bg-cyan-50,
   .bg-indigo-50
 ):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  background-color: #eef2ff !important;
+  background-color: #EEF2FF !important;
 }
 
+/* Semantic Status Badges (Green, Amber, Rose, Indigo, Slate) */
 html:not(.dark) :is([class*="bg-emerald-500/"], .bg-emerald-50):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  background-color: #ecfdf5 !important;
-  border-color: #bbf7d0 !important;
+  background-color: #ECFDF5 !important;
+  border-color: #BBF7D0 !important;
 }
 
 html:not(.dark) [class*="text-emerald-"]:not(.animate-drawer-slide-in *) {
-  color: #16a34a !important;
+  color: #15803D !important;
 }
 
 html:not(.dark) :is([class*="bg-amber-500/"], .bg-amber-50):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  background-color: #fffbeb !important;
-  border-color: #fde68a !important;
+  background-color: #FFFBEB !important;
+  border-color: #FDE68A !important;
 }
 
 html:not(.dark) [class*="text-amber-"]:not(.animate-drawer-slide-in *) {
-  color: #d97706 !important;
+  color: #B45309 !important;
 }
 
-/* Alert / Rose -> Soft Pink-Rose matching Pink/Orchid accent family */
 html:not(.dark) :is([class*="bg-rose-500/"], .bg-rose-50):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  background-color: #fdf2f8 !important;
-  border-color: #fbcfe8 !important;
+  background-color: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
 }
 
 html:not(.dark) [class*="text-rose-"]:not(.animate-drawer-slide-in *) {
-  color: #db2777 !important;
+  color: #BE123C !important;
 }
 
-/* Mobile Leads Cards & Table Dividers in Light Mode */
-@media (max-width: 768px) {
-  html:not(.dark) .lead-card-mobile {
-    background: #ffffff !important;
-    border: 1px solid #e4e4e7 !important;
-    color: #18181b !important;
-  }
-
-  html:not(.dark) .lead-card-expanded {
-    background: #ffffff !important;
-    border-color: #f472b6 !important;
-    box-shadow: 0 4px 16px rgba(24, 24, 27, 0.08) !important;
-  }
-
-  html:not(.dark) .lead-details-expanded {
-    border-top-color: #e4e4e7 !important;
-  }
-}
-
+/* ─── Standardized Tables (Lead Center + All CRM Tables) ─── */
 html:not(.dark) table thead th {
-  color: #71717a !important;
-  border-bottom: 1px solid #e4e4e7 !important;
+  background-color: #F8FAFC !important;
+  color: #64748B !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
 }
 
 html:not(.dark) table tbody tr {
-  border-color: #f4f4f5 !important;
-}
-
-html:not(.dark) table tbody tr:nth-child(even) {
-  background-color: #fafafa !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: #FFFFFF !important;
+  transition: background-color 0.15s ease !important;
 }
 
 html:not(.dark) table tbody tr:hover {
-  background-color: rgba(129, 140, 248, 0.06) !important;
+  background-color: #F5F7FF !important;
 }
 
-/* ── Signature Charcoal Sidebar Look for Navigation Drawer (#18181b) ── */
+html:not(.dark) table tbody td {
+  color: #475569 !important;
+}
+
+html:not(.dark) table tbody td .font-bold,
+html:not(.dark) table tbody td .font-semibold {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
+html:not(.dark) table tbody td .text-xs,
+html:not(.dark) table tbody td .text-\[11px\],
+html:not(.dark) table tbody td .text-\[10px\] {
+  color: #64748B !important;
+}
+
+html:not(.dark) table tbody td .italic,
+html:not(.dark) table tbody td p {
+  color: #475569 !important;
+  font-style: normal !important;
+}
+
+html:not(.dark) table tbody td svg:not([class*="text-emerald-"]):not([class*="text-amber-"]):not([class*="text-rose-"]):not([class*="text-indigo-"]):not([class*="text-pink-"]) {
+  color: #475569 !important;
+}
+
+/* Action buttons (Details, Edit Session, View Details, etc.) */
+html:not(.dark) table tbody td:last-child button {
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+}
+
+html:not(.dark) table tbody td:last-child button:hover {
+  background-color: #F5F7FF !important;
+  border-color: #818CF8 !important;
+  color: #4F46E5 !important;
+}
+
+/* Keep semantic status & score pills steady on hover */
+html:not(.dark) table tbody td button[class*="bg-emerald-"]:hover {
+  background-color: #ECFDF5 !important;
+}
+
+html:not(.dark) table tbody td button[class*="bg-amber-"]:hover {
+  background-color: #FFFBEB !important;
+}
+
+html:not(.dark) table tbody td button[class*="bg-rose-"]:hover {
+  background-color: #FFF1F2 !important;
+}
+
+html:not(.dark) table tbody td button[class*="bg-cyan-"]:hover,
+html:not(.dark) table tbody td button[class*="bg-sky-"]:hover,
+html:not(.dark) table tbody td button[class*="bg-blue-"]:hover,
+html:not(.dark) table tbody td button[class*="bg-indigo-"]:hover,
+html:not(.dark) table tbody td button[class*="bg-brand-"]:hover {
+  background-color: #EEF2FF !important;
+}
+
+html:not(.dark) table tbody td button[class*="bg-slate-"]:hover {
+  background-color: #F8FAFC !important;
+}
+
+/* Mobile Leads Cards & Edge-to-Edge Status Bar Background (Mobile Only, Desktop Untouched) */
+@media (max-width: 768px) {
+  html:not(.dark),
+  html:not(.dark) body {
+    background-color: #FFFFFF !important;
+    min-height: 100dvh;
+  }
+
+  html:not(.dark) .lead-card-mobile {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #475569 !important;
+  }
+
+  html:not(.dark) .lead-card-expanded {
+    background: #FFFFFF !important;
+    border-color: #818CF8 !important;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.08) !important;
+  }
+
+  html:not(.dark) .lead-details-expanded {
+    border-top-color: #E2E8F0 !important;
+  }
+}
+
+/* Remove background shadow behind KPI donut charts & harmonize inline cyan SVG strokes */
+html:not(.dark) [class*="drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]"] {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html:not(.dark) svg circle[stroke="#06b6d4"],
+html:not(.dark) svg circle[stroke="#22d3ee"],
+html:not(.dark) svg path[stroke="#06b6d4"],
+html:not(.dark) svg path[stroke="#22d3ee"] {
+  stroke: #6366F1 !important;
+}
+
+html:not(.dark) svg circle[stroke="#0284c7"],
+html:not(.dark) svg circle[stroke="#38bdf8"] {
+  stroke: #818CF8 !important;
+}
+
+/* ─── Navigation Drawer (#ops-nav-header-actions) — Optimized Light Mode ─── */
 html:not(.dark) div:has(> div > #ops-nav-header-actions) {
-  background: #18181b !important;
-  background-color: #18181b !important;
-  border-left: 1px solid #27272a !important;
-  color: #ffffff !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border-left: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+  box-shadow: -8px 0 32px rgba(15, 23, 42, 0.08) !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) > div:first-child,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) > div:nth-child(2),
 html:not(.dark) div:has(> div > #ops-nav-header-actions) > div:last-child {
-  background: #18181b !important;
-  background-color: #18181b !important;
-  border-color: #27272a !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) h2,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) h3,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-900,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-800 {
-  color: #ffffff !important;
+  color: #334155 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-500,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-400 {
-  color: #a1a1aa !important;
+  color: #64748B !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) input {
-  background-color: #27272a !important;
-  border-color: #3f3f46 !important;
-  color: #ffffff !important;
+  background-color: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #475569 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .group {
-  background-color: #27272a !important;
-  border-color: #3f3f46 !important;
+  background-color: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .group:hover {
-  background-color: #3f3f46 !important;
-  border-color: #818cf8 !important;
+  background-color: #F5F7FF !important;
+  border-color: #818CF8 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) svg {
-  color: #a5b4fc !important;
+  color: #6366F1 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .bg-white,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .bg-slate-100 {
-  background-color: #27272a !important;
-  border-color: #3f3f46 !important;
-  color: #e4e4e7 !important;
+  background-color: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #475569 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .bg-slate-100:hover {
-  background-color: #3f3f46 !important;
-  color: #ffffff !important;
+  background-color: #F5F7FF !important;
+  border-color: #CBD5E1 !important;
+  color: #334155 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-700,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) .text-slate-800 {
-  color: #e4e4e7 !important;
+  color: #475569 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) a.bg-amber-50,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-amber-"] {
-  background-color: rgba(245, 158, 11, 0.14) !important;
-  border-color: rgba(245, 158, 11, 0.35) !important;
-  color: #fcd34d !important;
+  background-color: #FFFBEB !important;
+  border-color: #FDE68A !important;
+  color: #B45309 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) a.bg-amber-50 svg,
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-amber-"] svg {
-  color: #fcd34d !important;
+  color: #D97706 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-rose-"] {
-  background-color: rgba(244, 63, 94, 0.16) !important;
-  border-color: rgba(244, 63, 94, 0.35) !important;
-  color: #fda4af !important;
+  background-color: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
+  color: #BE123C !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-rose-"] svg {
-  color: #fda4af !important;
+  color: #E11D48 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-cyan-"],
 html:not(.dark) div:has(> div > #ops-nav-header-actions) button[class*="bg-indigo-"] {
-  background-color: rgba(129, 140, 248, 0.14) !important;
-  border-color: rgba(129, 140, 248, 0.35) !important;
-  color: #c7d2fe !important;
+  background-color: #EEF2FF !important;
+  border-color: #C7D2FE !important;
+  color: #4F46E5 !important;
 }
 
 html:not(.dark) div:has(> div > #ops-nav-header-actions) > div:last-child a {
-  color: #a5b4fc !important;
+  color: #6366F1 !important;
 }
 
-/* Harmonize any inline cyan SVG strokes inside locked KPI donuts in Light Mode */
-html:not(.dark) svg circle[stroke="#06b6d4"],
-html:not(.dark) svg circle[stroke="#22d3ee"],
-html:not(.dark) svg path[stroke="#06b6d4"],
-html:not(.dark) svg path[stroke="#22d3ee"] {
-  stroke: #818cf8 !important;
+html:not(.dark) header button[aria-label="Open Navigation Drawer"] {
+  background: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #475569 !important;
 }
 
-html:not(.dark) svg circle[stroke="#0284c7"],
-html:not(.dark) svg circle[stroke="#38bdf8"] {
-  stroke: #e879f9 !important;
+html:not(.dark) header button[aria-label="Open Navigation Drawer"] svg {
+  color: #475569 !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   J.A.R.V.I.S. PINK LIGHT-MODE THEME (Zero Modification to Locked TSX Files)
-   Transforms the 3D WebGL Living Particle Sphere + Word Dust Overlay from
-   electric blue/cyan -> rich Rose/Orchid Pink (#ec4899 / #e879f9) on white!
+   J.A.R.V.I.S. LIGHT MODE IDENTITY (Indigo, Soft Lavender, Slate, White)
+   Zero modifications to locked JarvisParticleSphere.tsx or FollowUpAssistantBar.tsx
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Target JarvisParticleSphere container & dual canvases cleanly in Light Mode */
+/* Shift 3D WebGL Particle Sphere + Word Dust Overlay to Indigo/Soft Lavender on White */
 html:not(.dark) div:has(> canvas.pointer-events-none) canvas {
-  filter: invert(1) hue-rotate(295deg) saturate(1.8) contrast(1.12);
+  filter: invert(1) hue-rotate(228deg) saturate(1.55) contrast(1.06);
 }
 
-/* Pink status dots & Listening/Thinking/Speaking indicator underlines in Light Mode */
 html:not(.dark) .text-sky-400 {
-  color: #db2777 !important;
+  color: #6366F1 !important;
 }
 
 html:not(.dark) .bg-sky-400 {
-  background-color: #ec4899 !important;
+  background-color: #6366F1 !important;
 }
 
-/* Voice Briefing Panel & Hey Jarvis controls in Light Mode */
 html:not(.dark) div:has(> div > span.bg-cyan-400.animate-pulse),
-html:not(.dark) .bg-black {
-  background-color: #ffffff !important;
-  border-color: #fbcfe8 !important;
-  color: #18181b !important;
-  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.08) !important;
+html:not(.dark) .bg-black:not(.fixed.inset-0) {
+  background-color: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #475569 !important;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.08) !important;
 }
 
-html:not(.dark) [class*="bg-black/"]:not(button) {
-  background-color: #fdf2f8 !important;
-  border-color: #fbcfe8 !important;
-  color: #18181b !important;
+html:not(.dark) [class*="bg-black/"]:not(.fixed.inset-0):not(button) {
+  background-color: #EEF2FF !important;
+  border-color: #CBD5E1 !important;
+  color: #475569 !important;
 }
 
 html:not(.dark) span.bg-cyan-400.animate-pulse,
 html:not(.dark) span.bg-cyan-400.ring-2 {
-  background-color: #ec4899 !important;
-  --tw-ring-color: #fdf2f8 !important;
+  background-color: #6366F1 !important;
+  --tw-ring-color: #EEF2FF !important;
 }
 
 html:not(.dark) button:has(> svg.text-cyan-400),
 html:not(.dark) button:has(> svg.text-slate-400) {
-  border-color: #fbcfe8 !important;
+  border-color: #CBD5E1 !important;
 }
 
 html:not(.dark) svg.text-cyan-400 {
-  color: #ec4899 !important;
-}
-
-/* Keep Header Trigger Button clean crisp white with charcoal icon */
-html:not(.dark) header button[aria-label="Open Navigation Drawer"] {
-  background: #ffffff !important;
-  border-color: #e4e4e7 !important;
-  color: #18181b !important;
-}
-
-html:not(.dark) header button[aria-label="Open Navigation Drawer"] svg {
-  color: #18181b !important;
+  color: #6366F1 !important;
 }

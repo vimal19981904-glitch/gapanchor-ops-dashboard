@@ -96,14 +96,13 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white">
       <div className="w-full max-w-md glass-card p-8 rounded-3xl border border-white/10 shadow-2xl animate-fade-in backdrop-blur-xl">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
-            <Lock size={28} />
-          </div>
+          <img src="/gaplink-logo-light.svg" alt="GapLink" className="h-[40px] w-auto mx-auto mb-3 dark:hidden" />
+          <img src="/gaplink-logo-dark.svg" alt="GapLink" className="h-[40px] w-auto mx-auto mb-3 hidden dark:block" />
           <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-            Team Member Portal
+            GapLink
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            GapAnchor Operations & Lead Intelligence Hub
+            Your Agentic CRM &amp; Lead Intelligence Hub
           </p>
         </div>
 
@@ -175,7 +174,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 dark:bg-gradient-to-r dark:from-brand-500 dark:to-indigo-600 dark:hover:from-brand-400 dark:hover:to-indigo-500 text-white shadow-sm dark:shadow-lg dark:shadow-brand-500/25 transition-all disabled:opacity-50 mt-6 cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-brand-500 dark:to-indigo-600 dark:hover:from-brand-400 dark:hover:to-indigo-500 text-white shadow-sm dark:shadow-lg dark:shadow-brand-500/25 transition-all disabled:opacity-50 mt-6 cursor-pointer"
           >
             <span>{loading ? 'Authenticating...' : 'Sign In to Portal'}</span>
             <ArrowRight size={15} />
@@ -201,22 +200,22 @@ export default function LoginPage() {
                 onClick={() => setDemoAccount(acc.email)}
                 className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
                   acc.isDemo
-                    ? 'border-pink-200 bg-[#fdf2f8] hover:border-pink-300 dark:border-purple-500/40 dark:bg-gradient-to-r dark:from-purple-950/50 dark:via-indigo-950/40 dark:to-slate-900 dark:hover:border-purple-400 shadow-sm dark:shadow-lg dark:shadow-purple-500/10'
+                    ? 'border-indigo-200 bg-[#EEF2FF] hover:border-indigo-300 dark:border-purple-500/40 dark:bg-gradient-to-r dark:from-purple-950/50 dark:via-indigo-950/40 dark:to-slate-900 dark:hover:border-purple-400 shadow-sm dark:shadow-lg dark:shadow-purple-500/10'
                     : 'border-white/5 bg-white/5 hover:bg-white/10'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-zinc-900 dark:text-slate-200">{acc.name}</span>
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">{acc.name}</span>
                     {acc.isDemo && (
-                      <span className="px-1.5 py-0.5 text-[9px] font-black rounded-md bg-pink-100 text-pink-700 border border-pink-200 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40 uppercase tracking-widest flex items-center gap-1 font-mono">
-                        <Sparkles size={10} className="text-pink-500 dark:text-purple-400 animate-pulse" /> {acc.badge}
+                      <span className="px-1.5 py-0.5 text-[9px] font-black rounded-md bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40 uppercase tracking-widest flex items-center gap-1 font-mono">
+                        <Sparkles size={10} className="text-indigo-500 dark:text-purple-400 animate-pulse" /> {acc.badge}
                       </span>
                     )}
                   </div>
                   <div className="text-[10px] text-slate-400">{acc.email}</div>
                 </div>
-                <CheckCircle2 size={14} className={acc.isDemo ? 'text-pink-500 dark:text-purple-400 shrink-0' : 'text-brand-400 shrink-0'} />
+                <CheckCircle2 size={14} className={acc.isDemo ? 'text-indigo-600 dark:text-purple-400 shrink-0' : 'text-brand-400 shrink-0'} />
               </button>
             ))}
           </div>

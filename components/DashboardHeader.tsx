@@ -23,21 +23,17 @@ export default function DashboardHeader({ onRefresh, isRefreshing, onOpenNav }: 
       <div className="flex items-center justify-between gap-2.5 sm:gap-4">
         {/* Brand & Title */}
         <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-500 via-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 shrink-0">
-            <Activity size={18} className="sm:w-[24px] sm:h-[24px]" />
-          </div>
+          <img src="/gaplink-logo-light.svg" alt="GapLink" className="h-[40px] w-auto dark:hidden shrink-0" />
+          <img src="/gaplink-logo-dark.svg" alt="GapLink" className="h-[40px] w-auto hidden dark:block shrink-0" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
               <h1 className="text-sm sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:bg-gradient-to-r dark:from-white dark:via-slate-100 dark:to-slate-300 dark:bg-clip-text dark:text-transparent leading-snug">
                 GapAnchor Ops Dashboard
               </h1>
-              <span className="bg-brand-500/20 text-brand-600 dark:text-brand-300 border border-brand-500/30 text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+              <span className="text-brand-600 dark:text-brand-300 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider shrink-0">
                 Enterprise
               </span>
             </div>
-            <p className="text-[10px] sm:text-xs font-medium hidden sm:block truncate text-slate-500 dark:text-slate-400 mt-0.5">
-              Finance Intelligence • Training Ops • WhatsApp Comms • Dev Progress
-            </p>
           </div>
         </div>
 

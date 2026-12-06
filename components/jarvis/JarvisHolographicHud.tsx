@@ -354,54 +354,54 @@ export function JarvisHolographicHud({
       switch (uiState) {
         case 'listening':
           return {
-            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
-            ringOuter: 'border-pink-400',
-            ringMiddle: 'border-fuchsia-400/80',
-            ringInner: 'border-pink-300/60',
-            glowColor: 'rgba(236, 72, 153, 0.42)',
+            coreGradient: 'from-indigo-400 via-indigo-500 to-violet-500',
+            ringOuter: 'border-indigo-400',
+            ringMiddle: 'border-violet-400/80',
+            ringInner: 'border-indigo-300/60',
+            glowColor: 'rgba(99, 102, 241, 0.4)',
             label: 'VOICE CAPTURE ACTIVE',
-            badgeBg: 'bg-pink-50 text-pink-600 border-pink-200',
+            badgeBg: 'bg-[#EEF2FF] text-indigo-600 border-indigo-200',
           };
         case 'processing':
           return {
-            coreGradient: 'from-fuchsia-400 via-pink-500 to-indigo-400',
+            coreGradient: 'from-indigo-300 via-violet-500 to-indigo-600',
             ringOuter: 'border-indigo-400',
-            ringMiddle: 'border-fuchsia-400/80',
-            ringInner: 'border-pink-400/70',
-            glowColor: 'rgba(232, 121, 249, 0.45)',
+            ringMiddle: 'border-violet-400/80',
+            ringInner: 'border-indigo-300/70',
+            glowColor: 'rgba(129, 140, 248, 0.42)',
             label: 'NEURAL COMPUTE REASONING',
-            badgeBg: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+            badgeBg: 'bg-[#EEF2FF] text-indigo-600 border-indigo-200',
           };
         case 'briefing':
           return {
-            coreGradient: 'from-pink-400 via-rose-400 to-emerald-400',
-            ringOuter: 'border-pink-400',
+            coreGradient: 'from-indigo-400 via-indigo-500 to-emerald-400',
+            ringOuter: 'border-indigo-400',
             ringMiddle: 'border-emerald-400/80',
-            ringInner: 'border-pink-300/60',
-            glowColor: 'rgba(236, 72, 153, 0.4)',
+            ringInner: 'border-indigo-300/60',
+            glowColor: 'rgba(99, 102, 241, 0.35)',
             label: 'VOCAL BRIEFING IN PROGRESS',
-            badgeBg: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+            badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
           };
         case 'alert':
           return {
-            coreGradient: 'from-rose-500 via-pink-600 to-amber-500',
+            coreGradient: 'from-rose-500 via-indigo-500 to-amber-500',
             ringOuter: 'border-rose-500',
-            ringMiddle: 'border-pink-400/90',
-            ringInner: 'border-amber-500/70',
-            glowColor: 'rgba(236, 72, 153, 0.5)',
+            ringMiddle: 'border-amber-400/90',
+            ringInner: 'border-indigo-300/70',
+            glowColor: 'rgba(225, 29, 72, 0.35)',
             label: 'SYSTEM ANOMALY DETECTED',
-            badgeBg: 'bg-rose-50 text-rose-600 border-rose-200',
+            badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
           };
         case 'idle':
         default:
           return {
-            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
-            ringOuter: 'border-pink-400/50',
-            ringMiddle: 'border-fuchsia-400/40',
-            ringInner: 'border-pink-300/30',
-            glowColor: 'rgba(236, 72, 153, 0.28)',
+            coreGradient: 'from-indigo-300 via-indigo-500 to-violet-500',
+            ringOuter: 'border-indigo-400/50',
+            ringMiddle: 'border-indigo-300/40',
+            ringInner: 'border-indigo-200/40',
+            glowColor: 'rgba(129, 140, 248, 0.28)',
             label: 'SYSTEM STANDBY // READY',
-            badgeBg: 'bg-pink-50 text-pink-600 border-pink-200',
+            badgeBg: 'bg-[#EEF2FF] text-indigo-600 border-indigo-200',
           };
       }
     }
@@ -502,7 +502,7 @@ export function JarvisHolographicHud({
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-mono">
-              Mark VII Neural Architecture • Voice: <span className="text-pink-600 dark:text-cyan-300" data-jarvis-accent>{voiceName}</span>
+              Mark VII Neural Architecture • Voice: <span className="text-indigo-600 dark:text-cyan-300" data-jarvis-accent>{voiceName}</span>
             </p>
           </div>
         </div>
@@ -518,8 +518,8 @@ export function JarvisHolographicHud({
             }}
             className={`p-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
               soundFxEnabled
-                ? 'bg-pink-50 border-pink-200 text-pink-600 dark:bg-cyan-500/20 dark:border-cyan-500/40 dark:text-cyan-300'
-                : 'bg-zinc-100 border-zinc-200 text-zinc-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-500'
+                ? 'bg-[#EEF2FF] border-indigo-200 text-indigo-600 dark:bg-cyan-500/20 dark:border-cyan-500/40 dark:text-cyan-300'
+                : 'bg-[#F8FAFC] border-slate-200 text-slate-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-500'
             }`}
             title="Toggle Synthesizer Sound FX"
           >
@@ -556,8 +556,8 @@ export function JarvisHolographicHud({
                 }}
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold capitalize transition-all cursor-pointer ${
                   uiState === st
-                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-cyan-500 dark:text-slate-950 dark:shadow-[0_0_8px_rgba(0,242,254,0.5)]'
-                    : 'text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-indigo-600 text-white shadow-sm dark:bg-cyan-500 dark:text-slate-950 dark:shadow-[0_0_8px_rgba(0,242,254,0.5)]'
+                    : 'text-slate-600 hover:text-indigo-700 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {st}
@@ -632,7 +632,7 @@ export function JarvisHolographicHud({
               height: '540px',
               background: isDark
                 ? `conic-gradient(from 0deg, transparent 75%, rgba(0, 242, 254, 0.15) 98%, rgba(0, 242, 254, 0.4) 100%)`
-                : `conic-gradient(from 0deg, transparent 75%, rgba(236, 72, 153, 0.12) 98%, rgba(236, 72, 153, 0.32) 100%)`,
+                : `conic-gradient(from 0deg, transparent 75%, rgba(99, 102, 241, 0.12) 98%, rgba(99, 102, 241, 0.28) 100%)`,
               animation: 'spin 5s linear infinite',
             }}
           />
@@ -641,13 +641,13 @@ export function JarvisHolographicHud({
           {radarPings.map((ping) => (
             <div
               key={ping.id}
-              className="absolute pointer-events-none flex items-center gap-1 text-[9px] font-mono text-pink-600 dark:text-cyan-300 animate-pulse"
+              className="absolute pointer-events-none flex items-center gap-1 text-[9px] font-mono text-indigo-600 dark:text-cyan-300 animate-pulse"
               style={{
                 transform: `rotate(${ping.angle}deg) translate(${ping.dist}px) rotate(-${ping.angle}deg)`,
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.75)] dark:bg-cyan-400 dark:shadow-[0_0_8px_rgba(0,242,254,0.9)]" />
-              <span className="bg-white/95 dark:bg-slate-950/90 px-1.5 py-0.5 rounded border border-pink-200 dark:border-cyan-500/30">{ping.label}</span>
+              <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.65)] dark:bg-cyan-400 dark:shadow-[0_0_8px_rgba(0,242,254,0.9)]" />
+              <span className="bg-white/95 dark:bg-slate-950/90 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-cyan-500/30">{ping.label}</span>
             </div>
           ))}
 
@@ -776,7 +776,7 @@ export function JarvisHolographicHud({
             </div>
             <div className="w-full bg-slate-900 h-1 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-pink-500 to-fuchsia-500 dark:bg-cyan-400 dark:bg-none h-full transition-all duration-500"
+                className="bg-gradient-to-r from-indigo-500 to-violet-500 dark:bg-cyan-400 dark:bg-none h-full transition-all duration-500"
                 style={{ width: `${metrics.cpuLoad}%` }}
               />
             </div>
@@ -836,7 +836,7 @@ export function JarvisHolographicHud({
             {speechEnergy.map((h, i) => (
               <span
                 key={i}
-                className="w-1.5 rounded-full bg-gradient-to-t from-pink-500 to-indigo-400 dark:from-cyan-500 dark:to-indigo-400 transition-all duration-75"
+                className="w-1.5 rounded-full bg-gradient-to-t from-indigo-500 to-violet-400 dark:from-cyan-500 dark:to-indigo-400 transition-all duration-75"
                 style={{
                   height: `${h}px`,
                   opacity: uiState === 'listening' || uiState === 'briefing' ? 0.9 : 0.35,
@@ -907,7 +907,7 @@ export function JarvisHolographicHud({
             className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-center ${
               uiState === 'listening'
                 ? 'bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.6)] animate-pulse'
-                : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border-pink-200 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/30'
+                : 'bg-[#EEF2FF] hover:bg-indigo-100 text-indigo-600 border-indigo-200 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/30'
             }`}
             title={uiState === 'listening' ? 'Click to stop listening' : 'Click to speak'}
           >
@@ -926,12 +926,12 @@ export function JarvisHolographicHud({
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
               placeholder='Direct J.A.R.V.I.S. (e.g. "Find high intent Manhattan WMS leads")...'
-              className="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 shadow-inner font-mono"
+              className="w-full px-4 py-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 dark:focus:border-cyan-400 shadow-inner font-mono"
             />
             <button
               type="submit"
               disabled={!promptInput.trim() || uiState === 'processing'}
-              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-600 dark:hover:from-cyan-400 dark:hover:to-indigo-500 dark:text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md transition-all disabled:opacity-30 cursor-pointer"
+              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-600 dark:hover:from-cyan-400 dark:hover:to-indigo-500 dark:text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md transition-all disabled:opacity-30 cursor-pointer"
             >
               <span>DISPATCH</span>
               <ArrowRight className="w-3.5 h-3.5" />

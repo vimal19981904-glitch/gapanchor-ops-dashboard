@@ -645,26 +645,26 @@ export default function CredentialsManagementPage() {
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 pointer-events-none">
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-[92vw] sm:w-[520px] md:w-[480px] bg-slate-950/98 backdrop-blur-2xl border-l border-white/20 shadow-[-25px_0_80px_rgba(0,0,0,0.9)] text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
+              className="w-[92vw] sm:w-[520px] md:w-[480px] bg-white dark:bg-slate-950/98 backdrop-blur-2xl border-l border-slate-200 dark:border-white/20 shadow-2xl dark:shadow-[-25px_0_80px_rgba(0,0,0,0.9)] text-slate-700 dark:text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
             >
               {/* Header */}
-              <div className="p-4 border-b border-white/15 bg-slate-950 flex items-center justify-between">
+              <div className="p-4 border-b border-slate-200 dark:border-white/15 bg-white dark:bg-slate-950 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-bold text-white tracking-tight">
+                    <h2 className="text-sm font-bold text-slate-800 dark:text-white tracking-tight">
                       Manage Employee Profile & Access
                     </h2>
                     {editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/20">
                         Master Admin
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400">{editingUser.email}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{editingUser.email}</p>
                 </div>
                 <button
                   onClick={handleCloseEdit}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -674,42 +674,42 @@ export default function CredentialsManagementPage() {
               <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 custom-scrollbar text-xs">
                 {/* Master Admin Notice */}
                 {editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL && (
-                  <div className="rounded-lg p-3 bg-amber-500/10 border border-amber-500/20 text-amber-200 text-[11px] leading-relaxed">
+                  <div className="rounded-lg p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-[11px] leading-relaxed">
                     The Master Admin account is immutable with unrestricted privileges across all system modules. It cannot be deactivated, demoted, or deleted.
                   </div>
                 )}
 
                 {/* Section 1: Employee Details (Editable Name & Email) */}
-                <div className="space-y-3 p-3.5 rounded-xl border border-white/10 bg-slate-900/40">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                <div className="space-y-3 p-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-[#F8FAFC] dark:bg-slate-900/40">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     Employee Information
                   </label>
 
                   <div className="space-y-1.5">
-                    <span className="text-[10.5px] font-medium text-slate-300">Full Name</span>
+                    <span className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">Full Name</span>
                     <input
                       type="text"
                       value={draftName}
                       onChange={(e) => setDraftName(e.target.value)}
                       placeholder="e.g. Employee A"
-                      className="w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/30"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 rounded-lg px-3 py-2 text-xs text-slate-700 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 dark:focus:border-white/30"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="text-[10.5px] font-medium text-slate-300">Email Address</span>
+                    <span className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">Email Address</span>
                     <input
                       type="email"
                       value={draftEmail}
                       disabled={editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL}
                       onChange={(e) => setDraftEmail(e.target.value)}
                       placeholder="employee@gapanchor.com"
-                      className={`w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/30 ${
+                      className={`w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 rounded-lg px-3 py-2 text-xs text-slate-700 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 dark:focus:border-white/30 ${
                         editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL ? 'opacity-60 cursor-not-allowed' : ''
                       }`}
                     />
                     {editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL && (
-                      <p className="text-[10px] text-amber-400/80">
+                      <p className="text-[10px] text-amber-700 dark:text-amber-400/80">
                         Root Master Admin email address is protected against modification.
                       </p>
                     )}
@@ -718,13 +718,13 @@ export default function CredentialsManagementPage() {
 
                 {/* Section 2: Assigned Role & Access Level */}
                 {editingUser.email.toLowerCase() !== MASTER_ADMIN_EMAIL && (
-                  <div className="space-y-2 p-3.5 rounded-xl border border-white/10 bg-slate-900/40">
+                  <div className="space-y-2 p-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-[#F8FAFC] dark:bg-slate-900/40">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Assigned Role
                       </label>
-                      <span className="text-[10.5px] text-slate-400 capitalize font-medium">
-                        Current: <strong className="text-white">{draftRole}</strong>
+                      <span className="text-[10.5px] text-slate-500 dark:text-slate-400 capitalize font-medium">
+                        Current: <strong className="text-slate-800 dark:text-white">{draftRole}</strong>
                       </span>
                     </div>
 
@@ -734,15 +734,15 @@ export default function CredentialsManagementPage() {
                         onClick={() => setDraftRole('employee')}
                         className={`p-2.5 rounded-lg border text-left transition cursor-pointer ${
                           draftRole === 'employee'
-                            ? 'bg-white/10 border-white/30 text-white shadow-sm'
-                            : 'bg-slate-900/60 border-white/10 text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                            ? 'bg-[#EEF2FF] dark:bg-white/10 border-indigo-300 dark:border-white/30 text-indigo-700 dark:text-white shadow-sm'
+                            : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-[#F5F7FF] dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="font-semibold text-xs flex items-center justify-between">
                           <span>Employee</span>
-                          {draftRole === 'employee' && <Check size={12} className="text-emerald-400" />}
+                          {draftRole === 'employee' && <Check size={12} className="text-emerald-600 dark:text-emerald-400" />}
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-1">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                           Assigned leads only & customizable modular locks
                         </div>
                       </button>
@@ -755,15 +755,15 @@ export default function CredentialsManagementPage() {
                         }}
                         className={`p-2.5 rounded-lg border text-left transition cursor-pointer ${
                           draftRole === 'administrator'
-                            ? 'bg-white/10 border-white/30 text-white shadow-sm'
-                            : 'bg-slate-900/60 border-white/10 text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                            ? 'bg-[#EEF2FF] dark:bg-white/10 border-indigo-300 dark:border-white/30 text-indigo-700 dark:text-white shadow-sm'
+                            : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-[#F5F7FF] dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="font-semibold text-xs flex items-center justify-between">
                           <span>Super Admin</span>
-                          {draftRole === 'administrator' && <Check size={12} className="text-emerald-400" />}
+                          {draftRole === 'administrator' && <Check size={12} className="text-emerald-600 dark:text-emerald-400" />}
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-1">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                           Full administrative access across all operational modules
                         </div>
                       </button>
@@ -803,7 +803,7 @@ export default function CredentialsManagementPage() {
                     )}
                   </div>
 
-                  <div className="divide-y divide-white/[0.06] rounded-xl border border-white/10 bg-slate-900/60 overflow-hidden">
+                  <div className="divide-y divide-slate-200 dark:divide-white/[0.06] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 overflow-hidden">
                     {SYSTEM_MODULES.map((mod) => {
                       const isMaster = editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL;
                       const isAllowed = isMaster ? true : draftAllowedUIs.includes(mod.id);
@@ -811,22 +811,22 @@ export default function CredentialsManagementPage() {
                       return (
                         <div
                           key={mod.id}
-                          className="p-3 flex items-center justify-between gap-3 hover:bg-white/[0.02] transition"
+                          className="p-3 flex items-center justify-between gap-3 hover:bg-[#F5F7FF] dark:hover:bg-white/[0.02] transition"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="text-slate-400 shrink-0">
+                            <div className="text-slate-500 dark:text-slate-400 shrink-0">
                               {getModuleIcon(mod.id)}
                             </div>
                             <div className="min-w-0">
-                              <div className="font-semibold text-slate-200 truncate flex items-center gap-2">
+                              <div className="font-semibold text-slate-700 dark:text-slate-200 truncate flex items-center gap-2">
                                 <span>{mod.label}</span>
                                 {isAllowed ? (
-                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
+                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1">
                                     <Unlock size={10} />
                                     <span>Unlocked</span>
                                   </span>
                                 ) : (
-                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-slate-800 text-slate-400 border border-white/10 flex items-center gap-1">
+                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 flex items-center gap-1">
                                     <Lock size={10} />
                                     <span>Locked</span>
                                   </span>
@@ -869,10 +869,10 @@ export default function CredentialsManagementPage() {
                     <select
                       value={draftCourse}
                       onChange={(e) => setDraftCourse(e.target.value)}
-                      className="w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 rounded-lg px-3 py-2 text-xs text-slate-700 dark:text-white focus:outline-none focus:border-indigo-500 dark:focus:border-white/30"
                     >
                       {COURSES.map((course) => (
-                        <option key={course} value={course} className="bg-slate-900 text-white">
+                        <option key={course} value={course} className="bg-white dark:bg-slate-900 text-slate-700 dark:text-white">
                           {course}
                         </option>
                       ))}
@@ -889,12 +889,12 @@ export default function CredentialsManagementPage() {
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       Account Status
                     </label>
-                    <div className="flex items-center justify-between p-3 rounded-xl border border-white/10 bg-slate-900/60">
+                    <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-[#F8FAFC] dark:bg-slate-900/60">
                       <div>
-                        <div className="font-semibold text-slate-200">
+                        <div className="font-semibold text-slate-700 dark:text-slate-200">
                           {draftIsActive ? 'Account Active' : 'Account Deactivated'}
                         </div>
-                        <div className="text-[10.5px] text-slate-400">
+                        <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
                           {draftIsActive
                             ? 'Employee can sign in and view permitted tools and assigned enquiries.'
                             : 'Sign in blocked; access credentials revoked.'}
@@ -904,7 +904,7 @@ export default function CredentialsManagementPage() {
                         type="button"
                         onClick={() => setDraftIsActive(!draftIsActive)}
                         className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer shrink-0 ${
-                          draftIsActive ? 'bg-emerald-500/80' : 'bg-slate-700'
+                          draftIsActive ? 'bg-emerald-500/80' : 'bg-slate-300 dark:bg-slate-700'
                         }`}
                       >
                         <span
@@ -939,28 +939,28 @@ export default function CredentialsManagementPage() {
                       value={draftPassword}
                       onChange={(e) => setDraftPassword(e.target.value)}
                       placeholder="Enter new password (optional)"
-                      className="w-full bg-slate-900 border border-white/15 rounded-lg pl-3 pr-10 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/30"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 rounded-lg pl-3 pr-10 py-2 text-xs text-slate-700 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 dark:focus:border-white/30"
                     />
                     <button
                       type="button"
                       onClick={() => setShowDraftPassword(!showDraftPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white"
                     >
                       {showDraftPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
-                  <p className="text-[10.5px] text-slate-400">
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
                     Leave blank to keep existing password unchanged.
                   </p>
                 </div>
 
                 {/* Section 7: Danger Zone (Delete Account) */}
                 {editingUser.email.toLowerCase() !== MASTER_ADMIN_EMAIL && (
-                  <div className="pt-2 border-t border-white/[0.08]">
+                  <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                     <button
                       type="button"
                       onClick={() => handleDeleteUser(editingUser)}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold transition cursor-pointer"
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 text-xs font-semibold transition cursor-pointer"
                     >
                       <Trash2 size={13} />
                       <span>Delete Employee Account</span>
@@ -970,11 +970,11 @@ export default function CredentialsManagementPage() {
               </div>
 
               {/* Footer Actions */}
-              <div className="p-4 border-t border-white/15 bg-slate-950 flex items-center justify-between gap-3">
+              <div className="p-4 border-t border-slate-200 dark:border-white/15 bg-white dark:bg-slate-950 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={handleCloseEdit}
-                  className="px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-slate-300 text-xs font-semibold transition cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-white dark:bg-white/[0.06] hover:bg-slate-50 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Cancel
                 </button>

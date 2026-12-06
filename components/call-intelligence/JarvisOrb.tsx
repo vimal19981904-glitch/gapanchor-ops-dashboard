@@ -37,43 +37,43 @@ export function JarvisOrb({
     }
   }, [size]);
 
-  // Color & Gradient Palette by State (Light Mode uses signature Pink/Orchid, Dark Mode untouched)
+  // Color & Gradient Palette by State (Light Mode uses Indigo / Soft Lavender / Slate, Dark Mode untouched)
   const theme = useMemo(() => {
     if (isLight) {
       switch (state) {
         case 'listening':
           return {
-            coreGradient: 'from-pink-300 via-pink-500 to-fuchsia-500',
-            glowColor: 'rgba(236, 72, 153, 0.55)',
+            coreGradient: 'from-indigo-400 via-indigo-500 to-violet-500',
+            glowColor: 'rgba(99, 102, 241, 0.5)',
             pulseDuration: '1.2s',
             pingAura: true,
           };
         case 'thinking':
           return {
-            coreGradient: 'from-pink-200 via-fuchsia-400 to-indigo-400',
-            glowColor: 'rgba(232, 121, 249, 0.50)',
+            coreGradient: 'from-indigo-300 via-indigo-400 to-violet-400',
+            glowColor: 'rgba(129, 140, 248, 0.45)',
             pulseDuration: '1.2s',
             pingAura: true,
           };
         case 'speaking':
           return {
-            coreGradient: 'from-rose-300 via-pink-500 to-fuchsia-500',
-            glowColor: 'rgba(236, 72, 153, 0.50)',
+            coreGradient: 'from-indigo-400 via-violet-500 to-indigo-600',
+            glowColor: 'rgba(99, 102, 241, 0.45)',
             pulseDuration: '1.4s',
             pingAura: false,
           };
         case 'active':
           return {
-            coreGradient: 'from-pink-300 via-fuchsia-400 to-pink-500',
-            glowColor: 'rgba(236, 72, 153, 0.42)',
+            coreGradient: 'from-indigo-300 via-indigo-500 to-violet-500',
+            glowColor: 'rgba(99, 102, 241, 0.4)',
             pulseDuration: '1.5s',
             pingAura: false,
           };
         case 'idle':
         default:
           return {
-            coreGradient: 'from-pink-200 via-pink-400 to-fuchsia-400',
-            glowColor: 'rgba(236, 72, 153, 0.35)',
+            coreGradient: 'from-indigo-200 via-indigo-400 to-indigo-500',
+            glowColor: 'rgba(129, 140, 248, 0.35)',
             pulseDuration: '1.5s',
             pingAura: false,
           };
