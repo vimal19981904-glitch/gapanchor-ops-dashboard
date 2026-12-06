@@ -6,6 +6,7 @@
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore,
   type WASocket,
 } from '@whiskeysockets/baileys';
@@ -30,20 +31,25 @@ const WATCHDOG_CHECK_MS = 2 * 60 * 1000;
 const STALE_TIMEOUT_MS = 5 * 60 * 1000;
 
 export async function startSession(accountId: string): Promise<void> {
-  if (activeSockets.has(accountId)) {
-    logger.info({ accountId }, 'Session already active, skipping');
+  if (activeSockets.has(accountId) || reconnectingAccounts.has(accountId)) {
+    logger.info({ accountId }, 'Session already active or reconnecting, skipping');
     return;
   }
 
   logger.info({ accountId }, 'Starting WhatsApp session');
   await prisma.whatsAppAccount.update({
     where: { id: accountId },
-    data: { status: 'QR_PENDING' },
+    data: { status: 'QR_PENDING', lastErrorMessage: null, consecutiveErrors: 0 },
   });
 
   const connect = async () => {
     const { state, saveCreds } = await usePostgresAuthState(accountId);
-    const { version } = await fetchLatestBaileysVersion();
+    let versionInfo = await fetchLatestWaWebVersion({}).catch(() => null);
+    if (!versionInfo?.isLatest) {
+      versionInfo = await fetchLatestBaileysVersion();
+    }
+    const { version } = versionInfo;
+    logger.info({ accountId, waVersion: version, isLatest: versionInfo.isLatest }, 'Resolved WA Web version');
 
     const sock = makeWASocket({
       version,
@@ -213,6 +219,10 @@ export async function stopSession(accountId: string, logout = false): Promise<vo
 
 export function getSocket(accountId: string): WASocket | undefined {
   return activeSockets.get(accountId);
+}
+
+export function isSessionManaged(accountId: string): boolean {
+  return activeSockets.has(accountId) || reconnectingAccounts.has(accountId);
 }
 
 export async function sendTextMessage(

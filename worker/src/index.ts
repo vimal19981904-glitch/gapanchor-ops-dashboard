@@ -5,6 +5,7 @@ import { prisma } from './db';
 import { closePubSub, subscribeSessionCommands } from './events/redis-pubsub';
 import {
   getSocket,
+  isSessionManaged,
   resumeAllSessions,
   sendTextMessage,
   shutdownAllSessions,
@@ -38,7 +39,7 @@ async function syncPendingPostgresIntents(): Promise<void> {
   });
 
   for (const acc of pendingAccounts) {
-    if (!getSocket(acc.id)) {
+    if (!isSessionManaged(acc.id)) {
       await startSession(acc.id).catch((err) => {
         logger.error({ accountId: acc.id, err }, 'Postgres bridge startSession failed');
       });
