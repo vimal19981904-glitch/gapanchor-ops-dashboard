@@ -299,12 +299,20 @@ export async function resumeAllSessions(): Promise<void> {
             logger.error({ accountId: acc.id, err }, 'Watchdog reconnect failed'),
           );
         } else {
-          const lastActivity = getLastInboundAt(acc.id);
-          const staleMs = Date.now() - lastActivity;
-          if (lastActivity > 0 && staleMs > STALE_TIMEOUT_MS) {
+          const wsClosed = Boolean(sock.ws?.isClosed || sock.ws?.isClosing);
+          let heartbeatOk = !wsClosed;
+          if (heartbeatOk) {
+            try {
+              await sock.sendPresenceUpdate('available');
+            } catch {
+              heartbeatOk = false;
+            }
+          }
+
+          if (!heartbeatOk) {
             logger.warn(
-              { accountId: acc.id, staleSec: Math.round(staleMs / 1000) },
-              'Watchdog: stale connection (no inbound activity) — force reconnecting',
+              { accountId: acc.id, wsClosed },
+              'Watchdog: unresponsive/closed socket for CONNECTED account — reconnecting',
             );
             activeSockets.delete(acc.id);
             clearInboundActivity(acc.id);
@@ -318,11 +326,10 @@ export async function resumeAllSessions(): Promise<void> {
             } catch {
               /* ignore */
             }
+            await new Promise((resolve) => setTimeout(resolve, 1500));
             await startSession(acc.id).catch((err: unknown) =>
-              logger.error({ accountId: acc.id, err }, 'Watchdog stale reconnect failed'),
+              logger.error({ accountId: acc.id, err }, 'Watchdog socket reconnect failed'),
             );
-          } else {
-            await sock.sendPresenceUpdate('available').catch(() => null);
           }
         }
       }

@@ -145,12 +145,12 @@ async function main(): Promise<void> {
   }, 10_000);
   void dispatchDueScheduledBroadcasts().catch(() => null);
 
-  // Postgres state bridge every 4s (instant local UX without requiring public Redis port)
+  // Postgres state bridge every 2s (fast local UX without requiring public Redis port)
   bridgeTimer = setInterval(() => {
     void syncPendingPostgresIntents().catch((err) => {
       logger.warn({ err }, 'Postgres state bridge tick error');
     });
-  }, 4_000);
+  }, 2_000);
 
   const port = Number(process.env.PORT || 4001);
   healthServer = http.createServer((req, res) => {
