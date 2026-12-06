@@ -14,6 +14,9 @@ import {
   Briefcase,
   BarChart3,
   Lock,
+  Smartphone,
+  Send,
+  CheckSquare,
 } from 'lucide-react';
 import UserNav from '@/components/UserNav';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -185,6 +188,27 @@ export default function NavigationDrawer({
       title: 'Leads',
       icon: MessageSquare,
       action: () => handleAction(() => { window.location.href = '/enquiries'; }),
+    },
+    {
+      id: 'whatsapp',
+      moduleId: 'whatsapp',
+      title: 'WhatsApp Sessions',
+      icon: Smartphone,
+      action: () => handleAction(() => { window.location.href = '/whatsapp'; }),
+    },
+    {
+      id: 'broadcasts',
+      moduleId: 'broadcasts',
+      title: 'WhatsApp Broadcasts',
+      icon: Send,
+      action: () => handleAction(() => { window.location.href = '/broadcasts'; }),
+    },
+    {
+      id: 'tasks',
+      moduleId: 'tasks',
+      title: 'Tasks & Recurrence',
+      icon: CheckSquare,
+      action: () => handleAction(() => { window.location.href = '/tasks'; }),
     },
     {
       id: 'job-support',

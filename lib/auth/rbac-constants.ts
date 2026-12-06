@@ -19,6 +19,9 @@ export const SYSTEM_MODULES = [
   { id: 'finance', label: 'Finance Intelligence', path: '/finance/analytics', defaultLocked: true },
   { id: 'ops', label: 'Ops Peak Analytics', path: '/ops-analytics', defaultLocked: true },
   { id: 'job-support', label: 'Job Support Operations', path: '/job-support', defaultLocked: true },
+  { id: 'whatsapp', label: 'WhatsApp Sessions', path: '/whatsapp', defaultLocked: true },
+  { id: 'broadcasts', label: 'WhatsApp Broadcasts', path: '/broadcasts', defaultLocked: true },
+  { id: 'tasks', label: 'Tasks & Recurrence', path: '/tasks', defaultLocked: true },
 ] as const;
 
 export type ModuleId = typeof SYSTEM_MODULES[number]['id'] | 'credentials' | 'dev' | 'setup';

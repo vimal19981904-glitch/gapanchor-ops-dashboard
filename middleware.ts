@@ -81,6 +81,9 @@ export function middleware(request: NextRequest) {
         '/finance': 'finance',
         '/ops-analytics': 'ops',
         '/job-support': 'job-support',
+        '/whatsapp': 'whatsapp',
+        '/broadcasts': 'broadcasts',
+        '/tasks': 'tasks',
       };
 
       for (const [routePrefix, moduleId] of Object.entries(routeModuleMap)) {

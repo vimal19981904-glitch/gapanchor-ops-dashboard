@@ -1,0 +1,28 @@
+{
+  "name": "gaplink-wacrm-worker",
+  "version": "1.0.0",
+  "description": "Persistent Baileys WhatsApp Session Manager, Broadcast Worker, and Task Cycle Processor for GapLink CRM",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "prisma:generate": "node -e \"const fs=require('fs'),p=require('path');const src=p.resolve('..','prisma','schema.prisma');const dst=p.resolve('prisma','schema.prisma');fs.mkdirSync(p.dirname(dst),{recursive:true});if(fs.existsSync(src))fs.copyFileSync(src,dst);\" && prisma generate --schema=prisma/schema.prisma",
+    "build": "npm run prisma:generate && tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@prisma/client": "^5.22.0",
+    "@whiskeysockets/baileys": "^6.7.16",
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.4.2",
+    "pino": "^9.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

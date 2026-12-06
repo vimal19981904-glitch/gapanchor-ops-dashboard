@@ -245,3 +245,181 @@ model TrainerRegistration {
   updatedAt        DateTime  @updatedAt
 }
 
+// ─── WhatsApp CRM Sessions, Broadcasts & Tasks ──────
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskRecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  CUSTOM_DAYS
+}
+
+model WhatsAppAccount {
+  id                String               @id @default(cuid())
+  label             String?
+  phoneNumber       String?
+  displayName       String?
+  status            String               @default("DISCONNECTED") // DISCONNECTED, QR_PENDING, CONNECTING, CONNECTED
+  qrCode            String?              @db.Text
+  sessionDataEnc    String?              @db.Text
+  allowedNumbers    String[]             @default([])
+  consecutiveErrors Int                  @default(0)
+  lastConnectedAt   DateTime?
+  lastErrorAt       DateTime?
+  lastErrorMessage  String?
+  isDefault         Boolean              @default(false)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  keys              WhatsAppSessionKey[]
+  messages          WhatsAppMessageLog[]
+  broadcasts        Broadcast[]
+}
+
+model WhatsAppSessionKey {
+  id        String          @id @default(cuid())
+  accountId String
+  account   WhatsAppAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category  String
+  keyId     String
+  dataEnc   String          @db.Text
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([accountId, category, keyId])
+  @@index([accountId])
+}
+
+model WhatsAppMessageLog {
+  id            String          @id @default(cuid())
+  accountId     String
+  account       WhatsAppAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  direction     String          @default("INBOUND") // INBOUND, OUTBOUND
+  remoteJid     String
+  phone         String
+  pushName      String?
+  body          String          @db.Text
+  whatsappMsgId String?
+  status        String          @default("RECEIVED") // RECEIVED, SENT, FAILED
+  createdAt     DateTime        @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+model Broadcast {
+  id            String                @id @default(cuid())
+  accountId     String
+  account       WhatsAppAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name          String
+  message       String                @db.Text
+  status        String                @default("DRAFT") // DRAFT, SCHEDULED, RUNNING, PAUSED, COMPLETED, CANCELLED, FAILED
+  scheduledAt   DateTime?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  delayMs       Int                   @default(3000)
+  totalCount    Int                   @default(0)
+  sentCount     Int                   @default(0)
+  failedCount   Int                   @default(0)
+  createdById   String?
+  createdByName String?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  recipients    BroadcastRecipient[]
+  activities    BroadcastActivity[]
+
+  @@index([status, scheduledAt])
+  @@index([accountId])
+}
+
+model BroadcastRecipient {
+  id            String    @id @default(cuid())
+  broadcastId   String
+  broadcast     Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  phone         String
+  name          String?
+  enquiryId     String?
+  status        String    @default("PENDING") // PENDING, SENT, FAILED, SKIPPED
+  sentAt        DateTime?
+  errorMessage  String?
+  whatsappMsgId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([broadcastId, status])
+}
+
+model BroadcastActivity {
+  id          String    @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  action      String    // CREATED, SCHEDULED, STARTED, PAUSED, RESUMED, CANCELLED, COMPLETED, FAILED
+  details     String?
+  createdAt   DateTime  @default(now())
+
+  @@index([broadcastId, createdAt])
+}
+
+model TaskRecurrence {
+  id             String                  @id @default(cuid())
+  title          String
+  description    String?                 @db.Text
+  frequency      TaskRecurrenceFrequency @default(WEEKLY)
+  intervalDays   Int?
+  priority       TaskPriority            @default(MEDIUM)
+  assignedToId   String?
+  assignedToName String?
+  nextRunAt      DateTime
+  lastRunAt      DateTime?
+  isActive       Boolean                 @default(true)
+  tasks          Task[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@index([isActive, nextRunAt])
+}
+
+model Task {
+  id               String          @id @default(cuid())
+  title            String
+  description      String?         @db.Text
+  status           String          @default("OPEN") // OPEN, IN_PROGRESS, OVERDUE, COMPLETED, CANCELLED, EXPIRED
+  priority         TaskPriority    @default(MEDIUM)
+  dueAt            DateTime?
+  expiresAt        DateTime?
+  completedAt      DateTime?
+  escalatedAt      DateTime?
+  assignedToId     String?
+  assignedToName   String?
+  relatedPhone     String?
+  relatedEnquiryId String?
+  recurrenceId     String?
+  recurrence       TaskRecurrence? @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  activities       TaskActivity[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([status, dueAt])
+  @@index([expiresAt])
+  @@index([recurrenceId])
+}
+
+model TaskActivity {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  action    String   // CREATED, UPDATED, ESCALATED, EXPIRED, COMPLETED, SPAWNED_RECURRING
+  actorName String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([taskId, createdAt])
+}
+
+
