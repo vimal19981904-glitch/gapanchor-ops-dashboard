@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import WhatsAppInboxPanel from '@/components/whatsapp/WhatsAppInboxPanel';
 import { NavDrawerButton } from '@/components/NavigationContext';
 
 interface WhatsAppAccountItem {
@@ -64,6 +65,7 @@ export default function WhatsAppSessionsPage() {
   const [accounts, setAccounts] = useState<WhatsAppAccountItem[]>([]);
   const [messages, setMessages] = useState<WhatsAppMessageItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'inbox' | 'sessions'>('inbox');
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [busyAccountId, setBusyAccountId] = useState<string | null>(null);
@@ -298,7 +300,7 @@ export default function WhatsAppSessionsPage() {
                   WhatsApp Sessions & Watchdog
                 </h1>
                 <p className="text-[11px] sm:text-xs text-slate-400">
-                  Per-account Baileys WebSocket isolation, QR pairing, and stale-socket watchdog
+                  WhatsApp CRM Inbox, Baileys WebSocket isolation, QR pairing, and stale-socket watchdog
                 </p>
               </div>
             </div>
@@ -360,7 +362,46 @@ export default function WhatsAppSessionsPage() {
           </div>
         </div>
 
-        {/* Main Split Grid */}
+        {/* Workspace Mode Tabs: WhatsApp CRM Inbox vs Sessions & QR Pairing */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab('inbox')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              activeTab === 'inbox'
+                ? 'bg-cyan-600 text-white border-cyan-500 shadow-lg shadow-cyan-500/20'
+                : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:bg-slate-800/80'
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>WhatsApp Inbox</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('sessions')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              activeTab === 'sessions'
+                ? 'bg-emerald-600 text-white border-emerald-500 shadow-lg shadow-emerald-500/20'
+                : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:bg-slate-800/80'
+            }`}
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Sessions &amp; QR Pairing</span>
+            {pendingCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                {pendingCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {activeTab === 'inbox' ? (
+          <WhatsAppInboxPanel
+            accounts={accounts}
+            onSwitchToSessions={() => setActiveTab('sessions')}
+          />
+        ) : (
+        /* Main Split Grid */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Accounts List */}
           <div className="lg:col-span-2 space-y-3">
@@ -679,6 +720,7 @@ export default function WhatsAppSessionsPage() {
             </form>
           </div>
         </div>
+        )}
       </div>
 
       {/* Add Account Modal */}

@@ -71,12 +71,37 @@ async function syncPendingPostgresIntents(): Promise<void> {
     const sock = getSocket(msg.accountId);
     if (!sock) continue;
     try {
+      const sentAt = new Date();
       const res = await sock.sendMessage(msg.remoteJid, { text: msg.body });
       await prisma.whatsAppMessageLog.update({
         where: { id: msg.id },
         data: {
           status: 'SENT',
           whatsappMsgId: res?.key?.id ?? null,
+          messageTimestamp: sentAt,
+        },
+      });
+      await prisma.whatsAppChat.upsert({
+        where: {
+          accountId_remoteJid: {
+            accountId: msg.accountId,
+            remoteJid: msg.remoteJid,
+          },
+        },
+        update: {
+          lastMessage: msg.body.slice(0, 500),
+          lastMessageAt: sentAt,
+          unreadCount: 0,
+        },
+        create: {
+          accountId: msg.accountId,
+          remoteJid: msg.remoteJid,
+          phone: msg.phone,
+          name: msg.pushName || null,
+          isGroup: msg.remoteJid.endsWith('@g.us'),
+          lastMessage: msg.body.slice(0, 500),
+          lastMessageAt: sentAt,
+          unreadCount: 0,
         },
       });
     } catch (err) {
@@ -169,6 +194,12 @@ async function shutdown(signal: string): Promise<void> {
 
 process.on('SIGINT', () => void shutdown('SIGINT'));
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => {
+  logger.warn({ reason }, 'Caught unhandled promise rejection in worker (keeping process alive)');
+});
+process.on('uncaughtException', (err) => {
+  logger.error({ err }, 'Caught uncaught exception in worker');
+});
 
 main().catch((err) => {
   logger.fatal({ err }, 'Fatal worker startup error');

@@ -65,6 +65,8 @@ export async function startSession(accountId: string): Promise<void> {
       browser: ['GapLinkCRM', 'Chrome', '124.0.0'],
       markOnlineOnConnect: false,
       keepAliveIntervalMs: 30_000,
+      syncFullHistory: true,
+      shouldSyncHistoryMessage: () => true,
     });
 
     activeSockets.set(accountId, sock);
