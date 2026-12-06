@@ -96,8 +96,11 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white">
       <div className="w-full max-w-md glass-card p-8 rounded-3xl border border-white/10 shadow-2xl animate-fade-in backdrop-blur-xl">
         <div className="text-center mb-6">
-          <img src="/gaplink-logo-light.svg" alt="GapLink" className="h-[40px] w-auto mx-auto mb-3 dark:hidden" />
-          <img src="/gaplink-logo-dark.svg" alt="GapLink" className="h-[40px] w-auto mx-auto mb-3 hidden dark:block" />
+          <img
+            src="/gaplink-og.png"
+            alt="GapLink — Your Agentic CRM"
+            className="w-44 sm:w-52 h-auto mx-auto mb-4 rounded-2xl shadow-md border border-slate-200 dark:border-white/10"
+          />
           <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
             GapLink
           </h1>

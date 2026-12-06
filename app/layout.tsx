@@ -32,9 +32,22 @@ export const viewport: Viewport = {
 };
 
 export const metadata = {
+  metadataBase: new URL('https://gapanchor-ops-dashboard-two.vercel.app'),
   title: 'GapLink | Agentic CRM & Operations Dashboard',
   description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
   manifest: '/manifest.json',
+  openGraph: {
+    title: 'GapLink | Your Agentic CRM',
+    description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
+    images: [{ url: '/gaplink-og.png', width: 1200, height: 1080, alt: 'GapLink — Your Agentic CRM' }],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GapLink | Your Agentic CRM',
+    description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
+    images: ['/gaplink-og.png'],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
