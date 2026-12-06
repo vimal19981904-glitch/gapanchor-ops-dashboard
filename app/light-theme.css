@@ -573,7 +573,7 @@ html:not(.dark) svg.text-cyan-400:not([data-login-obsidian] *) {
 }
 
 /* ─── Light Mode Clickable Components, Modals & Badges Polish ─── */
-html:not(.dark) .fixed.inset-0 > div:not(.fixed.inset-0):not(.animate-drawer-slide-in):not([data-charcoal-sidebar]):not([aria-hidden="true"]) {
+html:not(.dark) .fixed.inset-0 > div:not(.fixed):not(.animate-drawer-slide-in):not([data-charcoal-sidebar]):not([aria-hidden="true"]):not(:has(.animate-drawer-slide-in)) {
   background-color: #FFFFFF !important;
   border-color: #CBD5E1 !important;
   color: #334155 !important;
