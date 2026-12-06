@@ -13,9 +13,10 @@ interface Props {
   onRefresh: () => void;
   loading?: boolean;
   onOpenExcelModal?: () => void;
+  initialUser?: any;
 }
 
-export default function CommsCard({ commsData, onRefresh, loading, onOpenExcelModal }: Props) {
+export default function CommsCard({ commsData, onRefresh, loading, onOpenExcelModal, initialUser }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<'all' | 'training' | 'job_support'>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -24,16 +25,17 @@ export default function CommsCard({ commsData, onRefresh, loading, onOpenExcelMo
   // Assign modal state
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [targetEnquiry, setTargetEnquiry] = useState<any>(null);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<any>(initialUser ?? null);
 
   React.useEffect(() => {
+    if (initialUser) return;
     fetch('/api/auth/me')
       .then(res => res.json())
       .then(data => {
         if (data.success && data.user) setCurrentUser(data.user);
       })
       .catch(() => {});
-  }, []);
+  }, [initialUser]);
 
   if (loading) return <SkeletonCard />;
 

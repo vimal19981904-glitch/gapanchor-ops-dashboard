@@ -24,11 +24,12 @@ import TrainerModal from './TrainerModal';
 
 interface TrainersCardProps {
   onRefreshParent?: () => void;
+  initialTrainers?: any[];
 }
 
-export default function TrainersCard({ onRefreshParent }: TrainersCardProps) {
-  const [trainers, setTrainers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function TrainersCard({ onRefreshParent, initialTrainers }: TrainersCardProps) {
+  const [trainers, setTrainers] = useState<any[]>(initialTrainers ?? []);
+  const [loading, setLoading] = useState(!initialTrainers);
   const [syncing, setSyncing] = useState(false);
 
   // Filters & Search
@@ -55,8 +56,10 @@ export default function TrainersCard({ onRefreshParent }: TrainersCardProps) {
   };
 
   useEffect(() => {
-    fetchTrainers();
-  }, []);
+    if (!initialTrainers) {
+      fetchTrainers();
+    }
+  }, [initialTrainers]);
 
   const handleSyncWorkWithUs = async () => {
     setSyncing(true);
@@ -283,8 +286,8 @@ export default function TrainersCard({ onRefreshParent }: TrainersCardProps) {
                 </td>
               </tr>
             ) : (
-              displayedTrainers.map((trainer) => (
-                <tr key={trainer.id} className="hover:bg-slate-800/50 transition-colors">
+              displayedTrainers.map((trainer, tIdx) => (
+                <tr key={trainer.id || `${trainer.email || trainer.name}-${tIdx}`} className="hover:bg-slate-800/50 transition-colors">
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center border border-indigo-500/30 text-xs shrink-0">
@@ -358,9 +361,9 @@ export default function TrainersCard({ onRefreshParent }: TrainersCardProps) {
         ) : displayedTrainers.length === 0 ? (
           <div className="p-4 text-center text-slate-400 text-xs font-semibold">No staff entries found.</div>
         ) : (
-          displayedTrainers.map((trainer) => (
+          displayedTrainers.map((trainer, tIdx) => (
             <MobileTrainerCard
-              key={trainer.id}
+              key={trainer.id || `${trainer.email || trainer.name}-mob-${tIdx}`}
               trainer={trainer}
               getRoleBadge={getRoleBadge}
               onEdit={() => {

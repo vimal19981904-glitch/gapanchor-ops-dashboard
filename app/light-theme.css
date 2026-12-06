@@ -10,7 +10,7 @@
 
 html:not(.dark) body,
 html:not(.dark) main:not(.dark):not([data-theme="dark"]),
-html:not(.dark) div.min-h-screen:not(.dark):not([data-theme="dark"]) {
+html:not(.dark) div.min-h-screen:not(.dark):not([data-theme="dark"]):not([data-login-obsidian]) {
   background-color: #FFFFFF !important;
   background-image: none !important;
   color: #475569 !important;
@@ -66,8 +66,16 @@ html:not(.dark) :is(
   [class*="bg-emerald-950"],
   [class*="bg-brand-950"],
   [class*="from-slate-950"],
-  [class*="from-slate-900"]
-):not(.fixed.inset-0):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  [class*="from-slate-900"],
+  div[style*="#0b1329"],
+  div[style*="rgb(11, 19, 41)"],
+  div[style*="#0f172a"],
+  div[style*="rgb(15, 23, 42)"],
+  div[style*="#0c1222"],
+  div[style*="rgb(12, 18, 34)"],
+  div[style*="#080d1a"],
+  div[style*="rgb(8, 13, 26)"]
+):not(.fixed.inset-0):not([data-login-obsidian]):not([data-login-obsidian] *):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   background-color: #FFFFFF !important;
   background-image: none !important;
   border-color: #E2E8F0 !important;
@@ -81,12 +89,18 @@ html:not(.dark) :is(
   textarea,
   [class*="bg-slate-800/"],
   [class*="bg-slate-950/"],
-  [class*="bg-white/[0.0"]
-):not(.fixed.inset-0):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *) {
+  [class*="bg-white/[0.0"],
+  [class*="bg-white/[0.1"]
+):not(button[type="submit"]):not(.fixed.inset-0):not([data-login-obsidian] *):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *) {
   background-color: #F8FAFC !important;
   background-image: none !important;
-  border-color: #E2E8F0 !important;
-  color: #475569 !important;
+  border-color: #CBD5E1 !important;
+  color: #334155 !important;
+}
+
+html:not(.dark) select:not([data-login-obsidian] *):not(.animate-drawer-slide-in *) option {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
 }
 
 html:not(.dark) input:not(.animate-drawer-slide-in *):focus,
@@ -108,21 +122,21 @@ html:not(.dark) :is(
   [class*="border-white/"],
   [class*="border-slate-700"],
   [class*="border-slate-800"]
-):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+):not([data-login-obsidian]):not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   border-color: #E2E8F0 !important;
 }
 
 /* Gradient transparent headings -> Rich Slate Ink (avoiding harsh pure black) */
-html:not(.dark) .bg-clip-text.text-transparent,
-html:not(.dark) [class*="bg-clip-text"][class*="text-transparent"] {
+html:not(.dark) .bg-clip-text.text-transparent:not([data-login-obsidian] *),
+html:not(.dark) [class*="bg-clip-text"][class*="text-transparent"]:not([data-login-obsidian] *) {
   background-image: none !important;
   -webkit-text-fill-color: #334155 !important;
   color: #334155 !important;
 }
 
 /* Headings & Primary Bold Numbers */
-html:not(.dark) :is(h1, h2, h3, h4):not(.animate-drawer-slide-in *) {
-  color: #334155;
+html:not(.dark) :is(h1, h2, h3, h4):not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
+  color: #334155 !important;
 }
 
 /* Dark-only light ink classes -> Approved Slate Palette (#475569 / #64748B / #94A3B8) */
@@ -131,8 +145,8 @@ html:not(.dark) :is(
   .text-slate-100,
   .text-slate-200,
   .text-slate-300
-):not(.btn-primary):not(.btn-process):not(button.bg-zinc-900):not(a.bg-zinc-900):not(button.bg-indigo-600):not(a.bg-indigo-600):not(button.bg-blue-600):not(a.bg-blue-600):not([class*="from-cyan-600"]):not([class*="from-indigo-600"]):not([class*="from-brand-500"]):not([class*="bg-indigo-"]):not([class*="bg-brand-"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  color: #475569 !important;
+):not([data-login-obsidian]):not([data-login-obsidian] *):not(.btn-primary):not(.btn-process):not(button.bg-zinc-900):not(a.bg-zinc-900):not(button.bg-indigo-600):not(a.bg-indigo-600):not(button.bg-blue-600):not(a.bg-blue-600):not(button[class*="bg-emerald-600"]):not(button[class*="bg-cyan-600"]):not(button[class*="bg-purple-600"]):not(button[class*="bg-rose-600"]):not(button[class*="from-emerald-"]):not(button[class*="from-rose-"]):not(button[class*="from-indigo-"]):not(button[class*="from-cyan-"]):not([class*="from-cyan-600"]):not([class*="from-indigo-600"]):not([class*="from-brand-500"]):not([class*="bg-indigo-"]):not([class*="bg-brand-"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  color: #334155 !important;
 }
 
 /* Preserve white initials inside solid Indigo/Brand/Dark round avatars */
@@ -146,9 +160,9 @@ html:not(.dark) :is(
   color: #FFFFFF !important;
 }
 
-html:not(.dark) .text-slate-400:not(.animate-drawer-slide-in *),
-html:not(.dark) .text-zinc-400:not(.animate-drawer-slide-in *),
-html:not(.dark) .text-gray-400:not(.animate-drawer-slide-in *) {
+html:not(.dark) .text-slate-400:not([data-login-obsidian] *):not(.animate-drawer-slide-in *),
+html:not(.dark) .text-zinc-400:not([data-login-obsidian] *):not(.animate-drawer-slide-in *),
+html:not(.dark) .text-gray-400:not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
   color: #64748B !important;
   opacity: 1 !important;
 }
@@ -223,7 +237,7 @@ html:not(.dark) :is(
   [class*="text-sky-"],
   [class*="text-blue-"],
   [class*="text-brand-"]
-):not(.animate-drawer-slide-in *) {
+):not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
   color: #6366F1 !important;
 }
 
@@ -232,7 +246,7 @@ html:not(.dark) :is(
   [class*="border-sky-"],
   [class*="border-blue-"],
   [class*="border-brand-"]
-):not(button[class*="bg-blue-600"]):not(a[class*="bg-blue-600"]):not(button[class*="bg-indigo-600"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+):not([data-login-obsidian] *):not(button[class*="bg-blue-600"]):not(a[class*="bg-blue-600"]):not(button[class*="bg-indigo-600"]):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   border-color: #CBD5E1 !important;
 }
 
@@ -244,7 +258,7 @@ html:not(.dark) :is(
   .bg-blue-50,
   .bg-cyan-50,
   .bg-indigo-50
-):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+):not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   background-color: #EEF2FF !important;
 }
 
@@ -554,6 +568,168 @@ html:not(.dark) button:has(> svg.text-slate-400) {
   border-color: #CBD5E1 !important;
 }
 
-html:not(.dark) svg.text-cyan-400 {
+html:not(.dark) svg.text-cyan-400:not([data-login-obsidian] *) {
   color: #6366F1 !important;
+}
+
+/* ─── Light Mode Clickable Components, Modals & Badges Polish ─── */
+html:not(.dark) .fixed.inset-0 > div:not(.fixed.inset-0):not(.animate-drawer-slide-in):not([data-charcoal-sidebar]):not([aria-hidden="true"]) {
+  background-color: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #334155 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16) !important;
+}
+
+/* Preserve white text on solid primary/destructive CTA buttons in Light Mode */
+html:not(.dark) :is(
+  button[class*="bg-emerald-600"],
+  button[class*="bg-cyan-600"],
+  button[class*="bg-purple-600"],
+  button[class*="bg-rose-600"],
+  button[class*="from-emerald-"],
+  button[class*="from-rose-"],
+  button[class*="from-indigo-"],
+  button[class*="from-cyan-"]
+):not([data-login-obsidian] *) {
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) :is(
+  button[class*="bg-emerald-600"],
+  button[class*="bg-cyan-600"],
+  button[class*="bg-purple-600"],
+  button[class*="bg-rose-600"],
+  button[class*="from-emerald-"],
+  button[class*="from-rose-"],
+  button[class*="from-indigo-"],
+  button[class*="from-cyan-"]
+):not([data-login-obsidian] *) * {
+  color: #FFFFFF !important;
+}
+
+/* Clickable secondary/frosted buttons & interactive cards hover clarity */
+html:not(.dark) button:not([type="submit"]):is([class*="bg-white/[0.0"], [class*="bg-white/[0.1"], [class*="bg-slate-800"], [class*="bg-slate-900"]):not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
+  background-color: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #334155 !important;
+}
+
+html:not(.dark) button:not([type="submit"]):is([class*="bg-white/[0.0"], [class*="bg-white/[0.1"], [class*="bg-slate-800"], [class*="bg-slate-900"]):not([data-login-obsidian] *):not(.animate-drawer-slide-in *):hover {
+  background-color: #F1F5F9 !important;
+  border-color: #94A3B8 !important;
+  color: #0F172A !important;
+}
+
+/* Fix dark indigo/purple/orange badges & status pills across OpsModal, TrainersCard, Tasks & Broadcasts */
+html:not(.dark) :is([class*="bg-indigo-950/"], [class*="bg-purple-500/"]):not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #EEF2FF !important;
+  border-color: #C7D2FE !important;
+  color: #4338CA !important;
+}
+
+html:not(.dark) [class*="text-purple-"]:not([data-login-obsidian] *):not(.animate-drawer-slide-in *),
+html:not(.dark) [class*="text-indigo-"]:not(button[class*="bg-indigo-600"]):not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
+  color: #4338CA !important;
+}
+
+html:not(.dark) [class*="bg-orange-500/"]:not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #FFF7ED !important;
+  border-color: #FED7AA !important;
+  color: #C2410C !important;
+}
+
+html:not(.dark) [class*="bg-emerald-950/"]:not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #ECFDF5 !important;
+  border-color: #A7F3D0 !important;
+  color: #047857 !important;
+}
+
+html:not(.dark) [class*="bg-rose-950/"]:not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
+  color: #BE123C !important;
+}
+
+html:not(.dark) [class*="bg-cyan-950/"]:not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  background-color: #EFF6FF !important;
+  border-color: #BFDBFE !important;
+  color: #1D4ED8 !important;
+}
+
+/* Primary Submit button inside Light Mode modals (Save / Create / Submit) -> Crisp Indigo CTA */
+html:not(.dark) .fixed.inset-0 form button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]),
+html:not(.dark) .fixed.inset-0 button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]) {
+  background-color: #6366F1 !important;
+  background-image: none !important;
+  border-color: #6366F1 !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) .fixed.inset-0 form button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]):hover,
+html:not(.dark) .fixed.inset-0 button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]):hover {
+  background-color: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.dark) .fixed.inset-0 form button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]) *,
+html:not(.dark) .fixed.inset-0 button[type="submit"]:not([class*="from-rose-"]):not([class*="bg-rose-"]) * {
+  color: #FFFFFF !important;
+}
+
+/* Finance Donut Chart Sectors in Light Mode -> Vibrant Indigo/Emerald/Cyan/Amber/Rose Palette */
+html:not(.dark) .recharts-pie-sector:nth-child(6n+1) path {
+  fill: #6366F1 !important;
+  stroke: #FFFFFF !important;
+}
+html:not(.dark) .recharts-pie-sector:nth-child(6n+2) path {
+  fill: #10B981 !important;
+  stroke: #FFFFFF !important;
+}
+html:not(.dark) .recharts-pie-sector:nth-child(6n+3) path {
+  fill: #818CF8 !important;
+  stroke: #FFFFFF !important;
+}
+html:not(.dark) .recharts-pie-sector:nth-child(6n+4) path {
+  fill: #06B6D4 !important;
+  stroke: #FFFFFF !important;
+}
+html:not(.dark) .recharts-pie-sector:nth-child(6n+5) path {
+  fill: #F59E0B !important;
+  stroke: #FFFFFF !important;
+}
+html:not(.dark) .recharts-pie-sector:nth-child(6n+6) path {
+  fill: #EC4899 !important;
+  stroke: #FFFFFF !important;
+}
+
+/* ThemeToggle pill inside Light Mode Nav Drawer */
+html:not(.dark) [role="group"][aria-label="Theme selector"] {
+  background-color: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+}
+html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed="true"] {
+  background-color: #6366F1 !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed="true"] svg {
+  color: #FFFFFF !important;
+}
+html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed="false"],
+html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed="false"] svg {
+  color: #475569 !important;
+}
+
+/* Prevent Chrome white/blue :-webkit-autofill washout on Login Obsidian inputs */
+[data-login-obsidian="true"] input {
+  color-scheme: dark;
+}
+[data-login-obsidian="true"] input:-webkit-autofill,
+[data-login-obsidian="true"] input:-webkit-autofill:hover,
+[data-login-obsidian="true"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #141B2B inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  transition: background-color 5000s ease-in-out 0s;
 }

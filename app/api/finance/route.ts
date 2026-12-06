@@ -35,10 +35,22 @@ export async function GET(request: Request) {
     if (quarter) where.quarter = quarter;
     if (year) where.year = parseInt(year);
 
-    const transactions = await prisma.transaction.findMany({
-      where,
-      orderBy: { date: 'desc' },
-    });
+    const needsAllTx = Boolean(quarter || year);
+
+    const [transactions, allTxMaybe, graphConfig] = await Promise.all([
+      prisma.transaction.findMany({
+        where,
+        orderBy: { date: 'desc' },
+      }),
+      needsAllTx
+        ? prisma.transaction.findMany({
+            select: { quarter: true, type: true, amount: true },
+          })
+        : Promise.resolve(null),
+      prisma.integrationConfig.findUnique({ where: { service: 'microsoft_graph' } }),
+    ]);
+
+    const allTx = allTxMaybe ?? transactions;
 
     const income = transactions.filter(t => t.type === 'income');
     const expenses = transactions.filter(t => t.type === 'expense');
@@ -59,16 +71,11 @@ export async function GET(request: Request) {
       expenseByCategory[t.sourceOrCategory] = (expenseByCategory[t.sourceOrCategory] || 0) + t.amount;
     });
 
-    // Quarterly trends
-    const allTx = await prisma.transaction.findMany({ orderBy: { date: 'desc' } });
     const quarterlyTrends = ['Q1', 'Q2', 'Q3', 'Q4'].map(q => {
       const qIncome = allTx.filter(t => t.quarter === q && t.type === 'income').reduce((s, t) => s + t.amount, 0);
       const qExpense = allTx.filter(t => t.quarter === q && t.type === 'expense').reduce((s, t) => s + t.amount, 0);
       return { quarter: q, income: qIncome, expense: qExpense, net: qIncome - qExpense };
     });
-
-    // Graph API connection status
-    const graphConfig = await prisma.integrationConfig.findUnique({ where: { service: 'microsoft_graph' } });
 
     return NextResponse.json({
       success: true,

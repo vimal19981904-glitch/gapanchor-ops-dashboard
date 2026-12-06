@@ -55,26 +55,44 @@ export async function GET(request: Request) {
       whereClause.assignedToId = sessionUser.id;
     }
 
-    const enquiries = await prisma.enquiry.findMany({
-      where: whereClause,
-      orderBy: { messageTimestamp: 'desc' },
-      include: {
-        assignedTo: {
-          select: { id: true, name: true, email: true, role: true, assignedCourse: true }
+    const { searchParams } = new URL(request.url);
+    const limitParam = searchParams.get('limit');
+    const takeLimit = limitParam ? Math.min(200, Math.max(1, parseInt(limitParam, 10) || 25)) : undefined;
+
+    const [stats, enquiries, whatsappConfig] = await Promise.all([
+      prisma.enquiry.groupBy({
+        by: ['status', 'isStale'],
+        where: whereClause,
+        _count: { _all: true },
+      }),
+      prisma.enquiry.findMany({
+        where: whereClause,
+        orderBy: { messageTimestamp: 'desc' },
+        ...(takeLimit ? { take: takeLimit } : {}),
+        include: {
+          assignedTo: {
+            select: { id: true, name: true, email: true, role: true, assignedCourse: true }
+          }
         }
-      }
-    });
+      }),
+      prisma.integrationConfig.findUnique({ where: { service: 'whatsapp' } }),
+    ]);
 
-    const total = enquiries.length;
-    const staleCount = enquiries.filter(e => e.isStale).length;
-    const openCount = enquiries.filter(e => e.status === 'Open' || e.status === 'Active').length;
-    const processedCount = enquiries.filter(e => e.status === 'Processed').length;
-    const actionRequiredCount = enquiries.filter(e => e.status === 'Action Required').length;
+    let total = 0;
+    let staleCount = 0;
+    let openCount = 0;
+    let processedCount = 0;
+    let actionRequiredCount = 0;
+    for (const row of stats) {
+      const c = row._count._all;
+      total += c;
+      if (row.isStale) staleCount += c;
+      if (row.status === 'Open' || row.status === 'Active') openCount += c;
+      if (row.status === 'Processed') processedCount += c;
+      if (row.status === 'Action Required') actionRequiredCount += c;
+    }
 
-    // Calculate avg response time
     const avgResponseTimeMins = 14;
-
-    const whatsappConfig = await prisma.integrationConfig.findUnique({ where: { service: 'whatsapp' } });
 
     return NextResponse.json({
       success: true,
