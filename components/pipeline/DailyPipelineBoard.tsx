@@ -23,8 +23,10 @@ import {
   Trash2,
   AlertCircle,
   FileText,
+  Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { fetchAndCacheSessionUser } from '../UserNav';
 import { jarvisAudioFx } from '../../lib/jarvis-audio-fx';
 import { MobilePipelineRoller } from './MobilePipelineRoller';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -45,6 +47,7 @@ export interface PipelineEnquiry {
   contactStatus: string;
   leadQuality: string;
   callScore?: number | null;
+  assignedToId?: string | null;
   assignedToName?: string | null;
   status?: string;
   manualStage?: StageKey;
@@ -312,6 +315,55 @@ export function DailyPipelineBoard({
   const [activeMobileStage, setActiveMobileStage] = useState<StageKey>('evaluating');
   const isMobile = useIsMobile(768);
 
+  // Employee-Scoped Pipeline & Master Admin Employee Switcher
+  const [sessionUser, setSessionUser] = useState<{
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    isDemo?: boolean;
+  } | null>(null);
+  const [employees, setEmployees] = useState<
+    Array<{ id: string; name: string; email: string; role: string; assignedCourse?: string | null }>
+  >([]);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('ALL');
+
+  useEffect(() => {
+    let active = true;
+    void fetchAndCacheSessionUser(false).then((user) => {
+      if (active && user) setSessionUser(user);
+    });
+    fetch('/api/employees', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data.success && Array.isArray(data.employees)) {
+          setEmployees(data.employees);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isMasterOrAdmin = useMemo(() => {
+    if (!sessionUser) return true;
+    const role = (sessionUser.role || '').toLowerCase();
+    const email = (sessionUser.email || '').toLowerCase();
+    return (
+      role === 'admin' ||
+      role === 'administrator' ||
+      role === 'demo' ||
+      Boolean(sessionUser.isDemo) ||
+      email === 'admin@gapanchor.com'
+    );
+  }, [sessionUser]);
+
+  const employeeOptions = useMemo(
+    () => employees.filter((emp) => (emp.role || '').toLowerCase() === 'employee'),
+    [employees],
+  );
+
   // Sync when parent enquiries prop changes (real-time reflection of table changes)
   useEffect(() => {
     if (enquiries) {
@@ -491,10 +543,39 @@ export function DailyPipelineBoard({
     return () => window.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
+  // Filter enquiries by owner scope first (employee sees own pipeline; Master Admin sees all or chosen employee)
+  const ownerScopedEnquiries = useMemo(() => {
+    const matchesOwner = (
+      lead: PipelineEnquiry,
+      owner: { id?: string | null; name?: string | null },
+    ) => {
+      const lId = (lead.assignedToId || '').trim();
+      const lName = (lead.assignedToName || '').trim().toLowerCase();
+      const oId = (owner.id || '').trim();
+      const oName = (owner.name || '').trim().toLowerCase();
+      if (lId && oId && lId === oId) return true;
+      if (lName && oName && lName === oName) return true;
+      return false;
+    };
+
+    if (!isMasterOrAdmin && sessionUser) {
+      return localEnquiries.filter((l) => matchesOwner(l, sessionUser));
+    }
+
+    if (isMasterOrAdmin && selectedEmployeeId !== 'ALL') {
+      const targetEmp = employeeOptions.find((e) => e.id === selectedEmployeeId);
+      if (targetEmp) {
+        return localEnquiries.filter((l) => matchesOwner(l, targetEmp));
+      }
+    }
+
+    return localEnquiries;
+  }, [localEnquiries, isMasterOrAdmin, sessionUser, selectedEmployeeId, employeeOptions]);
+
   // Compute active pipeline leads dynamically, excluding removedLeadIds
   const displayedLeads = useMemo(() => {
     const removedSet = new Set(removedLeadIds);
-    const sorted = [...localEnquiries]
+    const sorted = [...ownerScopedEnquiries]
       .filter((l) => !removedSet.has(l.id))
       .sort((a, b) => {
         const timeA = new Date(a.messageTimestamp || 0).getTime();
@@ -543,7 +624,7 @@ export function DailyPipelineBoard({
     });
 
     return sorted.filter((l) => activePipelineSet.has(l.id));
-  }, [localEnquiries, pushedLeadIds, removedLeadIds, viewFilter]);
+  }, [ownerScopedEnquiries, pushedLeadIds, removedLeadIds, viewFilter]);
 
   // Group displayed leads into the 7 stages
   const groupedLeads = useMemo(() => {
@@ -912,15 +993,15 @@ export function DailyPipelineBoard({
   };
 
   const filteredSearchLeads = useMemo(() => {
-    if (!leadSearchTerm.trim()) return localEnquiries.slice(0, 15);
+    if (!leadSearchTerm.trim()) return ownerScopedEnquiries.slice(0, 15);
     const q = leadSearchTerm.toLowerCase();
-    return localEnquiries
+    return ownerScopedEnquiries
       .filter((l) => {
         const hay = `${l.participantName} ${l.leadCode || ''} ${l.phone} ${l.trainingType || ''} ${l.topic || ''}`.toLowerCase();
         return hay.includes(q);
       })
       .slice(0, 20);
-  }, [localEnquiries, leadSearchTerm]);
+  }, [ownerScopedEnquiries, leadSearchTerm]);
 
   return (
     <div id="pipeline-workflow-section" className={`mt-8 space-y-4 ${className}`}>
@@ -928,10 +1009,46 @@ export function DailyPipelineBoard({
       <div className="hidden md:block space-y-4">
         {/* ── Top Header Bar ── */}
       <div className="flex items-center justify-between gap-4 flex-wrap px-1">
-        <div>
+        <div className="flex items-center gap-3 flex-wrap">
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
             Pipeline
           </h2>
+
+          {isMasterOrAdmin && employeeOptions.length > 0 ? (
+            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1">
+              <button
+                type="button"
+                onClick={() => setSelectedEmployeeId('ALL')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  selectedEmployeeId === 'ALL'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Users className="w-3 h-3" />
+                All Pipeline
+              </button>
+              {employeeOptions.map((emp) => (
+                <button
+                  key={emp.id}
+                  type="button"
+                  onClick={() => setSelectedEmployeeId(emp.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                    selectedEmployeeId === emp.id
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {emp.name}
+                </button>
+              ))}
+            </div>
+          ) : !isMasterOrAdmin && sessionUser?.name ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              <Users className="w-3 h-3 text-cyan-500" />
+              My Pipeline ({sessionUser.name})
+            </span>
+          ) : null}
         </div>
 
         {/* View Mode Filters & Quick Actions */}
@@ -1236,7 +1353,14 @@ export function DailyPipelineBoard({
         {/* 1. Mobile Header Row */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-extrabold text-white tracking-tight">Pipeline</h2>
+            <h2 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+              Pipeline
+              {!isMasterOrAdmin && sessionUser?.name && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">
+                  {sessionUser.name}
+                </span>
+              )}
+            </h2>
             <p className="text-xs text-slate-400 font-medium mt-0.5">
               {displayedLeads.length} active{pushedLeadIds.length > 0 ? ` · ${pushedLeadIds.length} pushed by JARVIS` : ''}
             </p>
@@ -1267,7 +1391,37 @@ export function DailyPipelineBoard({
           </div>
         </div>
 
-        {/* 2. Mobile Filter Chips: All / Top 10 / High Priority / Callbacks */}
+        {/* 2. Mobile Filter Chips: All / Top 10 / High Priority / Callbacks + Master Admin Employee Selector */}
+        {isMasterOrAdmin && employeeOptions.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedEmployeeId('ALL')}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer border ${
+                selectedEmployeeId === 'ALL'
+                  ? 'bg-white text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-white dark:border-slate-700'
+                  : 'bg-slate-900/70 text-slate-400 border-slate-800'
+              }`}
+            >
+              All Pipeline
+            </button>
+            {employeeOptions.map((emp) => (
+              <button
+                key={emp.id}
+                type="button"
+                onClick={() => setSelectedEmployeeId(emp.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer border ${
+                  selectedEmployeeId === emp.id
+                    ? 'bg-white text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-white dark:border-slate-700'
+                    : 'bg-slate-900/70 text-slate-400 border-slate-800'
+                }`}
+              >
+                {emp.name}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
           {[
             { id: 'all', label: 'All' },
