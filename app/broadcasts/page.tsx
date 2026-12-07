@@ -7,6 +7,8 @@ import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   FileSpreadsheet,
   Loader2,
@@ -68,7 +70,17 @@ interface CrmLeadOption {
 
 interface ExcelRecipientRow {
   phone: string;
+  rawDigits: string;
   name: string;
+}
+
+interface BroadcastRecipientDetail {
+  id: string;
+  phone: string;
+  name: string | null;
+  status: string;
+  sentAt: string | null;
+  errorMessage: string | null;
 }
 
 // Borderless clean status pills matching Leads / Tasks aesthetic
@@ -85,14 +97,40 @@ const STATUS_MARK: Record<string, { wrap: string; dot: string }> = {
 };
 
 function formatDelayLabel(delayMs: number): string {
+  if (delayMs >= 150_000) return 'Random 30s–3m Rotating (Ultra Safe)';
   if (delayMs >= 55_000) return 'Random 10s–60s Rotating (Anti-Ban)';
   if (delayMs >= 25_000) return 'Random 10s–30s Rotating';
   if (delayMs >= 10_000) return 'Random 10s–20s Floor';
   return `${Math.round(delayMs / 1000)}s/msg`;
 }
 
+function estimateBatchEta(delayMs: number, count: number): string {
+  if (count <= 1) return 'Instant (< 10s)';
+  const avgSec =
+    delayMs >= 150_000
+      ? 90
+      : delayMs >= 55_000
+        ? 28
+        : delayMs >= 25_000
+          ? 20
+          : 15;
+  const totalSec = (count - 1) * avgSec;
+  if (totalSec < 60) return `~${totalSec}s`;
+  const mins = Math.round(totalSec / 60);
+  if (mins < 60) return `~${mins} min`;
+  const hrs = (totalSec / 3600).toFixed(1);
+  return `~${hrs} hrs`;
+}
+
+function formatExcelPhone(rawDigits: string, prefix91: boolean): string {
+  if (prefix91 && rawDigits.length === 10) {
+    return `91${rawDigits}`;
+  }
+  return rawDigits;
+}
+
 function findColumnKey(keys: string[], candidates: string[]): string | null {
-  const lowered = keys.map((k) => ({ raw: k, clean: k.trim().toLowerCase().replace(/[\s_-]+/g, '') }));
+  const lowered = keys.map((k) => ({ raw: k, clean: k.trim().toLowerCase().replace(/[\s_.\-]+/g, '') }));
   for (const cand of candidates) {
     const match = lowered.find((entry) => entry.clean.includes(cand));
     if (match) return match.raw;
@@ -118,7 +156,7 @@ export default function BroadcastsPage() {
   const [message, setMessage] = useState(
     'Hi {{name}}, greetings from GapAnchor! Let us know if you would like a quick walkthrough of our upcoming batch.',
   );
-  const [delayMs, setDelayMs] = useState(60_000);
+  const [delayMs, setDelayMs] = useState(180_000);
   const [sendMode, setSendMode] = useState<'NOW' | 'SCHEDULE' | 'DRAFT'>('NOW');
   const [scheduledAt, setScheduledAt] = useState('');
   const [recipientTab, setRecipientTab] = useState<'LEADS' | 'EXCEL' | 'MANUAL'>('LEADS');
@@ -127,8 +165,14 @@ export default function BroadcastsPage() {
   const [leadTopicFilter, setLeadTopicFilter] = useState('ALL');
   const [excelRows, setExcelRows] = useState<ExcelRecipientRow[]>([]);
   const [excelFileName, setExcelFileName] = useState('');
+  const [prefixIndia91, setPrefixIndia91] = useState(true);
   const [manualText, setManualText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [expandedBroadcastId, setExpandedBroadcastId] = useState<string | null>(null);
+  const [recipientDetailsById, setRecipientDetailsById] = useState<
+    Record<string, BroadcastRecipientDetail[]>
+  >({});
+  const [loadingRecipientsId, setLoadingRecipientsId] = useState<string | null>(null);
   const excelInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -235,7 +279,7 @@ export default function BroadcastsPage() {
     if (!file) return;
     try {
       const buf = await file.arrayBuffer();
-      const workbook = XLSX.read(buf, { type: 'array' });
+      const workbook = XLSX.read(buf, { type: 'array', raw: false });
       const firstSheet = workbook.SheetNames[0];
       if (!firstSheet) {
         toast.error('No worksheet found in uploaded file');
@@ -250,40 +294,63 @@ export default function BroadcastsPage() {
       }
 
       const sampleKeys = Object.keys(rawJson[0]);
+      let phoneCol = findColumnKey(sampleKeys, [
+        'mobilenumber',
+        'mobileno',
+        'phonenumber',
+        'phoneno',
+        'whatsapp',
+        'contactnumber',
+        'contactno',
+        'mobile',
+        'phone',
+        'phno',
+        'tel',
+        'cell',
+        'number',
+        'contact',
+      ]);
+
+      // Fallback: inspect sample rows to detect which column holds phone numbers
+      if (!phoneCol) {
+        let bestKey = sampleKeys[0];
+        let bestScore = -1;
+        for (const key of sampleKeys) {
+          const score = rawJson.slice(0, 15).filter((r) => {
+            const digits = String(r[key] ?? '').replace(/\D/g, '');
+            return digits.length >= 7 && digits.length <= 15;
+          }).length;
+          if (score > bestScore) {
+            bestScore = score;
+            bestKey = key;
+          }
+        }
+        phoneCol = bestKey;
+      }
+
       const nameCol =
-        findColumnKey(sampleKeys, [
-          'participantname',
-          'fullname',
-          'contactname',
-          'studentname',
-          'name',
-          'lead',
-          'student',
-        ]) || sampleKeys[0];
-      const phoneCol =
-        findColumnKey(sampleKeys, [
-          'mobilenumber',
-          'phonenumber',
-          'whatsapp',
-          'mobile',
-          'phone',
-          'contactnumber',
-          'number',
-          'cell',
-        ]) || (sampleKeys.length > 1 ? sampleKeys[1] : sampleKeys[0]);
+        findColumnKey(
+          sampleKeys.filter((k) => k !== phoneCol),
+          ['participantname', 'fullname', 'contactname', 'studentname', 'name', 'lead', 'student', 'client'],
+        ) ||
+        sampleKeys.find((k) => k !== phoneCol) ||
+        sampleKeys[0];
 
       const seen = new Set<string>();
       const parsed: ExcelRecipientRow[] = [];
 
       for (const row of rawJson) {
         const rawPhone = String(row[phoneCol] ?? '').trim();
-        const digits = rawPhone.replace(/\D/g, '');
-        if (digits.length < 7 || seen.has(digits)) continue;
-        seen.add(digits);
-        const rawName = String(row[nameCol] ?? '').trim();
+        const rawDigits = rawPhone.replace(/\D/g, '');
+        if (rawDigits.length < 7) continue;
+        const phone = formatExcelPhone(rawDigits, prefixIndia91);
+        if (seen.has(phone)) continue;
+        seen.add(phone);
+        const rawName = nameCol !== phoneCol ? String(row[nameCol] ?? '').trim() : '';
         parsed.push({
-          name: rawName || `+${digits}`,
-          phone: digits,
+          name: rawName || `+${phone}`,
+          rawDigits,
+          phone,
         });
       }
 
@@ -295,11 +362,37 @@ export default function BroadcastsPage() {
       setExcelRows(parsed);
       setExcelFileName(file.name);
       setRecipientTab('EXCEL');
+      if (!campaignName.trim()) {
+        setCampaignName(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+      }
       toast.success(`Imported ${parsed.length} contacts from ${file.name}`);
     } catch {
       toast.error('Could not read Excel/CSV file. Verify format (.xlsx, .xls, .csv).');
     } finally {
       e.target.value = '';
+    }
+  };
+
+  const toggleExpandRecipients = async (broadcastId: string) => {
+    if (expandedBroadcastId === broadcastId) {
+      setExpandedBroadcastId(null);
+      return;
+    }
+    setExpandedBroadcastId(broadcastId);
+    setLoadingRecipientsId(broadcastId);
+    try {
+      const res = await fetch(`/api/broadcasts/${broadcastId}`, { cache: 'no-store' });
+      const json = await res.json();
+      if (json.success && json.broadcast?.recipients) {
+        setRecipientDetailsById((prev) => ({
+          ...prev,
+          [broadcastId]: json.broadcast.recipients,
+        }));
+      }
+    } catch {
+      toast.error('Failed to load recipient list');
+    } finally {
+      setLoadingRecipientsId(null);
     }
   };
 
@@ -343,6 +436,20 @@ export default function BroadcastsPage() {
 
   const handleCreateCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!campaignName.trim()) {
+      toast.error('Please enter a Campaign Name');
+      return;
+    }
+    if (!accountId) {
+      toast.error('Please choose a Sender WhatsApp Account');
+      return;
+    }
+    if (!message.trim()) {
+      toast.error('Please enter a Message Template');
+      return;
+    }
+
     const recipients: Array<{ phone: string; name?: string; enquiryId?: string }> = [];
 
     if (recipientTab === 'LEADS') {
@@ -357,7 +464,10 @@ export default function BroadcastsPage() {
       }
     } else if (recipientTab === 'EXCEL') {
       for (const row of excelRows) {
-        recipients.push({ phone: row.phone, name: row.name });
+        recipients.push({
+          phone: formatExcelPhone(row.rawDigits, prefixIndia91),
+          name: row.name,
+        });
       }
     } else {
       for (const row of parsedManualRecipients) {
@@ -630,6 +740,19 @@ export default function BroadcastsPage() {
 
                     {/* Controls */}
                     <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void toggleExpandRecipients(b.id)}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>Recipients ({b.totalCount})</span>
+                        {expandedBroadcastId === b.id ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
                       {(b.status === 'DRAFT' || b.status === 'SCHEDULED') && (
                         <button
                           onClick={() => void controlBroadcast(b.id, 'launch')}
@@ -695,6 +818,49 @@ export default function BroadcastsPage() {
                       </p>
                     )}
                   </div>
+
+                  {/* Expanded Recipients Table */}
+                  {expandedBroadcastId === b.id && (
+                    <div className="border-t border-slate-800 pt-3">
+                      {loadingRecipientsId === b.id && !recipientDetailsById[b.id] ? (
+                        <div className="py-4 text-xs text-slate-400 flex items-center gap-2">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading recipients...
+                        </div>
+                      ) : (
+                        <div className="max-h-56 overflow-y-auto border border-slate-800 rounded-lg divide-y divide-slate-800/60 bg-slate-950/50">
+                          {(recipientDetailsById[b.id] || []).map((rec, i) => (
+                            <div
+                              key={rec.id}
+                              className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="text-[10px] text-slate-500 w-6 shrink-0">
+                                  #{i + 1}
+                                </span>
+                                <span className="font-semibold text-white truncate">
+                                  {rec.name || `+${rec.phone}`}
+                                </span>
+                                <span className="text-slate-400 font-mono shrink-0">
+                                  +{rec.phone}
+                                </span>
+                              </div>
+                              <span
+                                className={`text-[10px] font-semibold px-2 py-0.5 rounded shrink-0 ${
+                                  rec.status === 'SENT'
+                                    ? 'bg-emerald-500/15 text-emerald-400'
+                                    : rec.status === 'FAILED'
+                                      ? 'bg-rose-500/15 text-rose-400'
+                                      : 'bg-slate-800 text-slate-300'
+                                }`}
+                              >
+                                {rec.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -716,7 +882,7 @@ export default function BroadcastsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateCampaign} className="space-y-4">
+            <form onSubmit={handleCreateCampaign} noValidate className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -801,15 +967,19 @@ export default function BroadcastsPage() {
                     onChange={(e) => setDelayMs(Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                   >
-                    <option value={60000}>
-                      Smart Anti-Ban: Random 10s–60s Rotating (Recommended)
+                    <option value={180000}>
+                      Ultra Safe Anti-Ban: Random 30s–3 Min Rotating (Recommended)
                     </option>
+                    <option value={60000}>Smart Anti-Ban: Random 10s–60s Rotating</option>
                     <option value={30000}>Balanced Safe Random: 10s–30s Rotating</option>
                     <option value={20000}>Faster Safe Floor: Random 10s–20s</option>
                   </select>
                   <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    First message sends immediately; every next message rotates non-uniformly (min 10s, within 60s).
+                    1st message sends on queue pickup (&lt;3s); remaining gaps rotate randomly
+                    {activeRecipientCount > 1
+                      ? ` (${estimateBatchEta(delayMs, activeRecipientCount)} est. for ${activeRecipientCount})`
+                      : '.'}
                   </p>
                 </div>
                 {sendMode === 'SCHEDULE' && (
@@ -963,7 +1133,25 @@ export default function BroadcastsPage() {
                           Supports columns like Name / Participant and Mobile / Phone / WhatsApp.
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={prefixIndia91}
+                            onChange={(e) => {
+                              const nextVal = e.target.checked;
+                              setPrefixIndia91(nextVal);
+                              setExcelRows((prev) =>
+                                prev.map((r) => ({
+                                  ...r,
+                                  phone: formatExcelPhone(r.rawDigits, nextVal),
+                                })),
+                              );
+                            }}
+                            className="rounded border-slate-700"
+                          />
+                          Prefix +91 on 10-digit numbers
+                        </label>
                         {excelRows.length > 0 && (
                           <button
                             type="button"
@@ -982,33 +1170,53 @@ export default function BroadcastsPage() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
-                          {excelRows.length > 0 ? 'Replace Excel File' : 'Upload Excel / CSV'}
+                          {excelRows.length > 0 ? 'Replace Excel / CSV' : 'Upload Excel / CSV'}
                         </button>
                       </div>
                     </div>
 
                     {excelRows.length > 0 && (
-                      <div className="max-h-56 overflow-y-auto divide-y divide-slate-800/60 border border-slate-800 rounded-lg px-2">
-                        {excelRows.map((row) => (
-                          <div
-                            key={row.phone}
-                            className="flex items-center justify-between gap-2 py-1.5 text-xs"
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span className="font-semibold text-white truncate">{row.name}</span>
-                              <span className="text-slate-400 font-mono shrink-0">+{row.phone}</span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExcelRows((prev) => prev.filter((item) => item.phone !== row.phone))
-                              }
-                              className="text-[11px] text-rose-400 hover:underline cursor-pointer shrink-0"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        ))}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                          <span>Showing all {excelRows.length} imported contacts</span>
+                          <span>Ready to broadcast</span>
+                        </div>
+                        <div className="max-h-72 overflow-y-auto border border-slate-800 rounded-lg">
+                          <table className="w-full text-left text-xs">
+                            <thead className="sticky top-0 bg-slate-900 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                              <tr>
+                                <th className="py-2 px-3 w-10">#</th>
+                                <th className="py-2 px-3">Name</th>
+                                <th className="py-2 px-3">Mobile Number</th>
+                                <th className="py-2 px-3 text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-800/60">
+                              {excelRows.map((row, idx) => (
+                                <tr key={row.rawDigits + '-' + idx} className="hover:bg-slate-900/50">
+                                  <td className="py-1.5 px-3 text-slate-500">{idx + 1}</td>
+                                  <td className="py-1.5 px-3 font-semibold text-white">{row.name}</td>
+                                  <td className="py-1.5 px-3 text-slate-300 font-mono">
+                                    +{formatExcelPhone(row.rawDigits, prefixIndia91)}
+                                  </td>
+                                  <td className="py-1.5 px-3 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExcelRows((prev) =>
+                                          prev.filter((_, rIdx) => rIdx !== idx),
+                                        )
+                                      }
+                                      className="text-[11px] text-rose-400 hover:underline cursor-pointer"
+                                    >
+                                      Remove
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     )}
                   </div>

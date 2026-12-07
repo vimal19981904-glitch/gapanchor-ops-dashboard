@@ -137,12 +137,12 @@ async function main(): Promise<void> {
   startBroadcastWorker();
   await startTaskCycleProcessor();
 
-  // Scheduled broadcast & queued broadcast dispatcher every 10s
+  // Scheduled broadcast & queued broadcast dispatcher every 3s for prompt pickup
   broadcastDispatchTimer = setInterval(() => {
     void dispatchDueScheduledBroadcasts().catch((err) => {
       logger.error({ err }, 'Broadcast dispatch tick failed');
     });
-  }, 10_000);
+  }, 3_000);
   void dispatchDueScheduledBroadcasts().catch(() => null);
 
   // Postgres state bridge every 2s (fast local UX without requiring public Redis port)

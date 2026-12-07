@@ -99,7 +99,7 @@ export async function POST(req: Request) {
     const name = String(body?.name || '').trim();
     const message = String(body?.message || '').trim();
     const launchNow = Boolean(body?.launchNow);
-    const delayMs = Math.min(60_000, Math.max(10_000, Number(body?.delayMs || 60_000)));
+    const delayMs = Math.min(180_000, Math.max(10_000, Number(body?.delayMs || 60_000)));
     const scheduledAtRaw = body?.scheduledAt ? new Date(String(body.scheduledAt)) : null;
 
     if (!accountId || !name || !message) {

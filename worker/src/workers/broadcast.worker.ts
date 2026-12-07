@@ -43,8 +43,23 @@ function computeHumanizedDelayMs(
 ): number {
   let minMs = 10_000;
   let maxMs = 60_000;
+  let floorMs = 10_000;
 
-  if (configuredDelayMs >= 55_000) {
+  if (configuredDelayMs >= 150_000) {
+    // 30s-3m Ultra-Safe Rotating Anti-Ban
+    floorMs = 30_000;
+    const phase = (stepIndex + Math.floor(Math.random() * 2)) % 4;
+    if (phase === 0 || phase === 1) {
+      minMs = 30_000;
+      maxMs = 75_000;
+    } else if (phase === 2) {
+      minMs = 75_000;
+      maxMs = 130_000;
+    } else {
+      minMs = 130_000;
+      maxMs = 178_000;
+    }
+  } else if (configuredDelayMs >= 55_000) {
     // 10s-60s Smart Rotating Anti-Ban
     const phase = (stepIndex + Math.floor(Math.random() * 2)) % 4;
     if (phase === 0 || phase === 1) {
@@ -68,16 +83,18 @@ function computeHumanizedDelayMs(
     maxMs = 20_000;
   } else {
     // Fallback with +/- 30% jitter (floor 3s)
+    floorMs = 3_000;
     const base = Math.max(3_000, configuredDelayMs || 10_000);
     minMs = Math.max(3_000, Math.round(base * 0.7));
     maxMs = Math.round(base * 1.3);
   }
 
   let delay = randomBetween(minMs, maxMs);
-  if (Math.abs(delay - prevDelayMs) < 2_500 && maxMs - minMs >= 5_000) {
+  const minDelta = floorMs >= 30_000 ? 6_000 : 2_500;
+  if (Math.abs(delay - prevDelayMs) < minDelta && maxMs - minMs >= minDelta * 2) {
     delay = randomBetween(minMs, maxMs);
   }
-  return Math.max(configuredDelayMs >= 10_000 ? 10_000 : 3_000, delay);
+  return Math.max(floorMs, delay);
 }
 
 export async function processBroadcast(broadcastId: string): Promise<void> {
