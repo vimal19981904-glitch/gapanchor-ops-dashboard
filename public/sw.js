@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gaplink-pwa-v2';
+const CACHE_NAME = 'gaplink-pwa-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

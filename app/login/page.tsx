@@ -87,7 +87,7 @@ export default function LoginPage() {
   const setDemoAccount = (empEmail: string) => {
     setEmail(empEmail);
     if (empEmail === 'admin@gapanchor.com') {
-      setPassword('admin123#password');
+      setPassword('');
     } else if (empEmail === 'demo@gapanchor.com') {
       setPassword('demo');
     } else {
@@ -178,6 +178,7 @@ export default function LoginPage() {
               <input
                 type="password"
                 required
+                autoComplete={email.trim().toLowerCase() === 'admin@gapanchor.com' ? 'off' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"

@@ -55,11 +55,12 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/gaplink-logo-light.svg?v=2', media: '(prefers-color-scheme: light)' },
-      { url: '/gaplink-logo-dark.svg?v=2', media: '(prefers-color-scheme: dark)' },
+      { url: '/gaplink-tab-light.svg?v=3', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
+      { url: '/gaplink-tab-dark.svg?v=3', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' },
+      { url: '/favicon.png?v=3', type: 'image/png', sizes: '64x64' },
     ],
-    shortcut: '/icons/apple-touch-icon.png?v=2',
-    apple: '/icons/apple-touch-icon.png?v=2',
+    shortcut: '/gaplink-tab-light.svg?v=3',
+    apple: '/icons/apple-touch-icon.png?v=3',
   },
 };
 

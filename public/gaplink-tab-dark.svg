@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 146 380 288" role="img" aria-label="GapLink">
+  <defs>
+    <linearGradient id="gtd" x1="0" y1="160" x2="360" y2="425" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#CBD5E1"/>
+      <stop offset="0.65" stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#gtd)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M98 342 H60 C28 342 5 318 5 290 C5 258 30 233 62 233 C90 233 112 226 128 214 C135 180 168 160 205 160 C240 160 270 178 283 205 C318 206 350 245 350 285 C350 318 328 342 298 342 H255"/>
+    <path d="M112 263 H244 Q256 263 256 275 V372 Q256 384 244 384 H160 L124 422 L122 384 H112 Q100 384 100 372 V275 Q100 263 112 263 Z"/>
+    <rect x="133" y="292" width="90" height="34" rx="17" stroke-width="18"/>
+    <circle cx="160" cy="309" r="10.5" fill="url(#gtd)" stroke="none"/>
+    <circle cx="196" cy="309" r="10.5" fill="url(#gtd)" stroke="none"/>
+    <rect x="150" y="342" width="56" height="14" rx="7" fill="url(#gtd)" stroke="none"/>
+  </g>
+</svg>
