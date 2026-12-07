@@ -396,7 +396,8 @@ export default function WhatsAppInboxPanel({
             ) : (
               chats.map((chat) => {
                 const isSelected = chat.id === selectedChatId;
-                const displayName = chat.name || `+${chat.phone}`;
+                const displayName =
+                  chat.name || chat.lead?.participantName || `+${chat.phone}`;
                 return (
                   <button
                     key={chat.id}
@@ -414,7 +415,7 @@ export default function WhatsAppInboxPanel({
                       {chat.isGroup ? (
                         <Users className="w-4 h-4 text-emerald-400" />
                       ) : (
-                        initialsFrom(chat.name, chat.phone)
+                        initialsFrom(chat.name || chat.lead?.participantName || null, chat.phone)
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -487,13 +488,16 @@ export default function WhatsAppInboxPanel({
                     {activeChat.isGroup ? (
                       <Users className="w-4 h-4 text-emerald-400" />
                     ) : (
-                      initialsFrom(activeChat.name, activeChat.phone)
+                      initialsFrom(
+                        activeChat.name || activeChat.lead?.participantName || null,
+                        activeChat.phone,
+                      )
                     )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-white truncate">
-                        {activeChat.name || `+${activeChat.phone}`}
+                        {activeChat.name || activeChat.lead?.participantName || `+${activeChat.phone}`}
                       </h3>
                       {activeChat.account.status !== 'CONNECTED' && (
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -615,7 +619,7 @@ export default function WhatsAppInboxPanel({
                   disabled={activeChat.account.status !== 'CONNECTED' || sendingReply}
                   placeholder={
                     activeChat.account.status === 'CONNECTED'
-                      ? `Reply to ${activeChat.name || `+${activeChat.phone}`} (Enter to send)...`
+                      ? `Reply to ${activeChat.name || activeChat.lead?.participantName || `+${activeChat.phone}`} (Enter to send)...`
                       : 'Session disconnected — reconnect under Sessions & QR Pairing to send replies'
                   }
                   className="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 resize-none focus:outline-none focus:border-cyan-500/60 disabled:opacity-50"
