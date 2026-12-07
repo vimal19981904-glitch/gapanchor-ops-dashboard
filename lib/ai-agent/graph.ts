@@ -125,6 +125,18 @@ function synthesizeLocalAdvisorOutput(
       phone: deal.phone,
       body: `Hi ${deal.participantName}, checking in regarding your ${deal.topic || 'training'} batch schedule with GapAnchor. Please let us know if you need syllabus details or fee installment options to finalize your seat.`,
     });
+    proposedActions.push({
+      id: `preview-deal-${deal.id || '1'}`,
+      actionType: 'LOG_PIPELINE_FOLLOWUP',
+      target: `${deal.participantName} (${deal.stage})`,
+      summary: `Schedule follow-up note for stalled deal (${deal.daysUntouched}d untouched)`,
+      payloadPreview: {
+        enquiryId: deal.id,
+        stage: deal.stage,
+        suggestedFollowUp: 'Curriculum & batch schedule WhatsApp check-in',
+      },
+      status: 'PREVIEW_ONLY',
+    });
   } else if (negotiatingDeals.length > 0) {
     const neg = negotiatingDeals[0];
     recommendations.push({
@@ -190,6 +202,18 @@ function synthesizeLocalAdvisorOutput(
       target: q.participantName,
       body: `Hi ${q.participantName}, gentle reminder for your ${q.session?.title || 'GapAnchor Training'} enrollment. Your remaining balance is ₹${bal.toLocaleString('en-IN')}. Please share confirmation once completed so we can lock your seat.`,
     });
+    proposedActions.push({
+      id: `preview-quote-${q.id || '1'}`,
+      actionType: 'SEND_QUOTE_REMINDER',
+      target: q.participantName,
+      summary: `Preview fee/quote reminder for ${q.session?.title || 'Training'} (${q.paymentStatus})`,
+      payloadPreview: {
+        participantId: q.id,
+        paymentStatus: q.paymentStatus,
+        balanceInr: bal,
+      },
+      status: 'PREVIEW_ONLY',
+    });
   }
 
   if (unreadChats.length > 0) {
@@ -210,6 +234,21 @@ function synthesizeLocalAdvisorOutput(
       kind: 'broadcast',
       title: 'Broadcast Draft — Upcoming Batch Follow-up',
       body: 'Hi {{name}}, greetings from GapAnchor! Our upcoming live hands-on batch seats are filling fast. Reply YES if you want the updated curriculum & weekend timings.',
+    });
+  }
+
+  if (mode === 'preview' && proposedActions.length === 0) {
+    proposedActions.push({
+      id: 'preview-daily-review',
+      actionType: 'DAILY_CRM_REVIEW_CHECKLIST',
+      target: 'GapAnchor CRM Workspace',
+      summary: 'Preview-only advisor checklist (Phase 2 1-click execution placeholder)',
+      payloadPreview: {
+        mode: 'READ_ONLY_ADVISOR',
+        recommendationsCount: recommendations.length,
+        draftsCount: drafts.length,
+      },
+      status: 'PREVIEW_ONLY',
     });
   }
 
@@ -260,7 +299,18 @@ function buildCompiledGraph() {
         crmSnapshot[r.name] = r.data;
       }
 
-      return { sourcesChecked, crmSnapshot };
+      return {
+        sourcesChecked,
+        crmSnapshot,
+        interruptPreview: {
+          gateName: 'human_approval_gate',
+          betaMode: 'READ_ONLY_ADVISOR',
+          autoExecutionEnabled: false,
+          interrupted: false,
+          note: 'Beta Read-Only Advisor Mode — awaiting gate evaluation.',
+          actionsCount: 0,
+        } satisfies InterruptPreviewPayload,
+      };
     })
     .addNode('analyze_and_suggest', async (state: AgentState) => {
       const fallback = synthesizeLocalAdvisorOutput(
@@ -408,16 +458,23 @@ export async function runAiAgentGraph(input: {
   const wasInterrupted = Array.isArray(rawResult.__interrupt__) && rawResult.__interrupt__.length > 0;
   const proposedActions = Array.isArray(rawResult.proposedActions) ? rawResult.proposedActions : [];
 
-  const interruptPreview: InterruptPreviewPayload = rawResult.interruptPreview ?? {
-    gateName: 'human_approval_gate',
-    betaMode: 'READ_ONLY_ADVISOR',
-    autoExecutionEnabled: false,
-    interrupted: wasInterrupted,
-    note: wasInterrupted
-      ? 'LangGraph interrupt() paused at human_approval_gate in Preview-Only mode. Copy drafts or review proposed payloads below; Phase 2 will unlock 1-click execution.'
-      : 'Beta Read-Only Advisor Mode — no automatic CRM changes performed.',
-    actionsCount: proposedActions.length,
-  };
+  const interruptPreview: InterruptPreviewPayload = wasInterrupted
+    ? {
+        gateName: 'human_approval_gate',
+        betaMode: 'READ_ONLY_ADVISOR',
+        autoExecutionEnabled: false,
+        interrupted: true,
+        note: 'LangGraph interrupt() paused at human_approval_gate in Preview-Only mode. Copy drafts or review proposed payloads below; Phase 2 will unlock 1-click execution.',
+        actionsCount: proposedActions.length,
+      }
+    : (rawResult.interruptPreview ?? {
+        gateName: 'human_approval_gate',
+        betaMode: 'READ_ONLY_ADVISOR',
+        autoExecutionEnabled: false,
+        interrupted: false,
+        note: 'Beta Read-Only Advisor Mode — no automatic CRM changes performed.',
+        actionsCount: proposedActions.length,
+      });
 
   return {
     threadId: input.threadId,
