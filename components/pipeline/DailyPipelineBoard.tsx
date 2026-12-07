@@ -325,7 +325,29 @@ export function DailyPipelineBoard({
   } | null>(null);
   const [employees, setEmployees] = useState<
     Array<{ id: string; name: string; email: string; role: string; assignedCourse?: string | null }>
-  >([]);
+  >([
+    {
+      id: 'cmtr05e0m0001qdwq10tw9p62',
+      name: 'Employee A',
+      email: 'employee.a@gapanchor.com',
+      role: 'employee',
+      assignedCourse: 'Manhattan WMS',
+    },
+    {
+      id: 'cmtr05ejf0002qdwqb2uumvar',
+      name: 'Employee B',
+      email: 'employee.b@gapanchor.com',
+      role: 'employee',
+      assignedCourse: 'Blue Yonder',
+    },
+    {
+      id: 'cmtr05ers0003qdwql94vkmol',
+      name: 'Employee C',
+      email: 'employee.c@gapanchor.com',
+      role: 'employee',
+      assignedCourse: 'SAP S/4HANA',
+    },
+  ]);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('ALL');
 
   useEffect(() => {
@@ -554,7 +576,7 @@ export function DailyPipelineBoard({
       const oId = (owner.id || '').trim();
       const oName = (owner.name || '').trim().toLowerCase();
       if (lId && oId && lId === oId) return true;
-      if (lName && oName && lName === oName) return true;
+      if (lName && oName && (lName === oName || lName.startsWith(`${oName} (`))) return true;
       return false;
     };
 
@@ -1014,45 +1036,35 @@ export function DailyPipelineBoard({
             Pipeline
           </h2>
 
-          {isMasterOrAdmin && employeeOptions.length > 0 ? (
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1">
-              <button
-                type="button"
-                onClick={() => setSelectedEmployeeId('ALL')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                  selectedEmployeeId === 'ALL'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Users className="w-3 h-3" />
-                All Pipeline
-              </button>
-              {employeeOptions.map((emp) => (
-                <button
-                  key={emp.id}
-                  type="button"
-                  onClick={() => setSelectedEmployeeId(emp.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                    selectedEmployeeId === emp.id
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {emp.name}
-                </button>
-              ))}
-            </div>
-          ) : !isMasterOrAdmin && sessionUser?.name ? (
+          {!isMasterOrAdmin && sessionUser?.name && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300">
               <Users className="w-3 h-3 text-cyan-500" />
               My Pipeline ({sessionUser.name})
             </span>
-          ) : null}
+          )}
         </div>
 
         {/* View Mode Filters & Quick Actions */}
         <div className="flex items-center gap-2 flex-wrap text-xs">
+          {isMasterOrAdmin && employeeOptions.length > 0 && (
+            <div className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 shadow-sm">
+              <Users className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
+              <select
+                value={selectedEmployeeId}
+                onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                aria-label="Select Employee Pipeline"
+                className="bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer pr-1"
+              >
+                <option value="ALL">All Pipeline (Master)</option>
+                {employeeOptions.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name}
+                    {emp.assignedCourse ? ` (${emp.assignedCourse})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
 
           {/* Trigger Pipeline 3d Due Alerts Button */}
