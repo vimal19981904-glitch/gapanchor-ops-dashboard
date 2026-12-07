@@ -24,6 +24,62 @@ function renderTemplate(template: string, name?: string | null, phone?: string |
     .replace(/\{\{\s*phone\s*\}\}/gi, phone?.trim() || '');
 }
 
+function randomBetween(minMs: number, maxMs: number): number {
+  const low = Math.ceil(minMs);
+  const high = Math.floor(maxMs);
+  return Math.floor(low + Math.random() * Math.max(1, high - low + 1));
+}
+
+/**
+ * Anti-ban rotating delay algorithm:
+ * - Guarantees a strict 10s minimum floor for anti-ban safety profiles (>= 10000ms).
+ * - Rotates across varied natural sub-windows inside 10s-60s so gaps never repeat identically
+ *   and messages do not blindly stall 60s every single time.
+ */
+function computeHumanizedDelayMs(
+  configuredDelayMs: number,
+  stepIndex: number,
+  prevDelayMs: number,
+): number {
+  let minMs = 10_000;
+  let maxMs = 60_000;
+
+  if (configuredDelayMs >= 55_000) {
+    // 10s-60s Smart Rotating Anti-Ban
+    const phase = (stepIndex + Math.floor(Math.random() * 2)) % 4;
+    if (phase === 0 || phase === 1) {
+      minMs = 10_000;
+      maxMs = 24_000;
+    } else if (phase === 2) {
+      minMs = 24_000;
+      maxMs = 42_000;
+    } else {
+      minMs = 40_000;
+      maxMs = 59_000;
+    }
+  } else if (configuredDelayMs >= 25_000) {
+    // 10s-30s Random
+    const phase = stepIndex % 2;
+    minMs = phase === 0 ? 10_000 : 18_000;
+    maxMs = phase === 0 ? 22_000 : 30_000;
+  } else if (configuredDelayMs >= 10_000) {
+    // 10s-20s Floor Random
+    minMs = 10_000;
+    maxMs = 20_000;
+  } else {
+    // Fallback with +/- 30% jitter (floor 3s)
+    const base = Math.max(3_000, configuredDelayMs || 10_000);
+    minMs = Math.max(3_000, Math.round(base * 0.7));
+    maxMs = Math.round(base * 1.3);
+  }
+
+  let delay = randomBetween(minMs, maxMs);
+  if (Math.abs(delay - prevDelayMs) < 2_500 && maxMs - minMs >= 5_000) {
+    delay = randomBetween(minMs, maxMs);
+  }
+  return Math.max(configuredDelayMs >= 10_000 ? 10_000 : 3_000, delay);
+}
+
 export async function processBroadcast(broadcastId: string): Promise<void> {
   const broadcast = await prisma.broadcast.findUnique({
     where: { id: broadcastId },
@@ -78,7 +134,9 @@ export async function processBroadcast(broadcastId: string): Promise<void> {
     },
   });
 
-  for (const recipient of broadcast.recipients) {
+  let prevDelayMs = 0;
+  for (let idx = 0; idx < broadcast.recipients.length; idx += 1) {
+    const recipient = broadcast.recipients[idx];
     const fresh = await prisma.broadcast.findUnique({
       where: { id: broadcastId },
       select: { status: true, delayMs: true },
@@ -130,8 +188,26 @@ export async function processBroadcast(broadcastId: string): Promise<void> {
       });
     }
 
-    const throttleMs = Math.max(1000, fresh.delayMs || broadcast.delayMs || 3000);
-    await sleep(throttleMs);
+    if (idx < broadcast.recipients.length - 1) {
+      const configuredMs = fresh.delayMs || broadcast.delayMs || 60_000;
+      const throttleMs = computeHumanizedDelayMs(configuredMs, idx, prevDelayMs);
+      prevDelayMs = throttleMs;
+
+      // Sleep in 2s slices so Pause/Cancel responds within 2s during 10-60s anti-ban delays
+      let elapsed = 0;
+      while (elapsed < throttleMs) {
+        const chunk = Math.min(2_000, throttleMs - elapsed);
+        await sleep(chunk);
+        elapsed += chunk;
+        const check = await prisma.broadcast.findUnique({
+          where: { id: broadcastId },
+          select: { status: true },
+        });
+        if (!check || check.status === 'PAUSED' || check.status === 'CANCELLED') {
+          break;
+        }
+      }
+    }
   }
 
   const remaining = await prisma.broadcastRecipient.count({

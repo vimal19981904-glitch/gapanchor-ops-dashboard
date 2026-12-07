@@ -9,28 +9,85 @@ interface UserNavProps {
   onOpenSetup?: (tab: 'meta' | 'microsoft') => void;
 }
 
+const USER_CACHE_KEY = 'gapanchor_user_cache';
+let memoryCachedUser: any = null;
+let inflightUserFetch: Promise<any> | null = null;
+
+function readInitialCachedUser(): any {
+  if (memoryCachedUser) return memoryCachedUser;
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(USER_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryCachedUser = parsed;
+      return parsed;
+    }
+  } catch {
+    /* ignore storage restrictions */
+  }
+  return null;
+}
+
+export function fetchAndCacheSessionUser(force = false): Promise<any> {
+  if (!force && inflightUserFetch) return inflightUserFetch;
+  inflightUserFetch = fetch('/api/auth/me', { cache: 'no-store' })
+    .then((res) => res.json())
+    .then((data) => {
+      const nextUser = data.success && data.user ? data.user : null;
+      memoryCachedUser = nextUser;
+      if (typeof window !== 'undefined') {
+        try {
+          if (nextUser) {
+            window.sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify(nextUser));
+          } else {
+            window.sessionStorage.removeItem(USER_CACHE_KEY);
+          }
+        } catch {
+          /* ignore */
+        }
+      }
+      return nextUser;
+    })
+    .catch(() => memoryCachedUser)
+    .finally(() => {
+      inflightUserFetch = null;
+    });
+  return inflightUserFetch;
+}
+
 export default function UserNav({ variant = 'header', onOpenSetup }: UserNavProps) {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(() => readInitialCachedUser());
+  const [loading, setLoading] = useState<boolean>(() => readInitialCachedUser() === null);
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.user) {
-          setUser(data.user);
-        } else {
-          setUser(null);
+    let active = true;
+    void fetchAndCacheSessionUser(true)
+      .then((nextUser) => {
+        if (active) {
+          setUser(nextUser);
         }
       })
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
+      memoryCachedUser = null;
+      if (typeof window !== 'undefined') {
+        try {
+          window.sessionStorage.removeItem(USER_CACHE_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
       const res = await fetch('/api/auth/logout', { method: 'POST' });
       const data = await res.json();
       if (data.success) {

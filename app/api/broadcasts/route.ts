@@ -42,18 +42,20 @@ export async function GET(req: Request) {
       participantName: string;
       phone: string;
       topic: string;
+      serviceType: string | null;
       contactStatus: string;
     }> = [];
 
     if (includeLeads) {
       const rawLeads = await prisma.enquiry.findMany({
         orderBy: { messageTimestamp: 'desc' },
-        take: 250,
+        take: 1000,
         select: {
           id: true,
           participantName: true,
           phone: true,
           topic: true,
+          serviceType: true,
           contactStatus: true,
           leadQuality: true,
         },
@@ -61,11 +63,12 @@ export async function GET(req: Request) {
       const processed = isDemo ? maskEnquiriesForDemo(rawLeads as never[]) : rawLeads;
       leads = processed
         .filter((l: { phone?: string | null }) => Boolean(l.phone && normalizePhoneDigits(String(l.phone)).length >= 7))
-        .map((l: { id: string; participantName: string; phone: string; topic: string; contactStatus: string }) => ({
+        .map((l: { id: string; participantName: string; phone: string; topic: string; serviceType?: string | null; contactStatus: string }) => ({
           id: l.id,
           participantName: l.participantName,
           phone: l.phone,
           topic: l.topic,
+          serviceType: l.serviceType ?? null,
           contactStatus: l.contactStatus,
         }));
     }
@@ -96,7 +99,7 @@ export async function POST(req: Request) {
     const name = String(body?.name || '').trim();
     const message = String(body?.message || '').trim();
     const launchNow = Boolean(body?.launchNow);
-    const delayMs = Math.min(60_000, Math.max(1500, Number(body?.delayMs || 3000)));
+    const delayMs = Math.min(60_000, Math.max(10_000, Number(body?.delayMs || 60_000)));
     const scheduledAtRaw = body?.scheduledAt ? new Date(String(body.scheduledAt)) : null;
 
     if (!accountId || !name || !message) {

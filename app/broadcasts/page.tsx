@@ -1,19 +1,23 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import * as XLSX from 'xlsx';
 import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock,
+  FileSpreadsheet,
   Loader2,
   Pause,
   Play,
   Plus,
   RefreshCw,
   Send,
+  ShieldCheck,
   Trash2,
+  Upload,
   Users,
   X,
   XCircle,
@@ -58,22 +62,48 @@ interface CrmLeadOption {
   participantName: string;
   phone: string;
   topic: string;
+  serviceType?: string | null;
   contactStatus: string;
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  DRAFT: 'bg-slate-700/40 text-slate-300 border-slate-600/40',
-  SCHEDULED: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  QUEUED: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-  DISPATCHING: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-  RUNNING: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  PAUSED: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
-  COMPLETED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  CANCELLED: 'bg-slate-800 text-slate-400 border-slate-700',
-  FAILED: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+interface ExcelRecipientRow {
+  phone: string;
+  name: string;
+}
+
+// Borderless clean status pills matching Leads / Tasks aesthetic
+const STATUS_MARK: Record<string, { wrap: string; dot: string }> = {
+  DRAFT: { wrap: 'bg-slate-500/10 text-slate-400', dot: 'bg-slate-400' },
+  SCHEDULED: { wrap: 'bg-indigo-500/10 text-indigo-400', dot: 'bg-indigo-400' },
+  QUEUED: { wrap: 'bg-slate-500/10 text-slate-300', dot: 'bg-slate-400' },
+  DISPATCHING: { wrap: 'bg-amber-500/10 text-amber-400', dot: 'bg-amber-400' },
+  RUNNING: { wrap: 'bg-amber-500/15 text-amber-400', dot: 'bg-amber-400' },
+  PAUSED: { wrap: 'bg-orange-500/15 text-orange-400', dot: 'bg-orange-400' },
+  COMPLETED: { wrap: 'bg-emerald-500/10 text-emerald-400', dot: 'bg-emerald-400' },
+  CANCELLED: { wrap: 'bg-slate-500/10 text-slate-400', dot: 'bg-slate-400' },
+  FAILED: { wrap: 'bg-rose-500/15 text-rose-400', dot: 'bg-rose-400' },
 };
 
+function formatDelayLabel(delayMs: number): string {
+  if (delayMs >= 55_000) return 'Random 10s–60s Rotating (Anti-Ban)';
+  if (delayMs >= 25_000) return 'Random 10s–30s Rotating';
+  if (delayMs >= 10_000) return 'Random 10s–20s Floor';
+  return `${Math.round(delayMs / 1000)}s/msg`;
+}
+
+function findColumnKey(keys: string[], candidates: string[]): string | null {
+  const lowered = keys.map((k) => ({ raw: k, clean: k.trim().toLowerCase().replace(/[\s_-]+/g, '') }));
+  for (const cand of candidates) {
+    const match = lowered.find((entry) => entry.clean.includes(cand));
+    if (match) return match.raw;
+  }
+  return null;
+}
+
 export default function BroadcastsPage() {
+  const router = useRouter();
+  const [navigatingDashboard, setNavigatingDashboard] = useState(false);
+
   const [broadcasts, setBroadcasts] = useState<BroadcastItem[]>([]);
   const [accounts, setAccounts] = useState<BroadcastAccount[]>([]);
   const [leads, setLeads] = useState<CrmLeadOption[]>([]);
@@ -88,14 +118,22 @@ export default function BroadcastsPage() {
   const [message, setMessage] = useState(
     'Hi {{name}}, greetings from GapAnchor! Let us know if you would like a quick walkthrough of our upcoming batch.',
   );
-  const [delayMs, setDelayMs] = useState(3000);
+  const [delayMs, setDelayMs] = useState(60_000);
   const [sendMode, setSendMode] = useState<'NOW' | 'SCHEDULE' | 'DRAFT'>('NOW');
   const [scheduledAt, setScheduledAt] = useState('');
-  const [recipientTab, setRecipientTab] = useState<'LEADS' | 'MANUAL'>('LEADS');
+  const [recipientTab, setRecipientTab] = useState<'LEADS' | 'EXCEL' | 'MANUAL'>('LEADS');
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
   const [leadQuery, setLeadQuery] = useState('');
+  const [leadTopicFilter, setLeadTopicFilter] = useState('ALL');
+  const [excelRows, setExcelRows] = useState<ExcelRecipientRow[]>([]);
+  const [excelFileName, setExcelFileName] = useState('');
   const [manualText, setManualText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const excelInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    router.prefetch('/');
+  }, [router]);
 
   const loadData = useCallback(async (withLeads = false) => {
     setLoading(true);
@@ -142,16 +180,128 @@ export default function BroadcastsPage() {
     });
   }, [broadcasts, statusFilter, search]);
 
+  const leadTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const lead of leads) {
+      const label = (lead.topic || lead.serviceType || '').trim();
+      if (!label) continue;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [leads]);
+
   const filteredLeads = useMemo(() => {
     const q = leadQuery.trim().toLowerCase();
-    if (!q) return leads;
-    return leads.filter(
-      (l) =>
+    return leads.filter((l) => {
+      if (leadTopicFilter !== 'ALL') {
+        const label = (l.topic || l.serviceType || '').trim();
+        if (label !== leadTopicFilter) return false;
+      }
+      if (!q) return true;
+      return (
         l.participantName.toLowerCase().includes(q) ||
         l.phone.includes(q) ||
-        l.topic.toLowerCase().includes(q),
-    );
-  }, [leads, leadQuery]);
+        l.topic.toLowerCase().includes(q) ||
+        (l.serviceType || '').toLowerCase().includes(q)
+      );
+    });
+  }, [leads, leadQuery, leadTopicFilter]);
+
+  const parsedManualRecipients = useMemo(() => {
+    const list: Array<{ phone: string; name?: string }> = [];
+    for (const rawLine of manualText.split('\n')) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const parts = line.split(',').map((s) => s.trim());
+      if (parts.length >= 2) {
+        const digits = parts[1].replace(/\D/g, '');
+        if (digits.length >= 7) list.push({ name: parts[0], phone: digits });
+      } else {
+        const digits = parts[0].replace(/\D/g, '');
+        if (digits.length >= 7) list.push({ phone: digits });
+      }
+    }
+    return list;
+  }, [manualText]);
+
+  const activeRecipientCount = useMemo(() => {
+    if (recipientTab === 'LEADS') return selectedLeadIds.size;
+    if (recipientTab === 'EXCEL') return excelRows.length;
+    return parsedManualRecipients.length;
+  }, [recipientTab, selectedLeadIds.size, excelRows.length, parsedManualRecipients.length]);
+
+  const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const workbook = XLSX.read(buf, { type: 'array' });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) {
+        toast.error('No worksheet found in uploaded file');
+        return;
+      }
+
+      const sheet = workbook.Sheets[firstSheet];
+      const rawJson = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+      if (rawJson.length === 0) {
+        toast.error('Spreadsheet appears empty');
+        return;
+      }
+
+      const sampleKeys = Object.keys(rawJson[0]);
+      const nameCol =
+        findColumnKey(sampleKeys, [
+          'participantname',
+          'fullname',
+          'contactname',
+          'studentname',
+          'name',
+          'lead',
+          'student',
+        ]) || sampleKeys[0];
+      const phoneCol =
+        findColumnKey(sampleKeys, [
+          'mobilenumber',
+          'phonenumber',
+          'whatsapp',
+          'mobile',
+          'phone',
+          'contactnumber',
+          'number',
+          'cell',
+        ]) || (sampleKeys.length > 1 ? sampleKeys[1] : sampleKeys[0]);
+
+      const seen = new Set<string>();
+      const parsed: ExcelRecipientRow[] = [];
+
+      for (const row of rawJson) {
+        const rawPhone = String(row[phoneCol] ?? '').trim();
+        const digits = rawPhone.replace(/\D/g, '');
+        if (digits.length < 7 || seen.has(digits)) continue;
+        seen.add(digits);
+        const rawName = String(row[nameCol] ?? '').trim();
+        parsed.push({
+          name: rawName || `+${digits}`,
+          phone: digits,
+        });
+      }
+
+      if (parsed.length === 0) {
+        toast.error('No valid mobile numbers found. Ensure Name and Mobile Number columns exist.');
+        return;
+      }
+
+      setExcelRows(parsed);
+      setExcelFileName(file.name);
+      setRecipientTab('EXCEL');
+      toast.success(`Imported ${parsed.length} contacts from ${file.name}`);
+    } catch {
+      toast.error('Could not read Excel/CSV file. Verify format (.xlsx, .xls, .csv).');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const controlBroadcast = async (
     id: string,
@@ -205,21 +355,18 @@ export default function BroadcastsPage() {
           });
         }
       }
+    } else if (recipientTab === 'EXCEL') {
+      for (const row of excelRows) {
+        recipients.push({ phone: row.phone, name: row.name });
+      }
     } else {
-      for (const rawLine of manualText.split('\n')) {
-        const line = rawLine.trim();
-        if (!line) continue;
-        const parts = line.split(',').map((s) => s.trim());
-        if (parts.length >= 2) {
-          recipients.push({ name: parts[0], phone: parts[1] });
-        } else {
-          recipients.push({ phone: parts[0] });
-        }
+      for (const row of parsedManualRecipients) {
+        recipients.push(row);
       }
     }
 
     if (recipients.length === 0) {
-      toast.error('Select CRM leads or paste at least one recipient phone number');
+      toast.error('Select CRM leads, import an Excel sheet, or paste recipient numbers');
       return;
     }
 
@@ -250,7 +397,7 @@ export default function BroadcastsPage() {
       }
       toast.success(
         sendMode === 'NOW'
-          ? 'Broadcast queued! Worker will dispatch throttled messages shortly.'
+          ? 'Broadcast queued with randomized 10s+ anti-ban cadence.'
           : sendMode === 'SCHEDULE'
             ? 'Broadcast scheduled successfully.'
             : 'Draft broadcast saved.',
@@ -258,6 +405,8 @@ export default function BroadcastsPage() {
       setModalOpen(false);
       setCampaignName('');
       setSelectedLeadIds(new Set());
+      setExcelRows([]);
+      setExcelFileName('');
       setManualText('');
       await loadData(false);
     } catch {
@@ -276,6 +425,16 @@ export default function BroadcastsPage() {
     });
   };
 
+  const selectFilteredLeads = () => {
+    setSelectedLeadIds((prev) => {
+      const next = new Set(prev);
+      for (const lead of filteredLeads) {
+        next.add(lead.id);
+      }
+      return next;
+    });
+  };
+
   const totalSent = broadcasts.reduce((sum, b) => sum + b.sentCount, 0);
   const runningCount = broadcasts.filter((b) =>
     ['RUNNING', 'QUEUED', 'DISPATCHING'].includes(b.status),
@@ -283,26 +442,35 @@ export default function BroadcastsPage() {
   const scheduledCount = broadcasts.filter((b) => b.status === 'SCHEDULED').length;
 
   return (
-    <div className="min-h-screen bg-[#070B19] text-slate-200 p-3 sm:p-6">
-      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#070B19] text-slate-200 w-full">
+      <div className="w-full max-w-full px-3 sm:px-6 md:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
+        {/* Full-Width Header matching Leads */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
           <div className="flex items-center justify-between sm:justify-start gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                href="/"
-                className="group flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-300 hover:text-white transition-all shrink-0"
+              <button
+                type="button"
+                disabled={navigatingDashboard}
+                onMouseEnter={() => router.prefetch('/')}
+                onClick={() => {
+                  setNavigatingDashboard(true);
+                  router.push('/');
+                }}
+                className="group flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-300 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-75"
               >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                <span className="text-xs font-semibold hidden md:inline ml-1.5">Dashboard</span>
-              </Link>
+                {navigatingDashboard ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-slate-300" />
+                ) : (
+                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                )}
+                <span className="text-xs font-semibold hidden md:inline ml-1.5">
+                  {navigatingDashboard ? 'Opening...' : 'Dashboard'}
+                </span>
+              </button>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-2xl font-bold sm:font-black tracking-tight text-white truncate">
-                  WhatsApp Broadcasts & Scheduler
+                  WhatsApp Broadcasts
                 </h1>
-                <p className="text-[11px] sm:text-xs text-slate-400">
-                  BullMQ throttled campaign dispatch, pause/cancel mid-batch, and scheduled launches
-                </p>
               </div>
             </div>
             <div className="sm:hidden shrink-0">
@@ -310,7 +478,7 @@ export default function BroadcastsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 sm:ml-auto shrink-0">
             <button
               onClick={() => void loadData(false)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 cursor-pointer"
@@ -320,7 +488,7 @@ export default function BroadcastsPage() {
             </button>
             <button
               onClick={() => setModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/20 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               New Broadcast
@@ -345,13 +513,13 @@ export default function BroadcastsPage() {
               Active / Queued
             </span>
             <p className="text-2xl font-black text-amber-400 mt-1">{runningCount}</p>
-            <span className="text-[11px] text-slate-500">Throttled Worker Queue</span>
+            <span className="text-[11px] text-slate-500">Randomized Anti-Ban Queue</span>
           </div>
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-indigo-500/20">
+          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Scheduled Upcoming
             </span>
-            <p className="text-2xl font-black text-indigo-400 mt-1">{scheduledCount}</p>
+            <p className="text-2xl font-black text-slate-200 mt-1">{scheduledCount}</p>
             <span className="text-[11px] text-slate-500">Auto-dispatched when due</span>
           </div>
           <div className="p-4 rounded-xl bg-slate-900/70 border border-emerald-500/20">
@@ -377,10 +545,10 @@ export default function BroadcastsPage() {
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
                   statusFilter === st
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                    : 'bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/50'
+                    ? 'bg-slate-800 text-white border border-slate-600'
+                    : 'bg-slate-900/70 text-slate-400 hover:text-white border border-slate-800'
                 }`}
               >
                 {st}
@@ -392,7 +560,7 @@ export default function BroadcastsPage() {
         {/* Campaign List */}
         {loading && broadcasts.length === 0 ? (
           <div className="py-16 text-center text-slate-400 text-sm flex flex-col items-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+            <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
             Loading broadcasts...
           </div>
         ) : filteredBroadcasts.length === 0 ? (
@@ -400,24 +568,28 @@ export default function BroadcastsPage() {
             <Send className="w-8 h-8 text-slate-500 mx-auto" />
             <p className="text-sm font-bold text-white">No broadcasts match your filter</p>
             <p className="text-xs text-slate-400">
-              Create a WhatsApp campaign targeting GapLink CRM enquiries or custom phone lists.
+              Create a WhatsApp campaign targeting CRM leads, Excel sheets, or custom phone lists.
             </p>
           </div>
         ) : (
           <div className="space-y-3">
             {filteredBroadcasts.map((b) => {
-              const pct = b.totalCount > 0 ? Math.round(((b.sentCount + b.failedCount) / b.totalCount) * 100) : 0;
-              const badge = STATUS_STYLE[b.status] || STATUS_STYLE.DRAFT;
+              const pct =
+                b.totalCount > 0 ? Math.round(((b.sentCount + b.failedCount) / b.totalCount) * 100) : 0;
+              const mark = STATUS_MARK[b.status] || STATUS_MARK.DRAFT;
               return (
                 <div
                   key={b.id}
                   className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-3"
                 >
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
-                    <div className="space-y-1 flex-1 min-w-0">
+                    <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-sm font-bold text-white">{b.name}</h3>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge}`}>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md ${mark.wrap}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${mark.dot}`} />
                           {b.status}
                         </span>
                         <span className="text-[11px] text-slate-400">
@@ -430,7 +602,7 @@ export default function BroadcastsPage() {
                       </p>
                       <div className="flex items-center gap-4 text-[11px] text-slate-400 flex-wrap pt-1">
                         <span className="flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-cyan-400" />
+                          <Users className="w-3.5 h-3.5 text-slate-400" />
                           Total: <strong className="text-white">{b.totalCount}</strong>
                         </span>
                         <span className="flex items-center gap-1 text-emerald-400">
@@ -445,10 +617,10 @@ export default function BroadcastsPage() {
                         )}
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
-                          Throttle: {Math.round(b.delayMs / 1000)}s/msg
+                          Cadence: {formatDelayLabel(b.delayMs)}
                         </span>
                         {b.scheduledAt && (
-                          <span className="flex items-center gap-1 text-indigo-300">
+                          <span className="flex items-center gap-1 text-slate-300">
                             <CalendarClock className="w-3.5 h-3.5" />
                             Scheduled: {new Date(b.scheduledAt).toLocaleString()}
                           </span>
@@ -485,7 +657,7 @@ export default function BroadcastsPage() {
                       {['RUNNING', 'QUEUED', 'DISPATCHING'].includes(b.status) && (
                         <button
                           onClick={() => void controlBroadcast(b.id, 'pause')}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 cursor-pointer"
                         >
                           <Pause className="w-3.5 h-3.5" /> Pause
                         </button>
@@ -500,7 +672,7 @@ export default function BroadcastsPage() {
                       )}
                       <button
                         onClick={() => void deleteBroadcast(b.id)}
-                        className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 cursor-pointer"
                         title="Delete campaign"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -508,11 +680,11 @@ export default function BroadcastsPage() {
                     </div>
                   </div>
 
-                  {/* Progress bar */}
+                  {/* Clean Emerald Progress Bar */}
                   <div className="space-y-1">
                     <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all"
+                        className="h-full bg-emerald-500 transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -530,22 +702,22 @@ export default function BroadcastsPage() {
         )}
       </div>
 
-      {/* Create Broadcast Modal */}
+      {/* Larger Create Broadcast Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700/70 p-5 space-y-4 shadow-2xl my-8">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Create WhatsApp Broadcast</h3>
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/70 p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="text-base sm:text-lg font-bold text-white">Create WhatsApp Broadcast</h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleCreateCampaign} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Campaign Name
@@ -556,7 +728,7 @@ export default function BroadcastsPage() {
                     value={campaignName}
                     onChange={(e) => setCampaignName(e.target.value)}
                     placeholder="e.g. Manhattan WMS Weekend Batch"
-                    className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                   />
                 </div>
                 <div>
@@ -567,7 +739,7 @@ export default function BroadcastsPage() {
                     required
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                   >
                     <option value="">Choose account...</option>
                     {accounts.map((acc) => (
@@ -588,7 +760,7 @@ export default function BroadcastsPage() {
                         key={token}
                         type="button"
                         onClick={() => setMessage((m) => `${m} ${token}`)}
-                        className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 cursor-pointer"
+                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
                       >
                         + {token}
                       </button>
@@ -600,12 +772,12 @@ export default function BroadcastsPage() {
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                  className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                 />
               </div>
 
-              {/* Dispatch timing & throttling */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Dispatch timing & anti-ban random cadence */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Send Mode
@@ -613,54 +785,59 @@ export default function BroadcastsPage() {
                   <select
                     value={sendMode}
                     onChange={(e) => setSendMode(e.target.value as 'NOW' | 'SCHEDULE' | 'DRAFT')}
-                    className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                   >
                     <option value="NOW">Launch Immediately</option>
                     <option value="SCHEDULE">Schedule for Later</option>
                     <option value="DRAFT">Save as Draft</option>
                   </select>
                 </div>
-                <div>
+                <div className={sendMode === 'SCHEDULE' ? '' : 'sm:col-span-2'}>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Delay Between Messages
+                    Delay Between Messages (Anti-Ban Randomizer)
                   </label>
                   <select
                     value={delayMs}
                     onChange={(e) => setDelayMs(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                   >
-                    <option value={2000}>2 seconds</option>
-                    <option value={3000}>3 seconds (Recommended)</option>
-                    <option value={5000}>5 seconds (Safe bulk)</option>
-                    <option value={10000}>10 seconds (Ultra conservative)</option>
+                    <option value={60000}>
+                      Smart Anti-Ban: Random 10s–60s Rotating (Recommended)
+                    </option>
+                    <option value={30000}>Balanced Safe Random: 10s–30s Rotating</option>
+                    <option value={20000}>Faster Safe Floor: Random 10s–20s</option>
                   </select>
+                  <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    First message sends immediately; every next message rotates non-uniformly (min 10s, within 60s).
+                  </p>
                 </div>
                 {sendMode === 'SCHEDULE' && (
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Scheduled Date & Time
+                      Scheduled Date &amp; Time
                     </label>
                     <input
                       type="datetime-local"
                       required
                       value={scheduledAt}
                       onChange={(e) => setScheduledAt(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white"
+                      className="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white"
                     />
                   </div>
                 )}
               </div>
 
-              {/* Recipient Picker */}
-              <div className="border border-slate-800 rounded-xl p-3 space-y-2.5 bg-slate-950/50">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
+              {/* Recipient Picker: CRM Leads + Topic Filter, Import Excel/CSV, Paste Numbers */}
+              <div className="border border-slate-800 rounded-xl p-3.5 space-y-3 bg-slate-950/50">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setRecipientTab('LEADS')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                         recipientTab === 'LEADS'
-                          ? 'bg-cyan-500/20 text-cyan-300'
+                          ? 'bg-slate-800 text-white border border-slate-600'
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
@@ -668,32 +845,42 @@ export default function BroadcastsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setRecipientTab('MANUAL')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        recipientTab === 'MANUAL'
-                          ? 'bg-cyan-500/20 text-cyan-300'
+                      onClick={() => setRecipientTab('EXCEL')}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                        recipientTab === 'EXCEL'
+                          ? 'bg-slate-800 text-white border border-slate-600'
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
-                      Paste Numbers
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                      Import Excel ({excelRows.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRecipientTab('MANUAL')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                        recipientTab === 'MANUAL'
+                          ? 'bg-slate-800 text-white border border-slate-600'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Paste Numbers ({parsedManualRecipients.length})
                     </button>
                   </div>
 
                   {recipientTab === 'LEADS' && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        onClick={() =>
-                          setSelectedLeadIds(new Set(filteredLeads.map((l) => l.id)))
-                        }
-                        className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+                        onClick={selectFilteredLeads}
+                        className="text-xs font-semibold text-emerald-400 hover:underline cursor-pointer"
                       >
-                        Select Visible ({filteredLeads.length})
+                        Select Filtered ({filteredLeads.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedLeadIds(new Set())}
-                        className="text-[11px] text-slate-400 hover:underline cursor-pointer"
+                        className="text-xs text-slate-400 hover:underline cursor-pointer"
                       >
                         Clear
                       </button>
@@ -703,39 +890,131 @@ export default function BroadcastsPage() {
 
                 {recipientTab === 'LEADS' ? (
                   <>
-                    <input
-                      type="text"
-                      value={leadQuery}
-                      onChange={(e) => setLeadQuery(e.target.value)}
-                      placeholder="Filter enquiries by name, phone, or topic..."
-                      className="w-full px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-800 text-white"
-                    />
-                    <div className="max-h-44 overflow-y-auto divide-y divide-slate-800/60">
-                      {filteredLeads.map((lead) => (
-                        <label
-                          key={lead.id}
-                          className="flex items-center justify-between gap-2 py-1.5 px-1 text-xs cursor-pointer hover:bg-slate-900/60"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={selectedLeadIds.has(lead.id)}
-                              onChange={() => toggleLead(lead.id)}
-                              className="rounded border-slate-700"
-                            />
-                            <span className="font-semibold text-white truncate">
-                              {lead.participantName}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        value={leadQuery}
+                        onChange={(e) => setLeadQuery(e.target.value)}
+                        placeholder="Search enquiries by name, phone, or topic..."
+                        className="w-full px-3 py-2 rounded-lg text-xs bg-slate-900 border border-slate-800 text-white"
+                      />
+                      <select
+                        value={leadTopicFilter}
+                        onChange={(e) => setLeadTopicFilter(e.target.value)}
+                        aria-label="Filter CRM leads by course or topic"
+                        className="w-full px-3 py-2 rounded-lg text-xs bg-slate-900 border border-slate-800 text-white"
+                      >
+                        <option value="ALL">All Lead Types / Topics ({leads.length})</option>
+                        {leadTopics.map(([topicName, count]) => (
+                          <option key={topicName} value={topicName}>
+                            {topicName} ({count})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-800/60 pr-1">
+                      {filteredLeads.length === 0 ? (
+                        <p className="py-8 text-center text-xs text-slate-400">
+                          No leads match your current filter.
+                        </p>
+                      ) : (
+                        filteredLeads.map((lead) => (
+                          <label
+                            key={lead.id}
+                            className="flex items-center justify-between gap-2 py-2 px-1.5 text-xs cursor-pointer hover:bg-slate-900/60 rounded"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={selectedLeadIds.has(lead.id)}
+                                onChange={() => toggleLead(lead.id)}
+                                className="rounded border-slate-700"
+                              />
+                              <span className="font-semibold text-white truncate">
+                                {lead.participantName}
+                              </span>
+                              <span className="text-slate-400 shrink-0">{lead.phone}</span>
+                            </div>
+                            <span className="text-[11px] font-medium text-slate-300 shrink-0">
+                              {lead.topic || lead.serviceType}
                             </span>
-                            <span className="text-slate-400 shrink-0">{lead.phone}</span>
-                          </div>
-                          <span className="text-[10px] text-cyan-400 shrink-0">{lead.topic}</span>
-                        </label>
-                      ))}
+                          </label>
+                        ))
+                      )}
                     </div>
                   </>
+                ) : recipientTab === 'EXCEL' ? (
+                  <div className="space-y-3">
+                    <input
+                      ref={excelInputRef}
+                      type="file"
+                      accept=".xlsx,.xls,.csv"
+                      onChange={handleExcelUpload}
+                      className="hidden"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-dashed border-slate-700 bg-slate-900/40">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-semibold text-white">
+                          {excelFileName
+                            ? `Loaded ${excelRows.length} contacts from "${excelFileName}"`
+                            : 'Upload Excel (.xlsx / .xls) or CSV with Name and Mobile Number columns'}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Supports columns like Name / Participant and Mobile / Phone / WhatsApp.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {excelRows.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExcelRows([]);
+                              setExcelFileName('');
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-800 hover:bg-slate-700 cursor-pointer"
+                          >
+                            Clear Sheet
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => excelInputRef.current?.click()}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          {excelRows.length > 0 ? 'Replace Excel File' : 'Upload Excel / CSV'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {excelRows.length > 0 && (
+                      <div className="max-h-56 overflow-y-auto divide-y divide-slate-800/60 border border-slate-800 rounded-lg px-2">
+                        {excelRows.map((row) => (
+                          <div
+                            key={row.phone}
+                            className="flex items-center justify-between gap-2 py-1.5 text-xs"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="font-semibold text-white truncate">{row.name}</span>
+                              <span className="text-slate-400 font-mono shrink-0">+{row.phone}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExcelRows((prev) => prev.filter((item) => item.phone !== row.phone))
+                              }
+                              className="text-[11px] text-rose-400 hover:underline cursor-pointer shrink-0"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <textarea
-                    rows={5}
+                    rows={6}
                     value={manualText}
                     onChange={(e) => setManualText(e.target.value)}
                     placeholder={`Name, Phone (one per line):\nArul, 919876543210\nPriya, 919812345678`}
@@ -744,20 +1023,22 @@ export default function BroadcastsPage() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50 cursor-pointer"
+                  disabled={submitting || activeRecipientCount === 0}
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? 'Saving...' : 'Create Broadcast'}
+                  {submitting
+                    ? 'Saving...'
+                    : `Create Broadcast (${activeRecipientCount} recipients)`}
                 </button>
               </div>
             </form>

@@ -50,6 +50,9 @@ export default function LoginPage() {
       if (data.success) {
         toast.success(`Welcome back, ${data.user.name}!`);
         setCurrentUser(data.user);
+        try {
+          window.sessionStorage.setItem('gapanchor_user_cache', JSON.stringify(data.user));
+        } catch {}
         router.push('/enquiries');
       } else {
         toast.error(data.error || 'Login failed');

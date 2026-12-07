@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import NavigationDrawer, { NavMenuIcon } from '@/components/NavigationDrawer';
 import { OpsNotificationBell } from '@/components/navigation/OpsNotificationBell';
+import { fetchAndCacheSessionUser } from '@/components/UserNav';
 
 import PageTransition from '@/components/PageTransition';
 import { UnauthorizedAlert } from '@/components/navigation/UnauthorizedAlert';
@@ -51,6 +52,11 @@ function DrawerBellPortal({ isOpen }: { isOpen: boolean }) {
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+
+  // Warm session user cache on initial app mount so drawer Credentials & Sign Out appear in 0ms
+  useEffect(() => {
+    void fetchAndCacheSessionUser(false);
+  }, []);
 
   const openNav = () => setIsOpen(true);
   const closeNav = () => setIsOpen(false);
