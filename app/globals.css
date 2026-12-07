@@ -665,6 +665,9 @@
   border-top-right-radius: 0px !important;
   border-bottom-right-radius: 0px !important;
   overflow: hidden !important;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 @keyframes smoothBackdropFadeIn {
