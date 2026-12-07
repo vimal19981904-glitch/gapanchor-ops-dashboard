@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
@@ -62,6 +62,8 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function WhatsAppSessionsPage() {
+  const router = useRouter();
+  const [navigatingDashboard, setNavigatingDashboard] = useState(false);
   const [accounts, setAccounts] = useState<WhatsAppAccountItem[]>([]);
   const [messages, setMessages] = useState<WhatsAppMessageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -282,26 +284,35 @@ export default function WhatsAppSessionsPage() {
   const disconnectedCount = accounts.filter((a) => a.status === 'DISCONNECTED').length;
 
   return (
-    <div className="min-h-screen bg-[#070B19] text-slate-200 p-3 sm:p-6">
-      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="min-h-screen bg-[#070B19] text-slate-200 w-full">
+      <div className="w-full max-w-full px-3 sm:px-6 md:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
           <div className="flex items-center justify-between sm:justify-start gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                href="/"
-                className="group flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-300 hover:text-white transition-all shrink-0"
+              <button
+                type="button"
+                disabled={navigatingDashboard}
+                onMouseEnter={() => router.prefetch('/')}
+                onClick={() => {
+                  setNavigatingDashboard(true);
+                  router.push('/');
+                }}
+                className="group flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-300 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-75"
               >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                <span className="text-xs font-semibold hidden md:inline ml-1.5">Dashboard</span>
-              </Link>
+                {navigatingDashboard ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                ) : (
+                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                )}
+                <span className="text-xs font-semibold hidden md:inline ml-1.5">
+                  {navigatingDashboard ? 'Opening...' : 'Dashboard'}
+                </span>
+              </button>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-2xl font-bold sm:font-black tracking-tight text-white truncate">
-                  WhatsApp Sessions & Watchdog
+                  WhatsApp Session
                 </h1>
-                <p className="text-[11px] sm:text-xs text-slate-400">
-                  WhatsApp CRM Inbox, Baileys WebSocket isolation, QR pairing, and stale-socket watchdog
-                </p>
               </div>
             </div>
             <div className="sm:hidden shrink-0">
@@ -309,7 +320,7 @@ export default function WhatsAppSessionsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 ml-auto shrink-0">
             <button
               onClick={() => void fetchSessions(false)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 transition-all cursor-pointer"

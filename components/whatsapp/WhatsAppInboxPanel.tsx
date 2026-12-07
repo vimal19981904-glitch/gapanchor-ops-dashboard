@@ -345,7 +345,7 @@ export default function WhatsAppInboxPanel({
       )}
 
       {/* Main Two-Column CRM Chat Shell */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[560px] max-h-[72vh]">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[600px] h-[calc(100vh-260px)] max-h-[840px]">
         {/* Left Pane: Conversation List */}
         <div
           className={`md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col min-h-0 ${
