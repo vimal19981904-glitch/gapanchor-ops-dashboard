@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'GapAnchor Ops Dashboard',
-    short_name: 'GapAnchor',
-    description: 'Enterprise operations dashboard for GapAnchor CRM, training ops, and communication analytics.',
+    name: 'GapLink — Your Agentic CRM',
+    short_name: 'GapLink',
+    description: 'Enterprise operations dashboard for GapLink CRM, training ops, and communication analytics.',
     start_url: '/enquiries',
     scope: '/',
     display: 'standalone',
@@ -13,25 +13,25 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#0a0d14',
     icons: [
       {
-        src: '/icons/icon-192x192.png',
+        src: '/icons/icon-192x192.png?v=2',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/icon-192x192.png',
+        src: '/icons/icon-192x192.png?v=2',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'maskable',
       },
       {
-        src: '/icons/icon-512x512.png',
+        src: '/icons/icon-512x512.png?v=2',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/icon-512x512.png',
+        src: '/icons/icon-512x512.png?v=2',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',

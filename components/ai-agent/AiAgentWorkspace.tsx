@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Bot,
   CalendarClock,
   Check,
   CheckCircle2,
@@ -22,6 +21,7 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
@@ -125,6 +125,7 @@ export default function AiAgentWorkspace() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showMobileThreads, setShowMobileThreads] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -157,6 +158,7 @@ export default function AiAgentWorkspace() {
 
   const openThread = async (threadId: string) => {
     setActiveThreadId(threadId);
+    setShowMobileThreads(false);
     setLoadingHistory(true);
     try {
       const res = await fetch(`/api/ai-agent/threads/${threadId}`, { cache: 'no-store' });
@@ -269,66 +271,77 @@ export default function AiAgentWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B19] text-slate-200 w-full">
-      <div className="w-full max-w-full px-3 sm:px-6 md:px-8 py-4 sm:py-6 space-y-4">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
-          <div className="flex items-center justify-between sm:justify-start gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                disabled={navigatingDashboard}
-                onMouseEnter={() => router.prefetch('/')}
-                onClick={() => {
-                  setNavigatingDashboard(true);
-                  router.push('/');
-                }}
-                className="group flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-300 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-75"
-              >
-                {navigatingDashboard ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-slate-300" />
-                ) : (
-                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                )}
-                <span className="text-xs font-semibold hidden md:inline ml-1.5">
-                  {navigatingDashboard ? 'Opening...' : 'Dashboard'}
-                </span>
-              </button>
-              <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
-                <h1 className="text-base sm:text-2xl font-bold sm:font-black tracking-tight text-white truncate">
-                  AI Agent (Beta)
-                </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  Beta — Read-Only Advisor Mode (No automatic CRM changes)
-                </span>
-              </div>
-            </div>
-            <div className="sm:hidden shrink-0">
-              <NavDrawerButton />
+    <div className="h-[100dvh] sm:min-h-screen sm:h-auto flex flex-col bg-[#070B19] text-slate-200 w-full overflow-x-hidden">
+      <div className="flex-1 flex flex-col w-full max-w-full px-2 sm:px-6 md:px-8 py-2 sm:py-4 gap-2 sm:gap-3 min-h-0">
+        {/* Compact Top Header */}
+        <div className="flex items-center justify-between gap-2 w-full shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              disabled={navigatingDashboard}
+              onMouseEnter={() => router.prefetch('/')}
+              onClick={() => {
+                setNavigatingDashboard(true);
+                router.push('/');
+              }}
+              className="group flex items-center justify-center w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-75"
+              title="Back to Dashboard"
+            >
+              {navigatingDashboard ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300" />
+              ) : (
+                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+              )}
+              <span className="text-[11px] font-semibold hidden md:inline ml-1">
+                {navigatingDashboard ? 'Opening...' : 'Dashboard'}
+              </span>
+            </button>
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <h1 className="text-sm sm:text-xl font-bold sm:font-black tracking-tight text-white truncate">
+                AI Agent (Beta)
+              </h1>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25 whitespace-nowrap shrink-0">
+                <ShieldCheck className="w-3 h-3 shrink-0" />
+                <span className="sm:hidden">Read-Only</span>
+                <span className="hidden sm:inline">Beta — Read-Only Advisor Mode</span>
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 sm:ml-auto shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowMobileThreads((prev) => !prev)}
+              className={`lg:hidden inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                showMobileThreads
+                  ? 'bg-cyan-500/20 text-cyan-300'
+                  : 'bg-slate-800/80 hover:bg-slate-700 text-slate-200'
+              }`}
+              title="Saved Threads"
+            >
+              <History className="w-3 h-3" />
+              <span>{threads.length}</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 setActiveThreadId(null);
                 setMessages([]);
+                setShowMobileThreads(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1 h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-white cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              New Chat
+              <Plus className="w-3 h-3" />
+              <span>New</span>
             </button>
-            <div className="hidden sm:block shrink-0">
+            <div className="shrink-0">
               <NavDrawerButton />
             </div>
           </div>
         </div>
 
-        {/* 6 Quick-Action Advisor Chips */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        {/* 6 Quick-Action Advisor Chips — compact horizontal strip on mobile, 6-col grid on desktop */}
+        <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0 shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {QUICK_ACTIONS.map((qa) => {
             const Icon = qa.icon;
             return (
@@ -337,23 +350,79 @@ export default function AiAgentWorkspace() {
                 type="button"
                 disabled={sending}
                 onClick={() => void sendPrompt(qa.prompt, qa.mode)}
-                className="text-left p-3 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer disabled:opacity-50 space-y-1"
+                className="shrink-0 text-left px-2.5 py-1.5 sm:p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800/50 hover:border-slate-700 transition-all cursor-pointer disabled:opacity-50 sm:space-y-1"
               >
-                <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                  <Icon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span className="truncate">{qa.label}</span>
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold sm:font-bold text-white whitespace-nowrap sm:whitespace-normal">
+                  <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400 shrink-0" />
+                  <span className="sm:truncate">{qa.label}</span>
                 </div>
-                <p className="text-[11px] text-slate-400 line-clamp-2">{qa.description}</p>
+                <p className="hidden sm:block text-[11px] text-slate-400 line-clamp-2">{qa.description}</p>
               </button>
             );
           })}
         </div>
 
-        {/* Main Split Workspace: Saved Threads Left + LangGraph Chat Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[580px]">
-          {/* Conversation History Rail */}
-          <div className="lg:col-span-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col max-h-[680px]">
-            <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-800">
+        {/* Mobile Collapsible Threads Tray */}
+        {showMobileThreads && (
+          <div className="lg:hidden bg-slate-900/90 rounded-xl p-2.5 space-y-1.5 max-h-52 overflow-y-auto shrink-0 border border-slate-800/60">
+            <div className="flex items-center justify-between pb-1.5 border-b border-slate-800/80">
+              <span className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                <History className="w-3 h-3 text-cyan-400" />
+                Advisor Threads ({threads.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowMobileThreads(false)}
+                className="p-0.5 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close threads"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {loadingThreads ? (
+              <div className="py-4 text-center text-[11px] text-slate-400">Loading history...</div>
+            ) : threads.length === 0 ? (
+              <p className="py-3 text-center text-[11px] text-slate-400">No saved threads yet.</p>
+            ) : (
+              threads.map((t) => {
+                const isActive = t.id === activeThreadId;
+                return (
+                  <div
+                    key={t.id}
+                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${
+                      isActive ? 'bg-slate-800' : 'bg-slate-950/50 hover:bg-slate-800/60'
+                    }`}
+                    onClick={() => void openThread(t.id)}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold text-white truncate">{t.title}</p>
+                      <p className="text-[10px] text-slate-400">
+                        {t.mode.toUpperCase()} · {t._count?.messages ?? 0} msgs
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void deleteThread(t.id);
+                      }}
+                      aria-label="Delete thread"
+                      className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* Main Split Workspace: Saved Threads Left (Desktop) + Borderless Full-Space Chat */}
+        <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 min-h-0">
+          {/* Desktop Conversation History Rail */}
+          <div className="hidden lg:flex lg:col-span-3 bg-slate-900/50 rounded-xl p-3 flex-col max-h-[calc(100vh-13.5rem)]">
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/70">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <History className="w-3.5 h-3.5 text-slate-400" />
                 Advisor Threads
@@ -381,10 +450,10 @@ export default function AiAgentWorkspace() {
                   return (
                     <div
                       key={t.id}
-                      className={`group flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-all cursor-pointer ${
+                      className={`group flex items-center justify-between gap-2 p-2 rounded-lg transition-all cursor-pointer ${
                         isActive
-                          ? 'bg-slate-800/90 border-slate-600'
-                          : 'bg-slate-950/40 border-slate-800/70 hover:bg-slate-800/50'
+                          ? 'bg-slate-800/90'
+                          : 'bg-slate-950/35 hover:bg-slate-800/50'
                       }`}
                       onClick={() => void openThread(t.id)}
                     >
@@ -412,26 +481,27 @@ export default function AiAgentWorkspace() {
             </div>
           </div>
 
-          {/* Active Advisor Chat Workspace */}
-          <div className="lg:col-span-9 bg-slate-900/70 border border-slate-800 rounded-2xl flex flex-col overflow-hidden min-h-[580px] max-h-[680px]">
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {/* Active Advisor Chat Workspace — edge-to-edge on mobile, subtle desktop surface without outer border clutter */}
+          <div className="flex-1 lg:col-span-9 bg-transparent sm:bg-slate-900/35 rounded-none sm:rounded-xl flex flex-col overflow-hidden min-h-0 lg:min-h-[560px] lg:max-h-[calc(100vh-13.5rem)]">
+            <div className="flex-1 overflow-y-auto px-1 sm:p-4 space-y-3 min-h-0">
               {loadingHistory ? (
-                <div className="py-16 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+                <div className="py-12 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
                   Loading LangGraph thread checkpoint...
                 </div>
               ) : messages.length === 0 ? (
-                <div className="py-12 text-center max-w-xl mx-auto space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto">
-                    <Bot className="w-6 h-6 text-cyan-400" />
-                  </div>
-                  <h2 className="text-base font-bold text-white">
-                    GapLink CRM Advisor (LangGraph Read-Only Beta)
+                <div className="py-6 sm:py-12 px-2 text-center max-w-lg mx-auto space-y-2.5">
+                  <img
+                    src="/gaplink-logo-dark.svg"
+                    alt="GapLink AI Agent"
+                    className="h-10 sm:h-12 w-auto mx-auto opacity-95 select-none"
+                  />
+                  <h2 className="text-sm sm:text-base font-bold text-white">
+                    GapLink CRM Advisor (Read-Only Beta)
                   </h2>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
                     Ask anything about your live CRM leads, stalled pipeline deals, overdue tasks,
-                    unread WhatsApp chats, broadcasts, or pending fee quotes. Every tool runs
-                    strictly read-only and returns recommendations plus copy-ready drafts.
+                    unread WhatsApp chats, broadcasts, or pending fee quotes. Zero automatic CRM changes.
                   </p>
                 </div>
               ) : (
@@ -627,33 +697,40 @@ export default function AiAgentWorkspace() {
               <div ref={bottomRef} />
             </div>
 
-            {/* Bottom Prompt Input */}
+            {/* Bottom Prompt Input — cloud-bot SVG logo inside textbox & compact small Ask button */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void sendPrompt(input, 'chat');
               }}
-              className="p-3 border-t border-slate-800 bg-slate-950/50 flex items-center gap-2"
+              className="pt-2 pb-1 sm:p-2.5 border-t border-slate-800/60 bg-[#070B19]/90 sm:bg-slate-950/40 flex items-center gap-1.5 sm:gap-2 shrink-0"
             >
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={sending}
-                placeholder="Ask AI Agent (Beta) about leads, pipeline deals, tasks, WhatsApp chats, or quote drafts..."
-                className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-600 disabled:opacity-50"
-              />
+              <div className="relative flex-1 flex items-center min-w-0">
+                <img
+                  src="/gaplink-logo-dark.svg"
+                  alt=""
+                  className="w-4 h-4 object-contain absolute left-2.5 pointer-events-none opacity-85"
+                />
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={sending}
+                  placeholder="Ask AI Agent (Beta) about leads, deals, tasks, or quotes..."
+                  className="w-full bg-slate-900/90 border border-slate-800/70 rounded-lg pl-8 pr-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-600 disabled:opacity-50"
+                />
+              </div>
               <button
                 type="submit"
                 disabled={sending || !input.trim()}
-                className="h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 shrink-0"
+                className="h-8 px-2.5 sm:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {sending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3 h-3 animate-spin" />
                 ) : (
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3 h-3" />
                 )}
-                Ask Advisor
+                <span>Ask</span>
               </button>
             </form>
           </div>

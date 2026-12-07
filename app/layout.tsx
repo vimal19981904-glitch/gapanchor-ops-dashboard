@@ -39,14 +39,14 @@ export const metadata = {
   openGraph: {
     title: 'GapLink | Your Agentic CRM',
     description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
-    images: [{ url: '/gaplink-og.png', width: 1200, height: 1080, alt: 'GapLink — Your Agentic CRM' }],
+    images: [{ url: '/gaplink-og.png?v=2', width: 1200, height: 1080, alt: 'GapLink — Your Agentic CRM' }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'GapLink | Your Agentic CRM',
     description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
-    images: ['/gaplink-og.png'],
+    images: ['/gaplink-og.png?v=2'],
   },
   appleWebApp: {
     capable: true,
@@ -54,8 +54,12 @@ export const metadata = {
     title: 'GapLink',
   },
   icons: {
-    icon: '/gaplink-logo-light.svg',
-    apple: '/icons/apple-touch-icon.png',
+    icon: [
+      { url: '/gaplink-logo-light.svg?v=2', media: '(prefers-color-scheme: light)' },
+      { url: '/gaplink-logo-dark.svg?v=2', media: '(prefers-color-scheme: dark)' },
+    ],
+    shortcut: '/icons/apple-touch-icon.png?v=2',
+    apple: '/icons/apple-touch-icon.png?v=2',
   },
 };
 

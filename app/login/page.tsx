@@ -103,20 +103,14 @@ export default function LoginPage() {
         backgroundColor: '#0B101B',
       }}
     >
-      <div className="w-full max-w-md px-4 py-6 sm:p-8 animate-fade-in">
-        <div className="text-center mb-6">
+      <div className="w-full max-w-md px-3 py-4 sm:p-8 animate-fade-in">
+        <div className="text-center mb-5">
           <img
-            src="/gaplink-og.png"
+            src="/gaplink-logo-dark.svg"
             alt="GapLink — Your Agentic CRM"
-            className="w-72 sm:w-80 h-auto mx-auto -mt-3 -mb-2 select-none"
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(closest-side, rgba(0,0,0,1) 52%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0) 99%)',
-              maskImage:
-                'radial-gradient(closest-side, rgba(0,0,0,1) 52%, rgba(0,0,0,0.82) 72%, rgba(0,0,0,0) 99%)',
-            }}
+            className="h-14 sm:h-16 w-auto mx-auto mb-2.5 select-none"
           />
-          <h1 className="sr-only">GapLink</h1>
+          <h1 className="text-base font-bold tracking-tight text-white">GapLink</h1>
           <p className="text-xs font-medium tracking-wide text-slate-400">
             Your Agentic CRM &amp; Lead Intelligence Hub
           </p>
