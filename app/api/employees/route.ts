@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 
-const prisma = new PrismaClient();
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
     const employees = await prisma.user.findMany({
+      where: { isActive: true },
       select: {
         id: true,
         name: true,
@@ -13,10 +14,13 @@ export async function GET() {
         role: true,
         assignedCourse: true,
       },
-      orderBy: { name: 'asc' },
+      orderBy: [{ role: 'desc' }, { name: 'asc' }],
     });
     return NextResponse.json({ success: true, employees });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { success: false, error: error instanceof Error ? error.message : 'Failed to load employees' },
+      { status: 500 },
+    );
   }
 }

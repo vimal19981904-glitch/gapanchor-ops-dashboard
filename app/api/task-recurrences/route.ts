@@ -61,6 +61,19 @@ export async function POST(req: Request) {
     const intervalDays =
       frequency === 'CUSTOM_DAYS' ? Math.max(1, Number(body?.intervalDays || 1)) : null;
 
+    let assignedToId = body?.assignedToId ? String(body.assignedToId).trim() : null;
+    let assignedToName = body?.assignedToName ? String(body.assignedToName).trim() : null;
+    if (assignedToId) {
+      const ownerRecord = await prisma.user.findUnique({
+        where: { id: assignedToId },
+        select: { id: true, name: true },
+      });
+      if (ownerRecord) {
+        assignedToId = ownerRecord.id;
+        assignedToName = ownerRecord.name;
+      }
+    }
+
     const created = await prisma.taskRecurrence.create({
       data: {
         title,
@@ -68,8 +81,8 @@ export async function POST(req: Request) {
         frequency,
         intervalDays,
         priority,
-        assignedToName: body?.assignedToName ? String(body.assignedToName).trim() : auth.user.name,
-        assignedToId: auth.user.id,
+        assignedToName: assignedToName || auth.user.name,
+        assignedToId: assignedToId || auth.user.id,
         nextRunAt: Number.isNaN(nextRunAt.getTime()) ? new Date() : nextRunAt,
         isActive: body?.isActive !== false,
       },
