@@ -445,4 +445,52 @@ model TaskActivity {
   @@index([taskId, createdAt])
 }
 
+// ─── AI Agent (Beta — Read-Only LangGraph Advisor) ──────────
+model AiAgentThread {
+  id        String           @id @default(cuid())
+  userId    String
+  userName  String?
+  userRole  String           @default("employee")
+  title     String
+  mode      String           @default("briefing")
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  messages  AiAgentMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiAgentMessage {
+  id                  String        @id @default(cuid())
+  threadId            String
+  thread              AiAgentThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role                String        // "user" | "assistant"
+  mode                String?
+  content             String        @db.Text
+  sourcesJson         String?       @db.Text
+  recommendationsJson String?       @db.Text
+  draftsJson          String?       @db.Text
+  actionsJson         String?       @db.Text
+  interruptJson       String?       @db.Text
+  createdAt           DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model AiAgentCheckpoint {
+  id                 String   @id @default(cuid())
+  threadId           String
+  checkpointNs       String   @default("")
+  checkpointId       String
+  parentCheckpointId String?
+  checkpointJson     String   @db.Text
+  metadataJson       String   @db.Text
+  writesJson         String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([threadId, checkpointNs, checkpointId])
+  @@index([threadId, checkpointNs, createdAt])
+}
+
 

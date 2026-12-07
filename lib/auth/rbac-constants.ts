@@ -22,6 +22,7 @@ export const SYSTEM_MODULES = [
   { id: 'whatsapp', label: 'WhatsApp Sessions', path: '/whatsapp', defaultLocked: true },
   { id: 'broadcasts', label: 'WhatsApp Broadcasts', path: '/broadcasts', defaultLocked: true },
   { id: 'tasks', label: 'Tasks & Recurrence', path: '/tasks', defaultLocked: true },
+  { id: 'ai-agent', label: 'AI Agent (Beta)', path: '/ai-agent', defaultLocked: false },
 ] as const;
 
 export type ModuleId = typeof SYSTEM_MODULES[number]['id'] | 'credentials' | 'dev' | 'setup';
