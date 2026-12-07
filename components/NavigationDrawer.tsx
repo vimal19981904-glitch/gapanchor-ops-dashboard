@@ -17,6 +17,8 @@ import {
   Smartphone,
   Send,
   CheckSquare,
+  LayoutDashboard,
+  Sparkles,
 } from 'lucide-react';
 import UserNav from '@/components/UserNav';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -147,6 +149,7 @@ export default function NavigationDrawer({
 
   // Determine if a module is locked for the current user session
   const checkIsLocked = (moduleId: string): boolean => {
+    if (moduleId === 'dashboard' || moduleId === 'ai-agent') return false;
     if (!currentUser) return false;
     // Master Admin has unrestricted access to everything
     if (currentUser.role === 'admin' || currentUser.email?.toLowerCase() === 'admin@gapanchor.com') {
@@ -168,6 +171,21 @@ export default function NavigationDrawer({
   };
 
   const sections = [
+    {
+      id: 'dashboard',
+      moduleId: 'dashboard',
+      title: 'Dashboard',
+      icon: LayoutDashboard,
+      action: () => handleAction(() => { window.location.href = '/'; }),
+    },
+    {
+      id: 'ai-agent',
+      moduleId: 'ai-agent',
+      title: 'AI Agent (Beta)',
+      badge: 'BETA',
+      icon: Sparkles,
+      action: () => handleAction(() => { window.location.href = '/ai-agent'; }),
+    },
     {
       id: 'ops-analytics',
       moduleId: 'ops',
@@ -363,6 +381,11 @@ export default function NavigationDrawer({
                       >
                         {sec.title}
                       </h3>
+                      {'badge' in sec && sec.badge && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
+                          {sec.badge}
+                        </span>
+                      )}
                     </div>
 
                     {isLocked ? (
