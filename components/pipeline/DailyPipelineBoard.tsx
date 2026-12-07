@@ -393,7 +393,47 @@ export function DailyPipelineBoard({
     }
   }, [enquiries]);
 
-  // Load saved pushed and removed lead IDs from localStorage
+  const syncPipelineStateToDb = async (
+    action: 'add' | 'remove' | 'reset',
+    leadIds: string[] = [],
+    pushedTs?: Record<string, string>,
+  ) => {
+    try {
+      const res = await fetch('/api/pipeline-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, leadIds, pushedTimestamps: pushedTs }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        if (Array.isArray(json.removedIds)) {
+          setRemovedLeadIds(json.removedIds);
+          try {
+            localStorage.setItem('gapanchor_removed_pipeline_ids', JSON.stringify(json.removedIds));
+          } catch {}
+        }
+        if (Array.isArray(json.pushedIds)) {
+          setPushedLeadIds(json.pushedIds);
+          try {
+            localStorage.setItem('gapanchor_pushed_pipeline_ids', JSON.stringify(json.pushedIds));
+          } catch {}
+        }
+        if (json.pushedTimestamps) {
+          setPushedTimestamps(json.pushedTimestamps);
+          try {
+            localStorage.setItem(
+              'gapanchor_pipeline_pushed_timestamps',
+              JSON.stringify(json.pushedTimestamps),
+            );
+          } catch {}
+        }
+      }
+    } catch (err) {
+      console.error('Failed syncing pipeline state to DB:', err);
+    }
+  };
+
+  // Load saved pushed and removed lead IDs from localStorage, then hydrate from shared PostgreSQL
   useEffect(() => {
     try {
       const savedPushed = localStorage.getItem('gapanchor_pushed_pipeline_ids');
@@ -411,6 +451,39 @@ export function DailyPipelineBoard({
         setPushedTimestamps(JSON.parse(savedTimestamps));
       }
     } catch {}
+
+    let active = true;
+    fetch('/api/pipeline-state', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data.success) return;
+        if (Array.isArray(data.removedIds)) {
+          setRemovedLeadIds(data.removedIds);
+          try {
+            localStorage.setItem('gapanchor_removed_pipeline_ids', JSON.stringify(data.removedIds));
+          } catch {}
+        }
+        if (Array.isArray(data.pushedIds)) {
+          setPushedLeadIds(data.pushedIds);
+          try {
+            localStorage.setItem('gapanchor_pushed_pipeline_ids', JSON.stringify(data.pushedIds));
+          } catch {}
+        }
+        if (data.pushedTimestamps) {
+          setPushedTimestamps(data.pushedTimestamps);
+          try {
+            localStorage.setItem(
+              'gapanchor_pipeline_pushed_timestamps',
+              JSON.stringify(data.pushedTimestamps),
+            );
+          } catch {}
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Listen for J.A.R.V.I.S. voice pipeline action events (push and remove)
@@ -462,6 +535,7 @@ export function DailyPipelineBoard({
             } catch {}
             return next;
           });
+          void syncPipelineStateToDb('remove', idsToRemove);
 
           try {
             jarvisAudioFx.playSuccessChime();
@@ -529,6 +603,7 @@ export function DailyPipelineBoard({
         setNewlyPushedIds(new Set(leadIds));
         setTimeout(() => setNewlyPushedIds(new Set()), 6000);
         setViewFilter('all');
+        void syncPipelineStateToDb('add', leadIds, serverTimestamps);
 
         try {
           jarvisAudioFx.playSuccessChime();
@@ -707,7 +782,7 @@ export function DailyPipelineBoard({
       return prev;
     });
 
-    // Un-hide from removed list
+    // Un-hide from removed list & persist to shared PostgreSQL
     setRemovedLeadIds((prev) => {
       if (prev.includes(leadId)) {
         const next = prev.filter((id) => id !== leadId);
@@ -718,6 +793,7 @@ export function DailyPipelineBoard({
       }
       return prev;
     });
+    void syncPipelineStateToDb('add', [leadId]);
 
     try {
       jarvisAudioFx.playSuccessChime();
@@ -847,20 +923,21 @@ export function DailyPipelineBoard({
       return next;
     });
 
-    // 3. Save notes to backend database
+    // 3. Save notes AND permanent removal to shared PostgreSQL
     try {
-      if (onUpdateLeadStatus) {
-        await onUpdateLeadStatus(leadId, { notes: updatedNotes });
-      } else {
-        await fetch('/api/enquiries/sync-excel', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            enquiryId: leadId,
-            notes: updatedNotes,
-          }),
-        });
-      }
+      await Promise.all([
+        onUpdateLeadStatus
+          ? onUpdateLeadStatus(leadId, { notes: updatedNotes })
+          : fetch('/api/enquiries/sync-excel', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                enquiryId: leadId,
+                notes: updatedNotes,
+              }),
+            }),
+        syncPipelineStateToDb('remove', [leadId]),
+      ]);
     } catch (err: any) {
       console.error('Failed to sync removal note to database:', err);
     }
@@ -921,6 +998,7 @@ export function DailyPipelineBoard({
       } catch {}
       return next;
     });
+    void syncPipelineStateToDb('remove', lostIds);
 
     addOpsNotification({
       title: 'Cleared Lost Leads',
@@ -1010,6 +1088,7 @@ export function DailyPipelineBoard({
       localStorage.removeItem('gapanchor_pushed_pipeline_ids');
       localStorage.removeItem('gapanchor_removed_pipeline_ids');
     } catch {}
+    void syncPipelineStateToDb('reset');
     setViewFilter('top10');
     toast.info('Pipeline reset to top 10 recent prospects.');
   };
