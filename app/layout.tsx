@@ -39,14 +39,14 @@ export const metadata = {
   openGraph: {
     title: 'GapLink | Your Agentic CRM',
     description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
-    images: [{ url: '/gaplink-og.png?v=2', width: 1200, height: 1080, alt: 'GapLink — Your Agentic CRM' }],
+    images: [{ url: '/gaplink-og.png', width: 1200, height: 1080, alt: 'GapLink — Your Agentic CRM' }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'GapLink | Your Agentic CRM',
     description: 'GapLink Agentic CRM: Finance intelligence, Training ops calendar, WhatsApp participant comms, and Lead intelligence.',
-    images: ['/gaplink-og.png?v=2'],
+    images: ['/gaplink-og.png'],
   },
   appleWebApp: {
     capable: true,
