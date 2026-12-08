@@ -15,6 +15,8 @@ import {
   History,
   Loader2,
   MessageSquare,
+  Mic,
+  MicOff,
   Plus,
   Send,
   ShieldCheck,
@@ -25,6 +27,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import TaskApprovalCard from '@/components/ai-agent/TaskApprovalCard';
+import type { EmployeeOwnerOption } from '@/lib/ai-agent/task-parser';
 import type {
   AgentMode,
   DraftItem,
@@ -126,12 +130,39 @@ export default function AiAgentWorkspace() {
   const [sending, setSending] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showMobileThreads, setShowMobileThreads] = useState(false);
+  const [employees, setEmployees] = useState<EmployeeOwnerOption[]>([]);
+  const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'transcribing'>('idle');
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const speechRecRef = useRef<any>(null);
+  const mediaRecRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     router.prefetch('/');
+    fetch('/api/employees')
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.success && Array.isArray(json.employees)) {
+          setEmployees(json.employees);
+        }
+      })
+      .catch(() => {});
   }, [router]);
+
+  useEffect(() => {
+    return () => {
+      try { speechRecRef.current?.abort(); } catch {}
+      try {
+        if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
+          mediaRecRef.current.stop();
+        }
+      } catch {}
+      try {
+        mediaStreamRef.current?.getTracks().forEach((t) => t.stop());
+      } catch {}
+    };
+  }, []);
 
   const fetchThreads = useCallback(async () => {
     setLoadingThreads(true);
@@ -256,6 +287,186 @@ export default function AiAgentWorkspace() {
       toast.error(err instanceof Error ? err.message : 'Advisor request failed');
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleActionUpdated = (messageId: string, updatedAction: ProposedActionItem) => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === messageId
+          ? {
+              ...m,
+              proposedActions: (m.proposedActions || []).map((a) =>
+                a.id === updatedAction.id ? updatedAction : a,
+              ),
+            }
+          : m,
+      ),
+    );
+  };
+
+  const stopVoiceCapture = () => {
+    try { speechRecRef.current?.stop(); } catch {}
+    try {
+      if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
+        mediaRecRef.current.stop();
+      }
+    } catch {}
+  };
+
+  const startMediaRecorderVoice = async () => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      toast.error('Microphone capture is not supported in this browser.');
+      setVoiceState('idle');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/mp4')
+          ? 'audio/mp4'
+          : '';
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      mediaRecRef.current = recorder;
+
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        mediaStreamRef.current = null;
+        mediaRecRef.current = null;
+
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size < 300) {
+          setVoiceState('idle');
+          return;
+        }
+
+        setVoiceState('transcribing');
+        try {
+          const form = new FormData();
+          form.append('audio', blob, 'voice-command.webm');
+          const res = await fetch('/api/ai-agent/transcribe', {
+            method: 'POST',
+            body: form,
+          });
+          const json = await res.json();
+          if (!res.ok || !json.success) {
+            throw new Error(json.error || 'Voice transcription failed');
+          }
+          const spoken = String(json.transcript || '').trim();
+          if (spoken) {
+            setInput(spoken);
+            void sendPrompt(spoken, 'tasks');
+          } else {
+            toast.info('No speech detected. Try speaking closer to the mic.');
+          }
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'Voice transcription failed');
+        } finally {
+          setVoiceState('idle');
+        }
+      };
+
+      recorder.start();
+      setVoiceState('listening');
+      toast.info('Listening — tap the mic again when finished speaking.');
+      setTimeout(() => {
+        if (mediaRecRef.current && mediaRecRef.current.state === 'recording') {
+          mediaRecRef.current.stop();
+        }
+      }, 15000);
+    } catch (err: any) {
+      toast.error(err?.message || 'Microphone permission denied.');
+      setVoiceState('idle');
+    }
+  };
+
+  const toggleVoiceCapture = () => {
+    if (sending || voiceState === 'transcribing') return;
+    if (voiceState === 'listening') {
+      stopVoiceCapture();
+      return;
+    }
+
+    const SpeechRec =
+      typeof window !== 'undefined'
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+
+    if (!SpeechRec) {
+      void startMediaRecorderVoice();
+      return;
+    }
+
+    let finalTranscript = '';
+    let gotAnySpeech = false;
+    const startedAt = Date.now();
+    const rec = new SpeechRec();
+    speechRecRef.current = rec;
+    rec.lang = 'en-IN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+
+    setVoiceState('listening');
+
+    rec.onresult = (event: any) => {
+      gotAnySpeech = true;
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const piece = event.results[i][0]?.transcript || '';
+        if (event.results[i].isFinal) {
+          finalTranscript += `${piece} `;
+        } else {
+          interim += piece;
+        }
+      }
+      const combined = `${finalTranscript}${interim}`.trim();
+      if (combined) setInput(combined);
+    };
+
+    rec.onerror = (event: any) => {
+      const code = String(event?.error || '');
+      speechRecRef.current = null;
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setVoiceState('idle');
+        toast.error('Microphone permission blocked. Allow mic access in browser settings.');
+        return;
+      }
+      if (!gotAnySpeech) {
+        void startMediaRecorderVoice();
+      } else {
+        setVoiceState('idle');
+      }
+    };
+
+    rec.onend = () => {
+      speechRecRef.current = null;
+      const trimmed = finalTranscript.trim();
+      if (trimmed) {
+        setVoiceState('idle');
+        setInput('');
+        void sendPrompt(trimmed, 'tasks');
+        return;
+      }
+      if (!gotAnySpeech && Date.now() - startedAt < 1500) {
+        void startMediaRecorderVoice();
+        return;
+      }
+      setVoiceState('idle');
+    };
+
+    try {
+      rec.start();
+    } catch {
+      speechRecRef.current = null;
+      void startMediaRecorderVoice();
     }
   };
 
@@ -502,12 +713,28 @@ export default function AiAgentWorkspace() {
                     className="h-12 w-auto mx-auto opacity-95 select-none hidden dark:block"
                   />
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                    GapLink CRM Advisor (Read-Only Beta)
+                    GapLink CRM Advisor & Task Copilot
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Ask anything about your live CRM leads, stalled pipeline deals, overdue tasks,
-                    unread WhatsApp chats, broadcasts, or pending fee quotes. Zero automatic CRM changes.
+                    Read-only CRM analysis plus voice-controlled task creation with 1-click
+                    approval before creating tasks on the combined Tasks & Escalations dashboard.
                   </p>
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() =>
+                      void sendPrompt(
+                        'Create a high priority task for Employee A to follow up on pending leads by tomorrow 5 PM',
+                        'tasks',
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  >
+                    <Mic className="w-3.5 h-3.5 text-indigo-600 dark:text-cyan-400 shrink-0" />
+                    <span>
+                      Try voice command: &ldquo;Create high priority task for Employee A tomorrow 5 PM&rdquo;
+                    </span>
+                  </button>
                 </div>
               ) : (
                 messages.map((msg) => (
@@ -630,60 +857,79 @@ export default function AiAgentWorkspace() {
                           </div>
                         )}
 
-                        {/* Proposed Action Preview (LangGraph human_approval_gate) */}
+                        {/* Proposed Actions & Interactive Task Approval Gate (LangGraph human_approval_gate) */}
                         {msg.proposedActions && msg.proposedActions.length > 0 && (
-                          <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5" />
-                                Action Preview (Beta Read-Only Gate — No Auto Execution)
-                              </span>
-                              {msg.interruptPreview?.interrupted && (
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">
-                                  LangGraph interrupt() Gate Active
-                                </span>
-                              )}
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                              {msg.proposedActions.map((act) => (
-                                <div
+                          <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                            {msg.proposedActions
+                              .filter((act) => act.actionType === 'CREATE_TASK')
+                              .map((act) => (
+                                <TaskApprovalCard
                                   key={act.id}
-                                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5 text-xs"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="font-bold text-white truncate">
-                                      {act.actionType}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void handleCopy(
-                                          act.id,
-                                          `${act.summary}\n${JSON.stringify(act.payloadPreview, null, 2)}`,
-                                        )
-                                      }
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer shrink-0"
-                                    >
-                                      {copiedId === act.id ? (
-                                        <>
-                                          <Check className="w-2.5 h-2.5 text-emerald-400" />
-                                          Copied
-                                        </>
-                                      ) : (
-                                        <>
-                                          <ClipboardCopy className="w-2.5 h-2.5" />
-                                          Copy Draft
-                                        </>
-                                      )}
-                                    </button>
-                                  </div>
-                                  <p className="text-[11px] text-slate-300">{act.summary}</p>
-                                  <p className="text-[10px] text-slate-500 font-mono truncate">
-                                    Target: {act.target} · PREVIEW_ONLY
-                                  </p>
-                                </div>
+                                  threadId={activeThreadId}
+                                  messageId={msg.id}
+                                  action={act}
+                                  employees={employees}
+                                  onUpdated={(updated) => handleActionUpdated(msg.id, updated)}
+                                />
                               ))}
-                            </div>
+
+                            {msg.proposedActions.some((act) => act.actionType !== 'CREATE_TASK') && (
+                              <>
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                                    <Eye className="w-3.5 h-3.5" />
+                                    Action Preview (Beta Read-Only Gate — No Auto Execution)
+                                  </span>
+                                  {msg.interruptPreview?.interrupted && (
+                                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                                      LangGraph interrupt() Gate Active
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                  {msg.proposedActions
+                                    .filter((act) => act.actionType !== 'CREATE_TASK')
+                                    .map((act) => (
+                                      <div
+                                        key={act.id}
+                                        className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs"
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="font-bold text-slate-900 dark:text-white truncate">
+                                            {act.actionType}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              void handleCopy(
+                                                act.id,
+                                                `${act.summary}\n${JSON.stringify(act.payloadPreview, null, 2)}`,
+                                              )
+                                            }
+                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
+                                          >
+                                            {copiedId === act.id ? (
+                                              <>
+                                                <Check className="w-2.5 h-2.5 text-emerald-500 dark:text-emerald-400" />
+                                                Copied
+                                              </>
+                                            ) : (
+                                              <>
+                                                <ClipboardCopy className="w-2.5 h-2.5" />
+                                                Copy Draft
+                                              </>
+                                            )}
+                                          </button>
+                                        </div>
+                                        <p className="text-[11px] text-slate-600 dark:text-slate-300">{act.summary}</p>
+                                        <p className="text-[10px] text-slate-500 font-mono truncate">
+                                          Target: {act.target} · {act.status}
+                                        </p>
+                                      </div>
+                                    ))}
+                                </div>
+                              </>
+                            )}
                           </div>
                         )}
                       </div>
@@ -727,11 +973,41 @@ export default function AiAgentWorkspace() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  disabled={sending}
-                  placeholder="Ask AI Agent (Beta) about leads, deals, tasks, or quotes..."
+                  disabled={sending || voiceState === 'transcribing'}
+                  placeholder={
+                    voiceState === 'listening'
+                      ? 'Listening... speak your task or CRM question'
+                      : voiceState === 'transcribing'
+                        ? 'Transcribing voice command...'
+                        : 'Ask AI Agent or speak: "Create high priority task for Employee A..."'
+                  }
                   className="w-full h-10 bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 rounded-xl pl-10 pr-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 dark:focus:border-slate-500 disabled:opacity-50"
                 />
               </div>
+              <button
+                type="button"
+                onClick={toggleVoiceCapture}
+                disabled={sending || voiceState === 'transcribing'}
+                title={
+                  voiceState === 'listening'
+                    ? 'Stop listening'
+                    : 'Speak a task assignment or CRM question'
+                }
+                aria-label={voiceState === 'listening' ? 'Stop voice input' : 'Start voice input'}
+                className={`h-10 w-10 rounded-xl border inline-flex items-center justify-center transition cursor-pointer disabled:opacity-50 shrink-0 ${
+                  voiceState === 'listening'
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-500 animate-pulse'
+                    : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+                }`}
+              >
+                {voiceState === 'transcribing' ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-cyan-400" />
+                ) : voiceState === 'listening' ? (
+                  <MicOff className="w-4 h-4" />
+                ) : (
+                  <Mic className="w-4 h-4" />
+                )}
+              </button>
               <button
                 type="submit"
                 disabled={sending || !input.trim()}

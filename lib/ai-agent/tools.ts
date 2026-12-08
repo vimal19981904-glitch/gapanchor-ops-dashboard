@@ -204,11 +204,16 @@ export async function runReadOnlyTool(
     }
 
     case 'search_contacts': {
-      const words = q
+      const stopwords = new Set([
+        'create', 'make', 'add', 'new', 'assign', 'schedule', 'remind', 'task', 'tasks',
+        'priority', 'high', 'low', 'medium', 'urgent', 'employee', 'master', 'admin',
+        'follow', 'followup', 'with', 'for', 'the', 'and', 'today', 'tomorrow', 'please',
+      ]);
+      const rawWords = q
         .replace(/[^\w\s+]/g, ' ')
         .split(/\s+/)
-        .filter((w) => w.length >= 3)
-        .slice(0, 4);
+        .filter((w) => w.length >= 3 && !stopwords.has(w.toLowerCase()));
+      const words = (rawWords.length > 0 ? rawWords : q.split(/\s+/).filter((w) => w.length >= 3)).slice(0, 6);
 
       const searchWhere =
         words.length > 0
@@ -614,6 +619,26 @@ export async function runReadOnlyTool(
       };
     }
 
+    case 'list_employees': {
+      const employees = await prisma.user.findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          assignedCourse: true,
+        },
+        orderBy: [{ role: 'desc' }, { name: 'asc' }],
+      });
+      return {
+        name: 'list_employees',
+        label: 'CRM Task Owners',
+        count: employees.length,
+        data: employees,
+      };
+    }
+
     default:
       return {
         name: toolName,
@@ -707,6 +732,18 @@ function runDemoReadOnlyTool(toolName: string, _query: string): ReadOnlyToolResu
         count: 1,
         data: DEMO_FINANCE_ANALYTICS,
       };
+    case 'list_employees':
+      return {
+        name: 'list_employees',
+        label: 'CRM Task Owners (Demo)',
+        count: 4,
+        data: [
+          { id: 'demo-emp-a', name: 'Employee A', email: 'employee.a@gapanchor.com', role: 'employee', assignedCourse: 'Manhattan WMS' },
+          { id: 'demo-emp-b', name: 'Employee B', email: 'employee.b@gapanchor.com', role: 'employee', assignedCourse: 'Blue Yonder' },
+          { id: 'demo-emp-c', name: 'Employee C', email: 'employee.c@gapanchor.com', role: 'employee', assignedCourse: 'SAP S/4HANA' },
+          { id: 'demo-admin', name: 'Master Admin', email: 'admin@gapanchor.com', role: 'admin', assignedCourse: 'All Platforms' },
+        ],
+      };
     default:
       return {
         name: toolName,
@@ -738,6 +775,8 @@ export function selectToolsForQuery(mode: AgentMode, userMessage: string): strin
   } else if (mode === 'tasks') {
     tools.add('list_tasks');
     tools.add('list_recurring_tasks');
+    tools.add('list_employees');
+    tools.add('search_contacts');
   } else if (mode === 'drafts') {
     tools.add('list_leads');
     tools.add('list_deals');
@@ -760,9 +799,11 @@ export function selectToolsForQuery(mode: AgentMode, userMessage: string): strin
       tools.add('list_deals');
       tools.add('get_deal_forecast');
     }
-    if (/task|overdue|escalat|recurr|review|follow.?up/i.test(lower)) {
+    if (/task|overdue|escalat|recurr|review|follow.?up|assign|remind|create|schedule|make\s+a/i.test(lower)) {
       tools.add('list_tasks');
       tools.add('list_recurring_tasks');
+      tools.add('list_employees');
+      tools.add('search_contacts');
     }
     if (/whatsapp|chat|message|inbox|broadcast|campaign/i.test(lower)) {
       tools.add('list_whatsapp_conversations');

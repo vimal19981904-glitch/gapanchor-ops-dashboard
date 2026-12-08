@@ -2,6 +2,12 @@ import { Annotation, END, START, StateGraph, interrupt } from '@langchain/langgr
 import type { SessionUser } from '@/lib/auth/types';
 import { callGemini, getGeminiConfig } from '@/lib/gemini-client';
 import { PrismaPostgresSaver } from './postgres-checkpointer';
+import {
+  extractTaskDraftFromPrompt,
+  isTaskCreationIntent,
+  resolveEmployeeAssignee,
+  type EmployeeOwnerOption,
+} from './task-parser';
 import { runReadOnlyTool, selectToolsForQuery } from './tools';
 import type {
   AgentMode,
@@ -32,8 +38,9 @@ type AgentState = typeof AgentGraphAnnotation.State;
 
 function synthesizeLocalAdvisorOutput(
   mode: AgentMode,
-  _userMessage: string,
+  userMessage: string,
   snapshot: Record<string, any>,
+  user: SessionUser,
 ): {
   answer: string;
   recommendations: RecommendationItem[];
@@ -252,6 +259,50 @@ function synthesizeLocalAdvisorOutput(
     });
   }
 
+  const employeesList: EmployeeOwnerOption[] = Array.isArray(snapshot.list_employees)
+    ? snapshot.list_employees
+    : [];
+  const searchContacts: any[] = Array.isArray(snapshot.search_contacts)
+    ? snapshot.search_contacts
+    : [];
+
+  if (isTaskCreationIntent(userMessage)) {
+    const taskDraft = extractTaskDraftFromPrompt(
+      userMessage,
+      employeesList,
+      searchContacts.length > 0 ? searchContacts : leadsList,
+      user,
+    );
+    const taskAction: ProposedActionItem = {
+      id: `approve-task-${Date.now()}`,
+      actionType: 'CREATE_TASK',
+      target: taskDraft.assignedToName || user.name || 'Team',
+      summary: `Create task "${taskDraft.title}" (${taskDraft.priority}) for ${taskDraft.assignedToName || user.name}`,
+      payloadPreview: { ...taskDraft },
+      status: 'AWAITING_APPROVAL',
+    };
+
+    const dueLabel = taskDraft.dueAt
+      ? ` · **Due:** ${new Date(taskDraft.dueAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`
+      : '';
+    const leadLabel = taskDraft.matchedLeadName
+      ? `\n• **Linked Lead:** ${taskDraft.matchedLeadName}${taskDraft.relatedPhone ? ` (${taskDraft.relatedPhone})` : ''}`
+      : '';
+
+    return {
+      answer: [
+        `**Task Copilot — Awaiting 1-Click Approval** (Paused at LangGraph \`human_approval_gate\`; nothing created yet).`,
+        `• **Task:** ${taskDraft.title}`,
+        `• **Assignee:** ${taskDraft.assignedToName || user.name}`,
+        `• **Priority:** ${taskDraft.priority}${dueLabel}${leadLabel}`,
+        `\nReview or edit fields below and click **Approve & Create Task** to publish straight to the **Tasks & Escalations** dashboard.`,
+      ].join('\n'),
+      recommendations: [],
+      drafts: [],
+      proposedActions: [taskAction],
+    };
+  }
+
   const summaryParts = [
     `**Scope:** ${briefing.scope || 'CRM Snapshot'} (Read-Only Advisor Mode — no CRM changes made).`,
     `• **Leads:** ${briefing.totalLeads ?? leadsList.length} total (${briefing.pendingLeads ?? pendingLeads.length} pending, ${briefing.hotLeads ?? 0} high-priority${briefing.redFlagLeads ? `, ${briefing.redFlagLeads} red-flagged` : ''}).`,
@@ -275,7 +326,12 @@ function buildCompiledGraph() {
 
   const graph = new StateGraph(AgentGraphAnnotation)
     .addNode('read_crm_data', async (state: AgentState) => {
-      const toolNames = selectToolsForQuery(state.mode, state.userMessage);
+      const toolSet = new Set(selectToolsForQuery(state.mode, state.userMessage));
+      if (isTaskCreationIntent(state.userMessage)) {
+        toolSet.add('list_employees');
+        toolSet.add('search_contacts');
+      }
+      const toolNames = Array.from(toolSet);
       const results = await Promise.all(
         toolNames.map((toolName) =>
           runReadOnlyTool(toolName, state.user, state.userMessage).catch((err) => ({
@@ -313,12 +369,18 @@ function buildCompiledGraph() {
       };
     })
     .addNode('analyze_and_suggest', async (state: AgentState) => {
+      const snapshot = (state.crmSnapshot || {}) as Record<string, any>;
+      const employeesList: EmployeeOwnerOption[] = Array.isArray(snapshot.list_employees)
+        ? snapshot.list_employees
+        : [];
       const fallback = synthesizeLocalAdvisorOutput(
         state.mode,
         state.userMessage,
-        state.crmSnapshot || {},
+        snapshot,
+        state.user,
       );
 
+      const taskRequested = isTaskCreationIntent(state.userMessage);
       const { apiKey } = getGeminiConfig();
       if (!apiKey) {
         return {
@@ -329,17 +391,19 @@ function buildCompiledGraph() {
 
       const compactSnapshotJson = JSON.stringify(state.crmSnapshot).slice(0, 14000);
       const prompt = [
-        'You are GapLink AI Agent (Beta) operating strictly in READ-ONLY ADVISOR MODE.',
+        'You are GapLink AI Agent operating in Advisor + Human-Approved Task Copilot mode.',
         'RULES:',
         '1. Never invent names, phone numbers, emails, amounts, or records not present in the JSON snapshot.',
-        '2. Never claim you edited, sent, created, or deleted any CRM record — all actions are advisor suggestions or copy-paste drafts only.',
-        '3. Return STRICT JSON ONLY matching schema:',
+        '2. Never claim a task or record is already created — all writes wait behind human_approval_gate.',
+        '3. If the user asks to create/assign/schedule a task or reminder, include ONE action in "proposedActions" with actionType: "CREATE_TASK", status: "AWAITING_APPROVAL", and payloadPreview: { title, description, priority ("LOW"|"MEDIUM"|"HIGH"|"URGENT"), dueAt (ISO string or null), assignedToId (exact id from list_employees or null), assignedToName (exact name from list_employees), relatedPhone, relatedEnquiryId }. Any other proposedActions must have status: "PREVIEW_ONLY".',
+        '4. Return STRICT JSON ONLY matching schema:',
         '{',
         '  "answer": "Concise markdown executive answer grounded in the snapshot",',
         '  "recommendations": [{ "module": "Leads|Pipeline|Tasks|WhatsApp|Broadcasts|Finance", "priority": "HIGH|MEDIUM|LOW", "title": "...", "reason": "...", "suggestedNextStep": "...", "entityName": "..." }],',
         '  "drafts": [{ "id": "...", "kind": "whatsapp|broadcast|email|quote", "title": "...", "target": "...", "phone": "...", "body": "..." }],',
-        '  "proposedActions": [{ "id": "...", "actionType": "...", "target": "...", "summary": "...", "payloadPreview": {}, "status": "PREVIEW_ONLY" }]',
+        '  "proposedActions": [{ "id": "...", "actionType": "...", "target": "...", "summary": "...", "payloadPreview": {}, "status": "AWAITING_APPROVAL|PREVIEW_ONLY" }]',
         '}',
+        `CURRENT UTC TIME: ${new Date().toISOString()} (IST is UTC+05:30)`,
         `USER ROLE SCOPE: ${state.user.role} (${state.user.name})`,
         `REQUEST MODE: ${state.mode}`,
         `USER REQUEST: ${state.userMessage}`,
@@ -348,6 +412,7 @@ function buildCompiledGraph() {
 
       try {
         const res = await callGemini(prompt, {
+          model: 'gemini-3-flash-preview',
           jsonMode: true,
           temperature: 0.2,
           maxOutputTokens: 1600,
@@ -359,6 +424,46 @@ function buildCompiledGraph() {
           proposedActions?: ProposedActionItem[];
         };
 
+        let finalActions: ProposedActionItem[] =
+          Array.isArray(parsed.proposedActions) && parsed.proposedActions.length > 0
+            ? parsed.proposedActions.map((a, i) => {
+                if (a.actionType === 'CREATE_TASK') {
+                  const rawPayload = (a.payloadPreview || {}) as Record<string, any>;
+                  const fallbackTask = fallback.proposedActions[0]?.payloadPreview || {};
+                  const resolved = resolveEmployeeAssignee(
+                    String(rawPayload.assignedToName || rawPayload.assignedToId || state.userMessage),
+                    employeesList,
+                    state.user,
+                  );
+                  return {
+                    ...a,
+                    id: a.id || `approve-task-${Date.now()}-${i}`,
+                    actionType: 'CREATE_TASK',
+                    target: resolved.assignedToName || String(rawPayload.assignedToName || state.user.name),
+                    payloadPreview: {
+                      ...fallbackTask,
+                      ...rawPayload,
+                      title: String(rawPayload.title || fallbackTask.title || 'Follow up'),
+                      priority: String(rawPayload.priority || fallbackTask.priority || 'MEDIUM').toUpperCase(),
+                      dueAt: rawPayload.dueAt || fallbackTask.dueAt || null,
+                      assignedToId: resolved.assignedToId || rawPayload.assignedToId || fallbackTask.assignedToId || null,
+                      assignedToName: resolved.assignedToName || rawPayload.assignedToName || fallbackTask.assignedToName || state.user.name,
+                    },
+                    status: 'AWAITING_APPROVAL' as const,
+                  };
+                }
+                return {
+                  ...a,
+                  id: a.id || `preview-${i + 1}`,
+                  status: 'PREVIEW_ONLY' as const,
+                };
+              })
+            : fallback.proposedActions;
+
+        if (taskRequested && !finalActions.some((a) => a.actionType === 'CREATE_TASK')) {
+          finalActions = [...fallback.proposedActions, ...finalActions];
+        }
+
         return {
           answer: typeof parsed.answer === 'string' && parsed.answer.trim() ? parsed.answer : fallback.answer,
           recommendations:
@@ -369,14 +474,7 @@ function buildCompiledGraph() {
             Array.isArray(parsed.drafts) && parsed.drafts.length > 0
               ? parsed.drafts.slice(0, 5)
               : fallback.drafts,
-          proposedActions:
-            Array.isArray(parsed.proposedActions) && parsed.proposedActions.length > 0
-              ? parsed.proposedActions.map((a, i) => ({
-                  ...a,
-                  id: a.id || `preview-${i + 1}`,
-                  status: 'PREVIEW_ONLY' as const,
-                }))
-              : fallback.proposedActions,
+          proposedActions: finalActions,
           modelUsed: res.model,
         };
       } catch {
@@ -387,16 +485,22 @@ function buildCompiledGraph() {
       }
     })
     .addNode('human_approval_gate', async (state: AgentState) => {
-      const actionsCount = Array.isArray(state.proposedActions) ? state.proposedActions.length : 0;
+      const actions = Array.isArray(state.proposedActions) ? state.proposedActions : [];
+      const actionsCount = actions.length;
+      const hasApprovalTask = actions.some(
+        (a) => a.actionType === 'CREATE_TASK' && a.status === 'AWAITING_APPROVAL',
+      );
 
-      // Placeholder human-in-the-loop gate using LangGraph interrupt() in preview mode;
-      // disabled from side effects in Beta so no automatic CRM writes ever occur.
-      if (state.mode === 'preview' && actionsCount > 0) {
+      // Interrupt at human_approval_gate for interactive task creation approvals OR Action Preview mode.
+      // Zero CRM writes happen here — execution requires explicit 1-click user approval.
+      if (hasApprovalTask || (state.mode === 'preview' && actionsCount > 0)) {
         interrupt({
           gateName: 'human_approval_gate',
-          betaMode: 'READ_ONLY_ADVISOR',
-          message: 'Phase 2 Human Approval Gate (Preview Only in Beta — zero mutations executed)',
-          proposedActions: state.proposedActions,
+          betaMode: hasApprovalTask ? 'HUMAN_APPROVAL_GATE' : 'READ_ONLY_ADVISOR',
+          message: hasApprovalTask
+            ? 'Paused at human_approval_gate: review & approve task draft before writing to /tasks.'
+            : 'Phase 2 Human Approval Gate (Preview Only in Beta — zero mutations executed)',
+          proposedActions: actions,
         });
       }
 
@@ -405,8 +509,9 @@ function buildCompiledGraph() {
           gateName: 'human_approval_gate',
           betaMode: 'READ_ONLY_ADVISOR',
           autoExecutionEnabled: false,
-          interrupted: state.mode === 'preview' && actionsCount > 0,
-          note: 'Beta Read-Only Advisor Mode — proposed CRM updates remain preview-only until Phase 2 approval execution is enabled.',
+          requiresApproval: false,
+          interrupted: false,
+          note: 'Beta Read-Only Advisor Mode — no automatic CRM changes executed.',
           actionsCount,
         } satisfies InterruptPreviewPayload,
       };
@@ -457,20 +562,27 @@ export async function runAiAgentGraph(input: {
 
   const wasInterrupted = Array.isArray(rawResult.__interrupt__) && rawResult.__interrupt__.length > 0;
   const proposedActions = Array.isArray(rawResult.proposedActions) ? rawResult.proposedActions : [];
+  const hasApprovalTask = proposedActions.some(
+    (a) => a.actionType === 'CREATE_TASK' && a.status === 'AWAITING_APPROVAL',
+  );
 
   const interruptPreview: InterruptPreviewPayload = wasInterrupted
     ? {
         gateName: 'human_approval_gate',
-        betaMode: 'READ_ONLY_ADVISOR',
+        betaMode: hasApprovalTask ? 'HUMAN_APPROVAL_GATE' : 'READ_ONLY_ADVISOR',
         autoExecutionEnabled: false,
+        requiresApproval: hasApprovalTask,
         interrupted: true,
-        note: 'LangGraph interrupt() paused at human_approval_gate in Preview-Only mode. Copy drafts or review proposed payloads below; Phase 2 will unlock 1-click execution.',
+        note: hasApprovalTask
+          ? 'LangGraph interrupt() paused at human_approval_gate. Review owner, priority & due time, then click Approve & Create Task.'
+          : 'LangGraph interrupt() paused at human_approval_gate in Preview-Only mode. Copy drafts or review proposed payloads below.',
         actionsCount: proposedActions.length,
       }
     : (rawResult.interruptPreview ?? {
         gateName: 'human_approval_gate',
         betaMode: 'READ_ONLY_ADVISOR',
         autoExecutionEnabled: false,
+        requiresApproval: false,
         interrupted: false,
         note: 'Beta Read-Only Advisor Mode — no automatic CRM changes performed.',
         actionsCount: proposedActions.length,

@@ -32,19 +32,50 @@ export interface DraftItem {
   body: string;
 }
 
+export type ActionApprovalStatus =
+  | 'PREVIEW_ONLY'
+  | 'AWAITING_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export interface ProposedTaskDraft {
+  title: string;
+  description?: string | null;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  dueAt?: string | null;
+  assignedToId?: string | null;
+  assignedToName?: string | null;
+  relatedPhone?: string | null;
+  relatedEnquiryId?: string | null;
+  matchedLeadName?: string | null;
+}
+
+export interface ExecutedTaskResult {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  assignedToName?: string | null;
+  dueAt?: string | null;
+}
+
 export interface ProposedActionItem {
   id: string;
   actionType: string;
   target: string;
   summary: string;
   payloadPreview: Record<string, unknown>;
-  status: 'PREVIEW_ONLY';
+  status: ActionApprovalStatus;
+  executedTask?: ExecutedTaskResult;
+  decidedAt?: string;
+  decidedBy?: string;
 }
 
 export interface InterruptPreviewPayload {
   gateName: 'human_approval_gate';
-  betaMode: 'READ_ONLY_ADVISOR';
-  autoExecutionEnabled: false;
+  betaMode: 'READ_ONLY_ADVISOR' | 'HUMAN_APPROVAL_GATE';
+  autoExecutionEnabled: boolean;
+  requiresApproval?: boolean;
   interrupted: boolean;
   note: string;
   actionsCount: number;
