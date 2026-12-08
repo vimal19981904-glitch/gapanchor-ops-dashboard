@@ -765,22 +765,23 @@ function runDemoReadOnlyTool(toolName: string, _query: string): ReadOnlyToolResu
 
 export function selectToolsForQuery(mode: AgentMode, userMessage: string): string[] {
   const lower = userMessage.toLowerCase();
-  const tools = new Set<string>(['get_daily_briefing']);
+  const tools = new Set<string>();
 
   if (mode === 'briefing') {
+    tools.add('get_daily_briefing');
     tools.add('list_leads');
     tools.add('list_deals');
     tools.add('list_tasks');
     tools.add('list_whatsapp_conversations');
     tools.add('list_quotes');
   } else if (mode === 'leads') {
+    tools.add('get_daily_briefing');
     tools.add('list_leads');
     tools.add('search_contacts');
-    tools.add('get_contact_timeline');
   } else if (mode === 'pipeline') {
+    tools.add('get_daily_briefing');
     tools.add('list_deals');
     tools.add('get_deal_forecast');
-    tools.add('get_contact_timeline');
   } else if (mode === 'tasks') {
     tools.add('list_tasks');
     tools.add('list_recurring_tasks');
@@ -793,16 +794,23 @@ export function selectToolsForQuery(mode: AgentMode, userMessage: string): strin
     tools.add('list_quotes');
     tools.add('list_broadcasts');
   } else if (mode === 'preview') {
+    tools.add('get_daily_briefing');
     tools.add('list_leads');
     tools.add('list_deals');
     tools.add('list_tasks');
     tools.add('list_quotes');
   } else {
-    // Free-form chat routing
-    if (/lead|contact|duplicate|hot|uncontacted|call|phone|search/i.test(lower)) {
+    // Targeted free-form chat routing (skip heavy briefing query unless broad overview is requested)
+    if (/\b(?:brief|overview|focus|today|status|dashboard|everything)\b/i.test(lower)) {
+      tools.add('get_daily_briefing');
+    }
+    if (/lead|contact|duplicate|hot|uncontacted|phone|search/i.test(lower)) {
       tools.add('list_leads');
       tools.add('search_contacts');
+    }
+    if (/call|transcript|timeline|notes/i.test(lower)) {
       tools.add('get_contact_timeline');
+      tools.add('search_contacts');
     }
     if (/deal|pipeline|stage|stalled|forecast|close|negotiating|evaluating/i.test(lower)) {
       tools.add('list_deals');
@@ -823,12 +831,11 @@ export function selectToolsForQuery(mode: AgentMode, userMessage: string): strin
       tools.add('list_invoices');
       tools.add('list_payments');
     }
-    if (tools.size === 1) {
+    if (tools.size === 0) {
+      tools.add('get_daily_briefing');
       tools.add('search_contacts');
       tools.add('list_leads');
-      tools.add('list_deals');
       tools.add('list_tasks');
-      tools.add('list_whatsapp_conversations');
     }
   }
 

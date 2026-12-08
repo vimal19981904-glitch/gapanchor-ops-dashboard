@@ -26,6 +26,12 @@ type StoredWriteEntry = {
  * never modifies CRM business records.
  */
 export class PrismaPostgresSaver extends BaseCheckpointSaver {
+  private memCache = new Map<string, CheckpointTuple>();
+
+  private memKey(threadId: string, checkpointNs: string, checkpointId?: string | null) {
+    return `${threadId}::${checkpointNs}::${checkpointId || 'latest'}`;
+  }
+
   private async encodeTyped(value: unknown): Promise<{ type: string; dataBase64: string }> {
     const [type, bytes] = await this.serde.dumpsTyped(value);
     return {
@@ -47,6 +53,9 @@ export class PrismaPostgresSaver extends BaseCheckpointSaver {
       : null;
 
     if (!threadId) return undefined;
+
+    const cached = this.memCache.get(this.memKey(threadId, checkpointNs, checkpointId));
+    if (cached) return cached;
 
     const row = checkpointId
       ? await prisma.aiAgentCheckpoint.findUnique({
@@ -147,8 +156,43 @@ export class PrismaPostgresSaver extends BaseCheckpointSaver {
       ? String(config.configurable.checkpoint_id)
       : null;
 
+    const stepNum = typeof (metadata as any)?.step === 'number' ? Number((metadata as any).step) : 1;
     const ckEncoded = await this.encodeTyped(checkpoint);
     const metaEncoded = await this.encodeTyped(metadata);
+
+    const savedConfig: RunnableConfig = {
+      configurable: {
+        thread_id: threadId,
+        checkpoint_ns: checkpointNs,
+        checkpoint_id: checkpoint.id,
+      },
+    };
+    const tuple: CheckpointTuple = {
+      config: savedConfig,
+      checkpoint,
+      metadata,
+      parentConfig: parentCheckpointId
+        ? {
+            configurable: {
+              thread_id: threadId,
+              checkpoint_ns: checkpointNs,
+              checkpoint_id: parentCheckpointId,
+            },
+          }
+        : undefined,
+      pendingWrites: [],
+    };
+    if (this.memCache.size > 200) {
+      this.memCache.clear();
+    }
+    this.memCache.set(this.memKey(threadId, checkpointNs, checkpoint.id), tuple);
+    this.memCache.set(this.memKey(threadId, checkpointNs, null), tuple);
+
+    // Keep intermediate pre-analysis steps (__start__, read_crm_data) in-memory only;
+    // persist completed/post-analysis steps (>= 1) cleanly to Supabase Postgres.
+    if (stepNum < 1) {
+      return savedConfig;
+    }
 
     await prisma.aiAgentCheckpoint.upsert({
       where: {
@@ -173,13 +217,7 @@ export class PrismaPostgresSaver extends BaseCheckpointSaver {
       },
     });
 
-    return {
-      configurable: {
-        thread_id: threadId,
-        checkpoint_ns: checkpointNs,
-        checkpoint_id: checkpoint.id,
-      },
-    };
+    return savedConfig;
   }
 
   async putWrites(
@@ -234,6 +272,11 @@ export class PrismaPostgresSaver extends BaseCheckpointSaver {
   }
 
   async deleteThread(threadId: string): Promise<void> {
+    for (const k of Array.from(this.memCache.keys())) {
+      if (k.startsWith(`${threadId}::`)) {
+        this.memCache.delete(k);
+      }
+    }
     await prisma.aiAgentCheckpoint.deleteMany({
       where: { threadId },
     });

@@ -36,9 +36,7 @@ const AgentGraphAnnotation = Annotation.Root({
 
 const FAST_ADVISOR_MODELS = [
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
   'gemini-flash-lite-latest',
-  'gemini-3-flash-preview',
 ];
 
 async function callFastAdvisorGemini(
@@ -48,7 +46,7 @@ async function callFastAdvisorGemini(
   let lastError = 'Gemini request failed';
   for (const model of FAST_ADVISOR_MODELS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7000);
+    const timeoutId = setTimeout(() => controller.abort(), 5500);
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -494,7 +492,7 @@ function buildCompiledGraph() {
         };
       }
 
-      const compactSnapshotJson = JSON.stringify(state.crmSnapshot).slice(0, 9500);
+      const compactSnapshotJson = JSON.stringify(state.crmSnapshot).slice(0, 7500);
       const prompt = [
         'You are GapLink AI Agent operating in Advisor + Human-Approved Task Copilot mode.',
         'RULES:',
