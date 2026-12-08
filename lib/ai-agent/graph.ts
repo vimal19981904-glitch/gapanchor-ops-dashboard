@@ -34,7 +34,12 @@ const AgentGraphAnnotation = Annotation.Root({
   modelUsed: Annotation<string>(),
 });
 
-const FAST_ADVISOR_MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
+const FAST_ADVISOR_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+];
 
 async function callFastAdvisorGemini(
   apiKey: string,
@@ -43,7 +48,7 @@ async function callFastAdvisorGemini(
   let lastError = 'Gemini request failed';
   for (const model of FAST_ADVISOR_MODELS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8500);
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -64,7 +69,7 @@ async function callFastAdvisorGemini(
       );
       if (!res.ok) {
         lastError = `${res.status}: ${(await res.text()).slice(0, 180)}`;
-        if (res.status === 401 || res.status === 403 || res.status === 429) break;
+        if (res.status === 401 || res.status === 403) break;
         continue;
       }
       const data = await res.json();
@@ -75,7 +80,7 @@ async function callFastAdvisorGemini(
       const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
       return { text: cleaned, model };
     } catch (err: any) {
-      lastError = err?.name === 'AbortError' ? `${model} timed out after 8.5s` : String(err?.message || err);
+      lastError = err?.name === 'AbortError' ? `${model} timed out after 7s` : String(err?.message || err);
     } finally {
       clearTimeout(timeoutId);
     }
@@ -359,20 +364,14 @@ function synthesizeLocalAdvisorOutput(
     ? snapshot.list_payments
     : [];
 
-  const summaryParts = [
-    `**Scope:** ${briefing.scope || 'CRM Snapshot'} (Read-Only Advisor Mode — no CRM changes made).`,
-    `• **Leads:** ${briefing.totalLeads ?? leadsList.length} total (${briefing.pendingLeads ?? pendingLeads.length} pending, ${briefing.hotLeads ?? 0} high-priority${briefing.redFlagLeads ? `, ${briefing.redFlagLeads} red-flagged` : ''}).`,
-    `• **Pipeline:** ${stalledDeals.length} stalled deal(s) untouched >3 days, ${negotiatingDeals.length} currently in Negotiating.`,
-    `• **Tasks:** ${overdueTasks.length} open/overdue, ${reviewTasks.length} awaiting Admin Review.`,
-    `• **Comms & Finance:** ${briefing.unreadWhatsAppMessages ?? 0} unread WhatsApp messages, ${pendingQuotes.length} pending fee/quote balance(s).`,
-  ];
+  const summaryParts: string[] = [];
 
   if (unreadChats.length > 0 && /whatsapp|chat|reply|unread|message/i.test(userMessage)) {
     summaryParts.push(
-      `\n**WhatsApp Threads Needing Attention:**\n` +
+      `**WhatsApp Threads Needing Attention (${unreadChats.length} unread):**\n` +
         unreadChats
-          .slice(0, 4)
-          .map((c) => `• ${c.name || `+${c.phone}`} (${c.unreadCount} unread): "${(c.lastMessage || '').slice(0, 70)}"`)
+          .slice(0, 5)
+          .map((c) => `• **${c.name || `+${c.phone}`}** (${c.unreadCount} unread): "${(c.lastMessage || '').slice(0, 80)}"`)
           .join('\n'),
     );
   }
@@ -381,20 +380,36 @@ function synthesizeLocalAdvisorOutput(
     const totalInc = paymentsList
       .filter((p) => String(p.type || '').toLowerCase() === 'income')
       .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+    const totalExp = paymentsList
+      .filter((p) => String(p.type || '').toLowerCase() === 'expense')
+      .reduce((acc, p) => acc + Number(p.amount || 0), 0);
     summaryParts.push(
-      `\n**Recent Payments Snapshot:** ₹${totalInc.toLocaleString('en-IN')} across latest ${paymentsList.length} ledger entries. Latest: ${paymentsList[0].sourceOrCategory || paymentsList[0].type} (₹${Number(paymentsList[0].amount || 0).toLocaleString('en-IN')}).`,
+      `**Finance & Payments Summary (Latest ${paymentsList.length} Transactions):**\n` +
+        `• **Income:** ₹${totalInc.toLocaleString('en-IN')} · **Expense:** ₹${totalExp.toLocaleString('en-IN')} · **Net:** ₹${(totalInc - totalExp).toLocaleString('en-IN')}\n` +
+        paymentsList
+          .slice(0, 4)
+          .map((p) => `• ${p.date || 'Recent'} — ${p.sourceOrCategory || p.type}: ₹${Number(p.amount || 0).toLocaleString('en-IN')} (${p.paymentMethod || p.type})`)
+          .join('\n'),
     );
   }
 
   if (searchContactsList.length > 0 && /who|about|find|search|lead|contact/i.test(userMessage)) {
     summaryParts.push(
-      `\n**Matching Contacts:**\n` +
+      `**Matching CRM Contacts:**\n` +
         searchContactsList
-          .slice(0, 3)
+          .slice(0, 4)
           .map((c) => `• **${c.participantName}** (${c.topic || 'Training'} · ${c.contactStatus || 'Pending'}${c.phone ? ` · ${c.phone}` : ''})`)
           .join('\n'),
     );
   }
+
+  summaryParts.push(
+    `**Scope:** ${briefing.scope || 'CRM Snapshot'} (Read-Only Advisor Mode — no CRM changes made).`,
+    `• **Leads:** ${briefing.totalLeads ?? leadsList.length} total (${briefing.pendingLeads ?? pendingLeads.length} pending, ${briefing.hotLeads ?? 0} high-priority${briefing.redFlagLeads ? `, ${briefing.redFlagLeads} red-flagged` : ''}).`,
+    `• **Pipeline:** ${stalledDeals.length} stalled deal(s) untouched >3 days, ${negotiatingDeals.length} currently in Negotiating.`,
+    `• **Tasks:** ${overdueTasks.length} open/overdue, ${reviewTasks.length} awaiting Admin Review.`,
+    `• **Comms & Finance:** ${briefing.unreadWhatsAppMessages ?? 0} unread WhatsApp messages, ${pendingQuotes.length} pending fee/quote balance(s).`,
+  );
 
   return {
     answer: summaryParts.join('\n'),
@@ -474,11 +489,12 @@ function buildCompiledGraph() {
       if (!apiKey) {
         return {
           ...fallback,
+          crmSnapshot: {},
           modelUsed: 'local-crm-advisor',
         };
       }
 
-      const compactSnapshotJson = JSON.stringify(state.crmSnapshot).slice(0, 14000);
+      const compactSnapshotJson = JSON.stringify(state.crmSnapshot).slice(0, 9500);
       const prompt = [
         'You are GapLink AI Agent operating in Advisor + Human-Approved Task Copilot mode.',
         'RULES:',

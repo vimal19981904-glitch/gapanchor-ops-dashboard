@@ -73,6 +73,8 @@ export interface ReadOnlyToolResult {
   data: unknown;
 }
 
+const briefingCache = new Map<string, { expiresAt: number; result: ReadOnlyToolResult }>();
+
 export async function runReadOnlyTool(
   toolName: string,
   user: SessionUser,
@@ -88,6 +90,12 @@ export async function runReadOnlyTool(
 
   switch (toolName) {
     case 'get_daily_briefing': {
+      const cacheKey = admin ? 'admin' : `emp:${user.id}`;
+      const cached = briefingCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.result;
+      }
+
       const leadWhere = employeeLeadScope(user);
       const taskWhere = employeeTaskScope(user);
 
@@ -136,7 +144,7 @@ export async function runReadOnlyTool(
         tasksByStatus[row.status] = row._count._all;
       }
 
-      return {
+      const briefingResult: ReadOnlyToolResult = {
         name: 'get_daily_briefing',
         label: 'Daily CRM Briefing',
         count: totalLeads,
@@ -152,6 +160,8 @@ export async function runReadOnlyTool(
           pendingFeeBalancesCount: pendingInvoicesCount,
         },
       };
+      briefingCache.set(cacheKey, { expiresAt: Date.now() + 20_000, result: briefingResult });
+      return briefingResult;
     }
 
     case 'list_leads': {
