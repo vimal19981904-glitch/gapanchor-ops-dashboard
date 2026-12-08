@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -53,6 +53,18 @@ export default function TaskApprovalCard({
   const [dueLocal, setDueLocal] = useState(isoToDatetimeLocal(payload.dueAt));
   const [description, setDescription] = useState(String(payload.description || ''));
   const [submitting, setSubmitting] = useState<'approve' | 'reject' | null>(null);
+
+  useEffect(() => {
+    if (!employees.length) return;
+    const hasExactId = employees.some((e) => e.id === assignedToId);
+    if (hasExactId) return;
+    const targetName = String(payload.assignedToName || '').trim().toLowerCase();
+    if (!targetName) return;
+    const byName = employees.find((e) => e.name.toLowerCase() === targetName);
+    if (byName) {
+      setAssignedToId(byName.id);
+    }
+  }, [employees, assignedToId, payload.assignedToName]);
 
   const isLocked = action.status === 'APPROVED' || action.status === 'REJECTED';
 

@@ -470,6 +470,30 @@ export default function AiAgentWorkspace() {
     }
   };
 
+  const renderFormattedContent = (raw: string) => {
+    const parts = raw.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return parts.map((segment, i) => {
+      if (segment.startsWith('**') && segment.endsWith('**')) {
+        return (
+          <strong key={i} className="font-bold text-slate-900 dark:text-white">
+            {segment.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (segment.startsWith('`') && segment.endsWith('`')) {
+        return (
+          <code
+            key={i}
+            className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-indigo-700 dark:text-cyan-300"
+          >
+            {segment.slice(1, -1)}
+          </code>
+        );
+      }
+      return <React.Fragment key={i}>{segment}</React.Fragment>;
+    });
+  };
+
   const groupRecommendations = (recs: RecommendationItem[]) => {
     const groups = new Map<string, RecommendationItem[]>();
     for (const rec of recs) {
@@ -768,8 +792,8 @@ export default function AiAgentWorkspace() {
                         )}
 
                         {/* Main Advisor Summary */}
-                        <div className="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">
-                          {msg.content}
+                        <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                          {renderFormattedContent(msg.content)}
                         </div>
 
                         {/* Grouped Prioritized Recommendations */}
