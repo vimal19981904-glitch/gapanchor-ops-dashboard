@@ -5,6 +5,7 @@ import type { AgentMode } from '@/lib/ai-agent/types';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const VALID_MODES = new Set<AgentMode>([
   'briefing',

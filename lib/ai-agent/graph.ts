@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph, interrupt } from '@langchain/langgraph';
 import type { SessionUser } from '@/lib/auth/types';
-import { callGemini, getGeminiConfig } from '@/lib/gemini-client';
+import { getGeminiConfig } from '@/lib/gemini-client';
 import { PrismaPostgresSaver } from './postgres-checkpointer';
 import {
   extractTaskDraftFromPrompt,
@@ -33,6 +33,55 @@ const AgentGraphAnnotation = Annotation.Root({
   interruptPreview: Annotation<InterruptPreviewPayload>(),
   modelUsed: Annotation<string>(),
 });
+
+const FAST_ADVISOR_MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
+
+async function callFastAdvisorGemini(
+  apiKey: string,
+  prompt: string,
+): Promise<{ text: string; model: string }> {
+  let lastError = 'Gemini request failed';
+  for (const model of FAST_ADVISOR_MODELS) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8500);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              candidateCount: 1,
+              maxOutputTokens: 1600,
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+      );
+      if (!res.ok) {
+        lastError = `${res.status}: ${(await res.text()).slice(0, 180)}`;
+        if (res.status === 401 || res.status === 403 || res.status === 429) break;
+        continue;
+      }
+      const data = await res.json();
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const textPart = parts.find((p: any) => p.text && !p.thought);
+      const raw = String(textPart?.text || parts[0]?.text || '').trim();
+      if (!raw) continue;
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      return { text: cleaned, model };
+    } catch (err: any) {
+      lastError = err?.name === 'AbortError' ? `${model} timed out after 8.5s` : String(err?.message || err);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+  throw new Error(lastError);
+}
 
 type AgentState = typeof AgentGraphAnnotation.State;
 
@@ -303,6 +352,13 @@ function synthesizeLocalAdvisorOutput(
     };
   }
 
+  const searchContactsList: any[] = Array.isArray(snapshot.search_contacts)
+    ? snapshot.search_contacts
+    : [];
+  const paymentsList: any[] = Array.isArray(snapshot.list_payments)
+    ? snapshot.list_payments
+    : [];
+
   const summaryParts = [
     `**Scope:** ${briefing.scope || 'CRM Snapshot'} (Read-Only Advisor Mode — no CRM changes made).`,
     `• **Leads:** ${briefing.totalLeads ?? leadsList.length} total (${briefing.pendingLeads ?? pendingLeads.length} pending, ${briefing.hotLeads ?? 0} high-priority${briefing.redFlagLeads ? `, ${briefing.redFlagLeads} red-flagged` : ''}).`,
@@ -310,6 +366,35 @@ function synthesizeLocalAdvisorOutput(
     `• **Tasks:** ${overdueTasks.length} open/overdue, ${reviewTasks.length} awaiting Admin Review.`,
     `• **Comms & Finance:** ${briefing.unreadWhatsAppMessages ?? 0} unread WhatsApp messages, ${pendingQuotes.length} pending fee/quote balance(s).`,
   ];
+
+  if (unreadChats.length > 0 && /whatsapp|chat|reply|unread|message/i.test(userMessage)) {
+    summaryParts.push(
+      `\n**WhatsApp Threads Needing Attention:**\n` +
+        unreadChats
+          .slice(0, 4)
+          .map((c) => `• ${c.name || `+${c.phone}`} (${c.unreadCount} unread): "${(c.lastMessage || '').slice(0, 70)}"`)
+          .join('\n'),
+    );
+  }
+
+  if (paymentsList.length > 0 && /revenue|income|payment|finance|fee/i.test(userMessage)) {
+    const totalInc = paymentsList
+      .filter((p) => String(p.type || '').toLowerCase() === 'income')
+      .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+    summaryParts.push(
+      `\n**Recent Payments Snapshot:** ₹${totalInc.toLocaleString('en-IN')} across latest ${paymentsList.length} ledger entries. Latest: ${paymentsList[0].sourceOrCategory || paymentsList[0].type} (₹${Number(paymentsList[0].amount || 0).toLocaleString('en-IN')}).`,
+    );
+  }
+
+  if (searchContactsList.length > 0 && /who|about|find|search|lead|contact/i.test(userMessage)) {
+    summaryParts.push(
+      `\n**Matching Contacts:**\n` +
+        searchContactsList
+          .slice(0, 3)
+          .map((c) => `• **${c.participantName}** (${c.topic || 'Training'} · ${c.contactStatus || 'Pending'}${c.phone ? ` · ${c.phone}` : ''})`)
+          .join('\n'),
+    );
+  }
 
   return {
     answer: summaryParts.join('\n'),
@@ -332,16 +417,20 @@ function buildCompiledGraph() {
         toolSet.add('search_contacts');
       }
       const toolNames = Array.from(toolSet);
-      const results = await Promise.all(
-        toolNames.map((toolName) =>
-          runReadOnlyTool(toolName, state.user, state.userMessage).catch((err) => ({
+      // Execute sequentially so serverless connection_limit=1 Postgres pools never time out
+      const results = [];
+      for (const toolName of toolNames) {
+        try {
+          results.push(await runReadOnlyTool(toolName, state.user, state.userMessage));
+        } catch (err) {
+          results.push({
             name: toolName,
             label: toolName,
             count: 0,
             data: { error: err instanceof Error ? err.message : 'Read error' },
-          })),
-        ),
-      );
+          });
+        }
+      }
 
       const sourcesChecked: SourceCheckItem[] = results.map((r) => ({
         name: r.name,
@@ -411,12 +500,7 @@ function buildCompiledGraph() {
       ].join('\n');
 
       try {
-        const res = await callGemini(prompt, {
-          model: 'gemini-3-flash-preview',
-          jsonMode: true,
-          temperature: 0.2,
-          maxOutputTokens: 1600,
-        });
+        const res = await callFastAdvisorGemini(apiKey, prompt);
         const parsed = JSON.parse(res.text) as {
           answer?: string;
           recommendations?: RecommendationItem[];
@@ -479,11 +563,13 @@ function buildCompiledGraph() {
               ? parsed.drafts.slice(0, 5)
               : fallback.drafts,
           proposedActions: finalActions,
+          crmSnapshot: {},
           modelUsed: res.model,
         };
       } catch {
         return {
           ...fallback,
+          crmSnapshot: {},
           modelUsed: 'local-crm-advisor',
         };
       }

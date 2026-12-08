@@ -6,6 +6,7 @@ import { rejectIfDemo, requireModuleAccess } from '@/lib/wacrm/api-auth';
 import type { ProposedActionItem } from '@/lib/ai-agent/types';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const VALID_PRIORITIES = new Set<TaskPriority>(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
 

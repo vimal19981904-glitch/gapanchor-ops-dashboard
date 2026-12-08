@@ -7,8 +7,8 @@ export const maxDuration = 30;
 
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const FAST_TRANSCRIPTION_MODELS = [
-  'gemini-3-flash-preview',
   'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
   'gemini-flash-lite-latest',
 ];
 

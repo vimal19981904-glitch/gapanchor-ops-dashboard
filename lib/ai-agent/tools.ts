@@ -91,46 +91,45 @@ export async function runReadOnlyTool(
       const leadWhere = employeeLeadScope(user);
       const taskWhere = employeeTaskScope(user);
 
-      const [
-        totalLeads,
-        pendingLeads,
-        hotLeads,
-        redFlagLeads,
-        taskGroups,
-        unreadChats,
-        activeBroadcasts,
-        pendingInvoicesCount,
-      ] = await Promise.all([
-        prisma.enquiry.count({ where: leadWhere }),
-        prisma.enquiry.count({ where: { ...leadWhere, contactStatus: 'Pending' } }),
-        prisma.enquiry.count({
-          where: {
-            ...leadWhere,
-            OR: [{ leadQuality: 'High' }, { callScore: { gte: 7 } }],
-          },
-        }),
-        prisma.enquiry.count({
-          where: { ...leadWhere, hasRedFlag: true, redFlagDismissed: false },
-        }),
-        prisma.task.groupBy({
-          by: ['status'],
-          where: taskWhere,
-          _count: { _all: true },
-        }),
-        admin
-          ? prisma.whatsAppChat.aggregate({ _sum: { unreadCount: true } })
-          : Promise.resolve({ _sum: { unreadCount: 0 } }),
-        admin
-          ? prisma.broadcast.count({
-              where: { status: { in: ['RUNNING', 'QUEUED', 'SCHEDULED'] } },
-            })
-          : Promise.resolve(0),
-        admin
-          ? prisma.sessionParticipant.count({
-              where: { paymentStatus: { in: ['PENDING', 'PARTIAL'] } },
-            })
-          : Promise.resolve(0),
-      ]);
+      // Run sequential lightweight queries so Vercel's connection_limit=1 pool never contends
+      const leadStatsRows = await prisma.enquiry.findMany({
+        where: leadWhere,
+        select: {
+          contactStatus: true,
+          leadQuality: true,
+          callScore: true,
+          hasRedFlag: true,
+          redFlagDismissed: true,
+        },
+      });
+      const totalLeads = leadStatsRows.length;
+      const pendingLeads = leadStatsRows.filter((r) => r.contactStatus === 'Pending').length;
+      const hotLeads = leadStatsRows.filter(
+        (r) => r.leadQuality === 'High' || (r.callScore ?? 0) >= 7,
+      ).length;
+      const redFlagLeads = leadStatsRows.filter((r) => r.hasRedFlag && !r.redFlagDismissed).length;
+
+      const taskGroups = await prisma.task.groupBy({
+        by: ['status'],
+        where: taskWhere,
+        _count: { _all: true },
+      });
+
+      const unreadChats = admin
+        ? await prisma.whatsAppChat.aggregate({ _sum: { unreadCount: true } })
+        : { _sum: { unreadCount: 0 } };
+
+      const activeBroadcasts = admin
+        ? await prisma.broadcast.count({
+            where: { status: { in: ['RUNNING', 'QUEUED', 'SCHEDULED'] } },
+          })
+        : 0;
+
+      const pendingInvoicesCount = admin
+        ? await prisma.sessionParticipant.count({
+            where: { paymentStatus: { in: ['PENDING', 'PARTIAL'] } },
+          })
+        : 0;
 
       const tasksByStatus: Record<string, number> = {};
       for (const row of taskGroups) {
@@ -815,6 +814,7 @@ export function selectToolsForQuery(mode: AgentMode, userMessage: string): strin
       tools.add('list_payments');
     }
     if (tools.size === 1) {
+      tools.add('search_contacts');
       tools.add('list_leads');
       tools.add('list_deals');
       tools.add('list_tasks');

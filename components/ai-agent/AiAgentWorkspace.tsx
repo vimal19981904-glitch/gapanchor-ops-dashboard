@@ -259,9 +259,20 @@ export default function AiAgentWorkspace() {
           mode,
         }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'AI Agent failed to respond');
+      const rawText = await res.text();
+      let json: any = null;
+      try {
+        json = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        json = null;
+      }
+      if (!res.ok || !json?.success) {
+        const msg =
+          json?.error ||
+          (res.status === 504
+            ? 'AI Agent timed out on server (504). Please try again.'
+            : `AI Agent error (HTTP ${res.status})`);
+        throw new Error(msg);
       }
 
       if (json.thread?.id && json.thread.id !== activeThreadId) {
@@ -284,7 +295,17 @@ export default function AiAgentWorkspace() {
       setMessages((prev) => [...prev, assistantMsg]);
       void fetchThreads();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Advisor request failed');
+      const errMsg = err instanceof Error ? err.message : 'Advisor request failed';
+      toast.error(errMsg);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          mode,
+          content: `Could not complete that request: ${errMsg}`,
+        },
+      ]);
     } finally {
       setSending(false);
     }
