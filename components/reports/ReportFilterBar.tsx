@@ -85,16 +85,16 @@ export function ReportFilterBar({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 space-y-3 shadow-sm">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-sm">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-2.5">
         {/* Keyword Search */}
-        <div className="relative lg:col-span-2">
+        <div className="relative col-span-2">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             value={filters.search || ''}
             onChange={(e) => onChange({ ...filters, search: e.target.value, page: 1 })}
             placeholder={`Search ${config.shortTitle}...`}
-            className="pl-9 h-9 text-xs"
+            className="pl-9 h-10 py-1.5 text-sm sm:text-xs w-full"
           />
         </div>
 
@@ -105,11 +105,11 @@ export function ReportFilterBar({
           onChange={(e) =>
             onChange({ ...filters, datePreset: e.target.value as ReportDatePreset, page: 1 })
           }
-          className="h-9 text-xs"
+          className="h-10 py-1.5 text-sm sm:text-xs px-2.5 w-full"
         >
           {DATE_PRESETS.map((p) => (
             <option key={p.value} value={p.value}>
-              {config.dateFieldLabel}: {p.label}
+              {p.label}
             </option>
           ))}
         </Select>
@@ -120,7 +120,7 @@ export function ReportFilterBar({
             aria-label="Status filter"
             value={filters.status || 'ALL'}
             onChange={(e) => onChange({ ...filters, status: e.target.value, page: 1 })}
-            className="h-9 text-xs"
+            className="h-10 py-1.5 text-sm sm:text-xs px-2.5 w-full"
           >
             <option value="ALL">All Statuses</option>
             {config.statusOptions.map((st) => (
@@ -137,7 +137,7 @@ export function ReportFilterBar({
             aria-label="Owner filter"
             value={filters.assignedTo || 'ALL'}
             onChange={(e) => onChange({ ...filters, assignedTo: e.target.value, page: 1 })}
-            className="h-9 text-xs"
+            className="h-10 py-1.5 text-sm sm:text-xs px-2.5 w-full"
           >
             <option value="ALL">All Owners</option>
             <option value="UNASSIGNED">Unassigned</option>
@@ -148,11 +148,46 @@ export function ReportFilterBar({
             ))}
           </Select>
         )}
+
+        {config.moduleFilters.map((mf) =>
+          mf.type === 'select' ? (
+            <Select
+              key={mf.key}
+              aria-label={mf.label}
+              value={modFilters[mf.key] || 'ALL'}
+              onChange={(e) =>
+                onChange({
+                  ...filters,
+                  moduleFilters: { ...modFilters, [mf.key]: e.target.value },
+                  page: 1,
+                })
+              }
+              className="h-10 py-1.5 text-sm sm:text-xs px-2.5 w-full lg:hidden"
+            >
+              <option value="ALL">All {mf.label}</option>
+              {(mf.options || []).map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          ) : null
+        )}
+
+        <Button
+          variant="outline"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="h-10 w-full text-xs justify-center lg:hidden"
+        >
+          <Filter className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">AND / OR</span>
+          {conditions.length > 0 && <Badge>{conditions.length}</Badge>}
+        </Button>
       </div>
 
-      {/* Custom Date Range + Module-Specific Filters */}
+      {/* Custom Date Range + Desktop Module-Specific Filters */}
       {(filters.datePreset === 'custom' || config.moduleFilters.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <div className="hidden lg:flex flex-wrap items-center gap-2.5 pt-1">
           {filters.datePreset === 'custom' && (
             <div className="flex items-center gap-2">
               <Input
@@ -215,13 +250,34 @@ export function ReportFilterBar({
         </div>
       )}
 
-      {/* Action Bar: AND/OR Builder Toggle + Clear */}
+      {/* Mobile Custom Date Range */}
+      {filters.datePreset === 'custom' && (
+        <div className="grid grid-cols-2 gap-1.5 lg:hidden">
+          <Input
+            type="date"
+            aria-label="From date"
+            value={filters.dateFrom || ''}
+            onChange={(e) => onChange({ ...filters, dateFrom: e.target.value, page: 1 })}
+            className="h-8 text-xs"
+          />
+          <Input
+            type="date"
+            aria-label="To date"
+            value={filters.dateTo || ''}
+            onChange={(e) => onChange({ ...filters, dateTo: e.target.value, page: 1 })}
+            className="h-8 text-xs"
+          />
+        </div>
+      )}
+
+      {/* Action Bar: Desktop AND/OR Builder Toggle + Clear */}
       <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowAdvanced((v) => !v)}
+            className="hidden lg:inline-flex"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>AND / OR Conditions</span>

@@ -26,17 +26,17 @@ export function ReportChartCard({
   series,
 }: ReportChartCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
-        <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+    <div className="rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-2.5 sm:p-4 shadow-sm">
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
+        <div className="flex items-center gap-3 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500" />
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-xs bg-indigo-500" />
             {primaryLabel}
           </span>
           {secondaryLabel && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-rose-500" />
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-xs bg-rose-500" />
               {secondaryLabel}
             </span>
           )}

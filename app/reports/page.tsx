@@ -19,8 +19,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
-import UserNav from '@/components/UserNav';
-import ThemeToggle from '@/components/ui/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { REPORT_MODULES, getReportModuleConfig } from '@/lib/reports/registry';
@@ -252,23 +250,18 @@ export default function ReportsPage() {
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#050811] text-slate-900 dark:text-slate-100">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#080D1B]/90 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="w-full px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
-                Centralized Reports
-              </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-                Cross-module analytics, filtering, and multi-sheet Excel export
-              </p>
-            </div>
+            <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+              Centralized Reports
+            </h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -277,38 +270,36 @@ export default function ReportsPage() {
               variant="outline"
               onClick={() => openExportPreview(selectedForExport)}
               disabled={selectedForExport.length === 0}
-              className="hidden md:inline-flex"
+              className="hidden sm:inline-flex"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
               <span>Export Combined ({selectedForExport.length})</span>
             </Button>
-            <ThemeToggle />
-            <UserNav />
             <NavDrawerButton />
           </div>
         </div>
       </header>
 
-      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="w-full px-2.5 sm:px-5 lg:px-6 py-2.5 sm:py-5 space-y-3 sm:space-y-5">
         {/* 10 Report Categories Grid */}
-        <section className="space-y-3">
+        <section className="space-y-1.5 sm:space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Report Categories (10 Modules)
+            <h2 className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Report Categories (10)
             </h2>
             <Button
               size="sm"
               variant="outline"
               onClick={() => openExportPreview(selectedForExport)}
               disabled={selectedForExport.length === 0}
-              className="md:hidden"
+              className="sm:hidden h-7 px-2 text-[11px]"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Export Combined ({selectedForExport.length})</span>
+              <FileSpreadsheet className="w-3 h-3 text-emerald-600" />
+              <span>Export ({selectedForExport.length})</span>
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
             {REPORT_MODULES.map((mod) => {
               const Icon = MODULE_ICONS[mod.id];
               const info = counts[mod.id];
@@ -320,7 +311,7 @@ export default function ReportsPage() {
                 <div
                   key={mod.id}
                   onClick={() => !isLocked && handleSelectModule(mod.id)}
-                  className={`rounded-2xl border p-3.5 transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                  className={`rounded-2xl border p-3 sm:p-3.5 transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                     isLocked
                       ? 'opacity-50 cursor-not-allowed border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/30'
                       : isActive
@@ -330,10 +321,10 @@ export default function ReportsPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
                         {isLocked ? <Lock className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
                       </div>
-                      <span className="text-xs font-bold truncate">{mod.title}</span>
+                      <span className="text-xs font-bold leading-tight line-clamp-2 sm:truncate">{mod.title}</span>
                     </div>
                     {!isLocked && (
                       <input
@@ -343,14 +334,14 @@ export default function ReportsPage() {
                         onChange={() => toggleModuleForExport(mod.id)}
                         aria-label={`Include ${mod.title} in combined export`}
                         title="Include in combined Excel export"
-                        className="rounded accent-indigo-600 mt-1 cursor-pointer"
+                        className="rounded accent-indigo-600 mt-0.5 shrink-0 cursor-pointer"
                       />
                     )}
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>{mod.shortTitle}</span>
-                    <Badge variant="outline">
+                    <span className="truncate">{mod.shortTitle}</span>
+                    <Badge variant="outline" className="text-[10px] px-2 py-0.5">
                       {loadingSummary ? '…' : mod.id === 'calendar' ? 'Live' : info?.count ?? 0}
                     </Badge>
                   </div>
@@ -361,38 +352,38 @@ export default function ReportsPage() {
         </section>
 
         {/* Active Report Workspace */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <section className="space-y-2.5 sm:space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">
                 {activeConfig.title}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">
                 {activeConfig.description}
               </p>
             </div>
             <Button
               size="sm"
               onClick={() => openExportPreview([activeModuleId])}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="h-7 sm:h-9 px-2.5 sm:px-3 text-[11px] sm:text-xs bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
             >
-              <FileSpreadsheet className="w-4 h-4" />
-              <span>Export {activeConfig.shortTitle} (.xlsx)</span>
+              <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Export {activeConfig.shortTitle}</span>
             </Button>
           </div>
 
           {/* KPI Strip */}
           {queryResult && queryResult.kpis.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-3">
               {queryResult.kpis.map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-4 py-3 shadow-sm"
+                  className="rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-2.5 py-1.5 sm:px-4 sm:py-3 shadow-sm flex items-center justify-between sm:block"
                 >
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     {kpi.label}
                   </div>
-                  <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+                  <div className="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white sm:mt-0.5">
                     {kpi.value}
                   </div>
                 </div>
