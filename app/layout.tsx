@@ -5,6 +5,7 @@ import { NavigationProvider } from '@/components/NavigationContext';
 import { Toaster } from 'sonner';
 import { OpsToastController } from '@/components/notifications/OpsToastController';
 import { PwaRegister } from '@/components/PwaRegister';
+import { ViewportStability } from '@/components/ViewportStability';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 
 import type { Viewport } from 'next';
@@ -28,6 +29,7 @@ export const viewport: Viewport = {
   ],
   width: 'device-width',
   initialScale: 1,
+  interactiveWidget: 'resizes-content',
 };
 
 export const metadata = {
@@ -73,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </NavigationProvider>
           <OpsToastController />
           <PwaRegister />
+          <ViewportStability />
           <Toaster
             position="bottom-right"
             richColors
