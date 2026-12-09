@@ -863,7 +863,7 @@ export async function POST(req: NextRequest) {
           if (bMatch !== aMatch) return bMatch - aMatch;
           return (b.dateOfEntry || '').localeCompare(a.dateOfEntry || '');
         })
-        .slice(0, 18)
+        .slice(0, 10)
         .map((l) => ({
           leadCode: l.leadCode,
           name: l.name,
@@ -888,7 +888,7 @@ export async function POST(req: NextRequest) {
           if (scoreDiff !== 0) return scoreDiff;
           return (b.dateOfEntry || '').localeCompare(a.dateOfEntry || '');
         })
-        .slice(0, 20)
+        .slice(0, 12)
         .map((l) => ({
           id: l.id,
           primaryKey: l.leadCode,
@@ -933,25 +933,25 @@ USER INQUIRY: "${prompt}"
 
 ==============================
 1. LATEST INCOMING ENQUIRIES (Most Recent First):
-${JSON.stringify(opsContext.latestEnquiries.slice(0, 10), null, 2)}
+${JSON.stringify(opsContext.latestEnquiries.slice(0, 6))}
 
 2. DYNAMICALLY MATCHED PROSPECTS:
-${JSON.stringify(matchedProspects, null, 2)}
+${JSON.stringify(matchedProspects)}
 
 3. ACTIVE CRM CALL NOTES & DISCUSSION LOGS:
-${JSON.stringify(leadsWithCallNotes, null, 2)}
+${JSON.stringify(leadsWithCallNotes)}
 
 4. HIGH-INTENT EVALUATED CANDIDATES (Call Notes & Transcripts):
-${JSON.stringify(evaluatedCandidates, null, 2)}
+${JSON.stringify(evaluatedCandidates)}
 
 5. ACTIVE TRAINING BATCHES & TRAINER PAYOUTS:
-${JSON.stringify(opsContext.activeSessions.slice(0, 6), null, 2)}
+${JSON.stringify(opsContext.activeSessions.slice(0, 5))}
 
 6. UPCOMING CALENDAR EVENTS & SCHEDULED SESSIONS:
-${JSON.stringify(upcomingCalendarEvents, null, 2)}
+${JSON.stringify(upcomingCalendarEvents)}
 
 7. RECENT FINANCIAL TRANSACTIONS:
-${JSON.stringify(opsContext.financialTransactions.slice(0, 6), null, 2)}
+${JSON.stringify(opsContext.financialTransactions.slice(0, 5))}
 
 8. DATABASE TOTALS & 503+ LEADS SCAN:
 ${JSON.stringify({
@@ -961,7 +961,7 @@ ${JSON.stringify({
   courseBreakdown,
   statusBreakdown,
   aggregates: opsContext.aggregates,
-}, null, 2)}
+})}
 ${fullDbFilter.intentDetected ? `
 9. COMPREHENSIVE FULL-DATABASE SCAN RESULTS (Evaluated ALL ${opsContext.allLeads.length} CRM Enquiries):
 User Request Category: "${fullDbFilter.categoryLabel}"
@@ -1606,6 +1606,16 @@ async function fallbackComprehensiveOperations(
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length > 2 && !SEARCH_STOPWORDS.has(w));
+
+  if (/\b(joke|funny|laugh|humor)\b/i.test(q)) {
+    const totalLeads = opsContext.allLeads.length;
+    return {
+      answer: `Boss, we have ${totalLeads} leads in the CRM right now, and half of them still ask if Manhattan Active WMS comes with a free warehouse. At least our follow up pipeline moves faster than a forklift in peak season!`,
+      actionAdvice: 'Standing by for your next command, boss.',
+      matchedIds: [],
+      recommendedFilter: 'all',
+    };
+  }
 
   if (meaningfulTerms.length === 0) {
     return {

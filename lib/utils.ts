@@ -1,3 +1,10 @@
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
 export function formatCurrency(val: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -34,10 +41,6 @@ export function getQuarterFromDate(date: Date): string {
   if (month >= 6 && month <= 8) return 'Q2'; // 1 Jul – 30 Sep (Q2 FY)
   if (month >= 9 && month <= 11) return 'Q3'; // 1 Oct – 31 Dec (Q3 FY)
   return 'Q4'; // 1 Jan – 31 Mar (Q4 FY)
-}
-
-export function cn(...classes: (string | undefined | null | false)[]): string {
-  return classes.filter(Boolean).join(' ');
 }
 
 /**

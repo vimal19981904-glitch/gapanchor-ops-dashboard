@@ -75,7 +75,7 @@ async function runGeminiGenerateContent(
 
   for (const m of modelCandidates) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6500);
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
 
@@ -101,16 +101,15 @@ async function runGeminiGenerateContent(
 
       if (!response.ok) {
         lastErrorText = await response.text();
-        // Trip circuit breaker immediately on quota exhaustion (429) or revoked/leaked/invalid key (403/401)
+        // On 429 rate limit, fall through to next candidate model instead of locking out all models for 5 minutes.
+        // Only trip a short 60s circuit breaker on fatal auth/key errors (401/403).
         if (
-          response.status === 429 ||
           response.status === 403 ||
           response.status === 401 ||
-          lastErrorText.includes('RESOURCE_EXHAUSTED') ||
           lastErrorText.includes('API_KEY_INVALID') ||
           lastErrorText.includes('PERMISSION_DENIED')
         ) {
-          circuitBreakerUntil = Date.now() + 5 * 60 * 1000;
+          circuitBreakerUntil = Date.now() + 60 * 1000;
           break;
         }
         continue;

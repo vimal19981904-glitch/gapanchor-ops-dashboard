@@ -7,6 +7,7 @@ import {
   DEFAULT_LEAD_FILTERS,
   buildPrismaWhereFromFilters,
   applyLeadFilters,
+  treeRequiresCallTimeline,
 } from '@/lib/lead-filters';
 
 export async function POST(req: Request) {
@@ -104,19 +105,57 @@ export async function POST(req: Request) {
     const baseWhere = baseAnd.length > 0 ? { AND: baseAnd } : {};
     const prismaWhere = buildPrismaWhereFromFilters(filters, baseWhere);
 
-    // If duplicatesOnly or notPickedUp2Plus are active, fetch matching rows + callTimeline to evaluate accurately
-    const needsPostEval = filters.duplicatesOnly || filters.notPickedUp2Plus;
+    // Determine whether we need callTimeline included for post-evaluation
+    // (CX action item parsing, multi-call OR/AND evaluations, or missed call counts)
+    const needsCallTimeline =
+      filters.notPickedUp2Plus ||
+      filters.hasActionItems ||
+      treeRequiresCallTimeline(filters.filterTree);
+
+    const needsPostEval =
+      filters.duplicatesOnly ||
+      filters.notPickedUp2Plus ||
+      filters.hasActionItems ||
+      treeRequiresCallTimeline(filters.filterTree);
+
+    const sortBy = String(body?.sortBy || 'date_desc');
+    const orderBy =
+      sortBy === 'date_asc'
+        ? ({ messageTimestamp: 'asc' } as const)
+        : ({ messageTimestamp: 'desc' } as const);
 
     const enquiries = await prisma.enquiry.findMany({
       where: prismaWhere,
-      orderBy: { messageTimestamp: 'desc' },
+      orderBy,
       include: {
         assignedTo: { select: { id: true, name: true, email: true } },
-        ...(filters.notPickedUp2Plus ? { callTimeline: true } : {}),
+        ...(needsCallTimeline
+          ? {
+              callTimeline: {
+                select: {
+                  id: true,
+                  callDate: true,
+                  score: true,
+                  summary: true,
+                  customerExperience: true,
+                  verbatimQuotes: true,
+                  nextAction: true,
+                },
+                orderBy: { callDate: 'desc' },
+              },
+            }
+          : {}),
       },
     });
 
     const finalResults = needsPostEval ? applyLeadFilters(enquiries, filters) : enquiries;
+
+    if (sortBy === 'quality') {
+      const qualityRank: Record<string, number> = { High: 3, Medium: 2, Low: 1, Unrated: 0 };
+      finalResults.sort(
+        (a, b) => (qualityRank[b.leadQuality] || 0) - (qualityRank[a.leadQuality] || 0)
+      );
+    }
 
     return NextResponse.json({
       success: true,

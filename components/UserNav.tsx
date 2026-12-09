@@ -162,9 +162,9 @@ export default function UserNav({ variant = 'header', onOpenSetup }: UserNavProp
             onClick={handleLogout}
             disabled={loggingOut}
             title={`Sign out (${user.email})`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/70 transition-all cursor-pointer disabled:opacity-50 shrink-0 shadow-sm"
+            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/70 transition-all cursor-pointer disabled:opacity-50 shrink-0 shadow-sm"
           >
-            <LogOut size={13} className={`text-slate-500 dark:text-slate-400 ${loggingOut ? 'animate-spin' : ''}`} />
+            <LogOut size={13} className="text-slate-500 dark:text-slate-400 transition-transform group-hover:animate-[signoutShake_0.35s_ease-in-out]" />
             <span>{loggingOut ? 'Signing out...' : 'Sign Out'}</span>
           </button>
         </div>
@@ -188,6 +188,14 @@ export default function UserNav({ variant = 'header', onOpenSetup }: UserNavProp
             <span>Setup APIs & Integration Credentials</span>
           </button>
         )}
+        <style jsx global>{`
+          @keyframes signoutShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px) rotate(-4deg); }
+            50% { transform: translateX(2px) rotate(4deg); }
+            75% { transform: translateX(-1px) rotate(-2deg); }
+          }
+        `}</style>
       </div>
     );
   }
@@ -242,11 +250,19 @@ export default function UserNav({ variant = 'header', onOpenSetup }: UserNavProp
         onClick={handleLogout}
         disabled={loggingOut}
         title={`Sign out (${user.email})`}
-        className="flex items-center gap-1 sm:gap-1.5 ml-0.5 sm:ml-1 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+        className="group flex items-center gap-1 sm:gap-1.5 ml-0.5 sm:ml-1 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 transition-all cursor-pointer disabled:opacity-50 shrink-0"
       >
-        <LogOut size={12} className={`sm:w-3.5 sm:h-3.5 ${loggingOut ? 'animate-spin' : ''}`} />
+        <LogOut size={12} className="sm:w-3.5 sm:h-3.5 transition-transform group-hover:animate-[signoutShake_0.35s_ease-in-out]" />
         <span className="hidden sm:inline">{loggingOut ? 'Signing out...' : 'Sign Out'}</span>
       </button>
+      <style jsx global>{`
+        @keyframes signoutShake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-2px) rotate(-4deg); }
+          50% { transform: translateX(2px) rotate(4deg); }
+          75% { transform: translateX(-1px) rotate(-2deg); }
+        }
+      `}</style>
     </div>
   );
 }

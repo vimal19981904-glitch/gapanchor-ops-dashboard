@@ -2,7 +2,14 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
-import { LeadFiltersState, countActiveAdvancedFilters } from '@/lib/lead-filters';
+import {
+  LeadFiltersState,
+  FilterGroup,
+  FilterCondition,
+  countActiveAdvancedFilters,
+  getFieldDefinition,
+  isConditionConfigured,
+} from '@/lib/lead-filters';
 
 interface AssigneeOption {
   id: string;
@@ -27,6 +34,75 @@ export function FilterChips({ filters, assignees, onChange, onClearAll }: Filter
   if (activeCount === 0) return null;
 
   const chips: ChipItem[] = [];
+
+  const removeConditionFromGroup = (group: FilterGroup, condId: string): FilterGroup => ({
+    ...group,
+    items: group.items
+      .filter((item) => !(item.type === 'condition' && item.id === condId))
+      .map((item) => (item.type === 'group' ? removeConditionFromGroup(item, condId) : item)),
+  });
+
+  const collectTreeChips = (group: FilterGroup) => {
+    for (const item of group.items) {
+      if (item.type === 'condition') {
+        if (!isConditionConfigured(item)) continue;
+        const def = getFieldDefinition(item.field);
+        const opLabel = def.operators.find((o) => o.value === item.operator)?.label || item.operator;
+        let valText = item.value;
+        if (item.field === 'assignedToId') {
+          valText = assignees.find((a) => a.id === item.value)?.name || item.value;
+        } else if (def.options) {
+          valText = def.options.find((o) => o.value === item.value)?.label || item.value;
+        }
+        const scopeLabel =
+          item.field === 'teamsContent' && item.scope && item.scope !== 'both'
+            ? ` (${item.scope === 'transcript' ? 'Transcript' : 'AI Summary'})`
+            : '';
+        const rangeText =
+          item.operator === 'between' && item.valueEnd
+            ? `${valText || '…'} – ${item.valueEnd}`
+            : item.operator === 'is_empty' || item.operator === 'is_not_empty'
+            ? ''
+            : `"${valText}"`;
+
+        chips.push({
+          key: `tree-${item.id}`,
+          label: `${def.label}${scopeLabel}: ${opLabel}${rangeText ? ` ${rangeText}` : ''}`,
+          onRemove: () =>
+            onChange({
+              ...filters,
+              filterTree: removeConditionFromGroup(filters.filterTree, item.id),
+            }),
+        });
+      } else {
+        collectTreeChips(item);
+      }
+    }
+  };
+
+  if (filters.hasTeamsTranscript) {
+    chips.push({
+      key: 'htt',
+      label: 'Has Teams Transcript',
+      onRemove: () => onChange({ ...filters, hasTeamsTranscript: false }),
+    });
+  }
+
+  if (filters.hasActionItems) {
+    const scopeLabels: Record<string, string> = {
+      all: 'All',
+      open_only: 'Open Only',
+      completed_only: 'Completed Only',
+      open_and_completed: 'Open & Completed',
+    };
+    chips.push({
+      key: 'hai',
+      label: `Has Action Items (${scopeLabels[filters.actionItemsScope] || 'All'})`,
+      onRemove: () => onChange({ ...filters, hasActionItems: false }),
+    });
+  }
+
+  collectTreeChips(filters.filterTree);
 
   filters.notesContain.forEach((kw) => {
     chips.push({

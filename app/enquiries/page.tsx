@@ -372,10 +372,16 @@ export default function EnquiriesPage() {
     activeCount: activeAdvancedCount,
     serverEnquiries,
     serverLoading,
+    serverError,
     previewCount,
     previewLoading,
     savedPresets,
+    activePresetId,
     saveCurrentFilterPreset,
+    updatePreset,
+    duplicatePreset,
+    deletePreset,
+    setDefaultPreset,
     applyPreset,
   } = useLeadFilters({
     search,
@@ -1060,6 +1066,19 @@ export default function EnquiriesPage() {
           onClearAll={clearAllAdvanced}
         />
 
+        {serverError && (
+          <div className="px-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+            <span>Filter error: {serverError}</span>
+            <button
+              type="button"
+              onClick={clearAllAdvanced}
+              className="underline font-semibold cursor-pointer"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
+
         {/* ── Main Table ── */}
         <div className="flex-1 overflow-hidden md:bg-white dark:md:bg-slate-900/60 md:backdrop-blur-md md:border md:border-slate-200 dark:md:border-slate-700/40 md:rounded-2xl shadow-sm dark:md:shadow-2xl flex flex-col">
           {loading || serverLoading ? (
@@ -1389,15 +1408,20 @@ export default function EnquiriesPage() {
         filters={draftFilters}
         onChange={updateDraftFilters}
         onReset={resetDraft}
-        onApplyMobile={applyDraftNow}
+        onApply={applyDraftNow}
         isDesktop={isDesktop}
         previewCount={previewCount}
         previewLoading={previewLoading}
         assignees={availableAssignees}
         availableSources={availableSources}
         savedPresets={savedPresets}
+        activePresetId={activePresetId}
         onApplyPreset={applyPreset}
         onSavePreset={saveCurrentFilterPreset}
+        onUpdatePreset={updatePreset}
+        onDuplicatePreset={duplicatePreset}
+        onDeletePreset={deletePreset}
+        onSetDefaultPreset={setDefaultPreset}
       />
 
       {/* ── Inline Notes Drawer ── */}

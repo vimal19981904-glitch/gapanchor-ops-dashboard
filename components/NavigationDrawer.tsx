@@ -19,10 +19,50 @@ import {
   CheckSquare,
   LayoutDashboard,
   Sparkles,
+  FileSpreadsheet,
+  Home,
+  ChevronUp,
+  ChevronDown,
+  GraduationCap,
 } from 'lucide-react';
 import UserNav from '@/components/UserNav';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { toast } from 'sonner';
+
+export function AiAgentNavIcon({
+  className = '',
+  size = 18,
+  strokeWidth = 1.75,
+}: {
+  className?: string;
+  size?: number;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Cloud outline */}
+      <path d="M6.5 16H5a3.5 3.5 0 0 1-.4-6.98A5.5 5.5 0 0 1 15.2 7.5a4 4 0 0 1 3.8 5.2A3 3 0 0 1 18 16h-1.5" />
+      {/* Bot speech bubble */}
+      <path d="M8 12.5a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H12l-2.5 2v-2H9.5A1.5 1.5 0 0 1 8 16.5v-4Z" />
+      {/* Bot eyes & mouth */}
+      <circle cx="10.8" cy="14" r="0.6" fill="currentColor" stroke="none" />
+      <circle cx="13.2" cy="14" r="0.6" fill="currentColor" stroke="none" />
+      <path d="M10.8 16h2.4" />
+    </svg>
+  );
+}
 
 export function NavMenuIcon({ className = "w-5 h-5", strokeWidth = 2.5 }: { className?: string; strokeWidth?: number }) {
   return (
@@ -81,6 +121,11 @@ export default function NavigationDrawer({
   devSummary,
 }: NavigationDrawerProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+
+  const toggleCategory = (catId: string) => {
+    setCollapsedCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
+  };
   const [currentUser, setCurrentUser] = useState<CurrentUserSession | null>(null);
 
   // Synchronise latest user permissions whenever drawer opens
@@ -149,7 +194,7 @@ export default function NavigationDrawer({
 
   // Determine if a module is locked for the current user session
   const checkIsLocked = (moduleId: string): boolean => {
-    if (moduleId === 'dashboard' || moduleId === 'ai-agent') return false;
+    if (moduleId === 'dashboard' || moduleId === 'ai-agent' || moduleId === 'reports') return false;
     if (!currentUser) return false;
     // Master Admin has unrestricted access to everything
     if (currentUser.role === 'admin' || currentUser.email?.toLowerCase() === 'admin@gapanchor.com') {
@@ -170,104 +215,145 @@ export default function NavigationDrawer({
     return false;
   };
 
-  const sections = [
+  const categories = [
     {
-      id: 'dashboard',
-      moduleId: 'dashboard',
-      title: 'Dashboard',
-      icon: LayoutDashboard,
-      action: () => handleAction(() => { window.location.href = '/'; }),
+      id: 'primary',
+      label: null as string | null,
+      items: [
+        {
+          id: 'dashboard',
+          moduleId: 'dashboard',
+          title: 'Dashboard',
+          icon: Home,
+          action: () => handleAction(() => { window.location.href = '/'; }),
+        },
+        {
+          id: 'ai-agent',
+          moduleId: 'ai-agent',
+          title: 'AI Agent',
+          badge: 'BETA',
+          icon: AiAgentNavIcon,
+          action: () => handleAction(() => { window.location.href = '/ai-agent'; }),
+        },
+        {
+          id: 'comms',
+          moduleId: 'enquiries',
+          title: 'Leads',
+          icon: MessageSquare,
+          action: () => handleAction(() => { window.location.href = '/enquiries'; }),
+        },
+        {
+          id: 'reports',
+          moduleId: 'reports',
+          title: 'Reports',
+          icon: FileSpreadsheet,
+          action: () => handleAction(() => { window.location.href = '/reports'; }),
+        },
+      ],
     },
     {
-      id: 'ai-agent',
-      moduleId: 'ai-agent',
-      title: 'AI Agent (Beta)',
-      badge: 'BETA',
-      icon: Sparkles,
-      action: () => handleAction(() => { window.location.href = '/ai-agent'; }),
+      id: 'analytics',
+      label: 'ANALYTICS & FINANCE',
+      items: [
+        {
+          id: 'ops-analytics',
+          moduleId: 'ops',
+          title: 'Ops Peak Analytics',
+          icon: BarChart3,
+          action: () => handleAction(() => { window.location.href = '/ops-analytics'; }),
+        },
+        {
+          id: 'finance',
+          moduleId: 'finance',
+          title: 'Finance Intelligence',
+          icon: DollarSign,
+          action: () => handleAction(() => { window.location.href = '/finance/analytics'; }),
+        },
+      ],
     },
     {
-      id: 'ops-analytics',
-      moduleId: 'ops',
-      title: 'Ops Peak Analytics',
-      icon: BarChart3,
-      action: () => handleAction(() => { window.location.href = '/ops-analytics'; }),
+      id: 'communications',
+      label: 'COMMUNICATIONS',
+      items: [
+        {
+          id: 'whatsapp',
+          moduleId: 'whatsapp',
+          title: 'WhatsApp Sessions',
+          icon: Smartphone,
+          action: () => handleAction(() => { window.location.href = '/whatsapp'; }),
+        },
+        {
+          id: 'broadcasts',
+          moduleId: 'broadcasts',
+          title: 'WhatsApp Broadcasts',
+          icon: Send,
+          action: () => handleAction(() => { window.location.href = '/broadcasts'; }),
+        },
+      ],
     },
     {
-      id: 'finance',
-      moduleId: 'finance',
-      title: 'Finance Intelligence',
-      icon: DollarSign,
-      action: () => handleAction(() => { window.location.href = '/finance/analytics'; }),
+      id: 'operations',
+      label: 'OPERATIONS & TASKS',
+      items: [
+        {
+          id: 'tasks',
+          moduleId: 'tasks',
+          title: 'Tasks & Recurrence',
+          icon: CheckSquare,
+          action: () => handleAction(() => { window.location.href = '/tasks'; }),
+        },
+        {
+          id: 'job-support',
+          moduleId: 'job-support',
+          title: 'Job Support Operations',
+          icon: Briefcase,
+          action: () => handleAction(() => { window.location.href = '/job-support'; }),
+        },
+        {
+          id: 'ops',
+          moduleId: 'training',
+          title: 'GapAnchor Training Operations',
+          icon: GraduationCap,
+          action: () => handleAction(() => { window.location.href = '/training'; }),
+        },
+        {
+          id: 'calendar',
+          moduleId: 'calendar',
+          title: 'GapAnchor Calendar',
+          icon: Calendar,
+          action: () => handleAction(() => { window.location.href = '/calendar'; }),
+        },
+      ],
     },
     {
-      id: 'comms',
-      moduleId: 'enquiries',
-      title: 'Leads',
-      icon: MessageSquare,
-      action: () => handleAction(() => { window.location.href = '/enquiries'; }),
-    },
-    {
-      id: 'whatsapp',
-      moduleId: 'whatsapp',
-      title: 'WhatsApp Sessions',
-      icon: Smartphone,
-      action: () => handleAction(() => { window.location.href = '/whatsapp'; }),
-    },
-    {
-      id: 'broadcasts',
-      moduleId: 'broadcasts',
-      title: 'WhatsApp Broadcasts',
-      icon: Send,
-      action: () => handleAction(() => { window.location.href = '/broadcasts'; }),
-    },
-    {
-      id: 'tasks',
-      moduleId: 'tasks',
-      title: 'Tasks & Recurrence',
-      icon: CheckSquare,
-      action: () => handleAction(() => { window.location.href = '/tasks'; }),
-    },
-    {
-      id: 'job-support',
-      moduleId: 'job-support',
-      title: 'Job Support Operations',
-      icon: Briefcase,
-      action: () => handleAction(() => { window.location.href = '/job-support'; }),
-    },
-    {
-      id: 'ops',
-      moduleId: 'training',
-      title: 'GapAnchor Training Operations',
-      icon: Calendar,
-      action: () => handleAction(() => { window.location.href = '/training'; }),
-    },
-    {
-      id: 'dev',
-      moduleId: 'dev',
-      title: 'Dev Progress & Infra',
-      icon: Code2,
-      action: () => scrollToSection('dev-section'),
-    },
-    {
-      id: 'calendar',
-      moduleId: 'calendar',
-      title: 'GapAnchor Calendar',
-      icon: Calendar,
-      action: () => handleAction(() => { window.location.href = '/calendar'; }),
-    },
-    {
-      id: 'setup',
-      moduleId: 'setup',
-      title: 'API & Integration Setup',
-      icon: Settings,
-      action: () => scrollToSection('setup-section'),
+      id: 'system',
+      label: 'SYSTEM & INFRA',
+      items: [
+        {
+          id: 'dev',
+          moduleId: 'dev',
+          title: 'Dev Progress & Infra',
+          icon: Code2,
+          action: () => scrollToSection('dev-section'),
+        },
+        {
+          id: 'setup',
+          moduleId: 'setup',
+          title: 'API & Integration Setup',
+          icon: Settings,
+          action: () => scrollToSection('setup-section'),
+        },
+      ],
     },
   ];
 
-  const filteredSections = sections.filter((sec) =>
-    sec.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const q = searchQuery.trim().toLowerCase();
+  const filteredCategories = categories
+    .map((cat) => ({
+      ...cat,
+      items: cat.items.filter((item) => item.title.toLowerCase().includes(q)),
+    }))
+    .filter((cat) => cat.items.length > 0);
 
   return (
     <div
@@ -330,76 +416,105 @@ export default function NavigationDrawer({
             </div>
           </div>
 
-          {/* Drawer Body - High Contrast Module Links */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scrollbar">
+          {/* Drawer Body - Categorized Reference Navigation */}
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2 custom-scrollbar">
             {/* User Account Profile & Actions */}
-            <UserNav variant="drawer" onOpenSetup={onOpenSetupModal} />
+            <div className="pb-2">
+              <UserNav variant="drawer" onOpenSetup={onOpenSetupModal} />
+            </div>
 
-            {filteredSections.length === 0 ? (
+            {filteredCategories.length === 0 ? (
               <div className="text-center py-8 text-slate-400 dark:text-slate-300 text-xs">
                 No matching navigation modules found for "{searchQuery}".
               </div>
             ) : (
-              filteredSections.map((sec) => {
-                const IconComp = sec.icon;
-                const isLocked = checkIsLocked(sec.moduleId);
+              filteredCategories.map((cat, catIdx) => {
+                const isCollapsed = !q && Boolean(collapsedCategories[cat.id]);
 
                 return (
                   <div
-                    key={sec.id}
-                    onClick={() => {
-                      if (isLocked) {
-                        toast.error(
-                          "You don't currently have access to this module. Please contact your administrator.",
-                          {
-                            id: `locked-${sec.id}`,
-                            duration: 4000,
-                          }
-                        );
-                        return;
-                      }
-                      sec.action();
-                    }}
-                    className={`group p-3 sm:py-3.5 sm:px-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-3 ${isLocked
-                      ? 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900/60 opacity-65 hover:opacity-85 hover:border-slate-300 dark:hover:border-white/20 cursor-not-allowed'
-                      : 'border-slate-200 dark:border-white/20 bg-white dark:bg-slate-900/95 transition-all duration-200 hover:border-blue-500/70 dark:hover:border-cyan-500/70 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm dark:shadow-lg dark:hover:shadow-cyan-500/15 cursor-pointer'
-                      }`}
+                    key={cat.id}
+                    className={
+                      catIdx > 0
+                        ? 'pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80'
+                        : ''
+                    }
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <IconComp
-                        size={18}
-                        className={`${isLocked
-                          ? 'text-slate-400 dark:text-slate-500'
-                          : 'text-blue-600 dark:text-cyan-400 group-hover:text-blue-500 dark:group-hover:text-cyan-300'
-                          } transition-colors shrink-0`}
-                      />
-                      <h3
-                        className={`text-xs sm:text-sm font-bold truncate transition-colors ${isLocked
-                          ? 'text-slate-400 dark:text-slate-400 group-hover:text-slate-500 dark:group-hover:text-slate-300'
-                          : 'text-slate-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-200'
-                          }`}
+                    {cat.label && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCategory(cat.id)}
+                        className="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer"
                       >
-                        {sec.title}
-                      </h3>
-                      {'badge' in sec && sec.badge && (
-                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
-                          {sec.badge}
-                        </span>
-                      )}
-                    </div>
+                        <span>{cat.label}</span>
+                        {isCollapsed ? (
+                          <ChevronDown size={14} className="text-slate-400" />
+                        ) : (
+                          <ChevronUp size={14} className="text-slate-400" />
+                        )}
+                      </button>
+                    )}
 
-                    {isLocked ? (
-                      <div
-                        className="flex items-center gap-1.5 text-slate-400"
-                        title="Restricted module"
-                      >
-                        <Lock size={15} className="text-slate-400 shrink-0" />
+                    {!isCollapsed && (
+                      <div className="space-y-0.5 mt-0.5">
+                        {cat.items.map((sec) => {
+                          const IconComp = sec.icon;
+                          const isLocked = checkIsLocked(sec.moduleId);
+
+                          return (
+                            <button
+                              key={sec.id}
+                              type="button"
+                              onClick={() => {
+                                if (isLocked) {
+                                  toast.error(
+                                    "You don't currently have access to this module. Please contact your administrator.",
+                                    {
+                                      id: `locked-${sec.id}`,
+                                      duration: 4000,
+                                    }
+                                  );
+                                  return;
+                                }
+                                sec.action();
+                              }}
+                              className={`w-full px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-left transition-colors ${
+                                isLocked
+                                  ? 'opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500'
+                                  : 'hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-800 dark:text-slate-200 cursor-pointer'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <IconComp
+                                  size={18}
+                                  strokeWidth={1.75}
+                                  className={`shrink-0 ${
+                                    isLocked
+                                      ? 'text-slate-400 dark:text-slate-500'
+                                      : 'text-slate-600 dark:text-slate-300'
+                                  }`}
+                                />
+                                <span className="text-[13.5px] font-medium truncate">
+                                  {sec.title}
+                                </span>
+                                {'badge' in sec && sec.badge && (
+                                  <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                                    {sec.badge}
+                                  </span>
+                                )}
+                              </div>
+
+                              {isLocked && (
+                                <Lock
+                                  size={14}
+                                  className="text-slate-400 shrink-0"
+                                  aria-label="Restricted module"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
-                    ) : (
-                      <ArrowUpRight
-                        size={16}
-                        className="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
-                      />
                     )}
                   </div>
                 );
