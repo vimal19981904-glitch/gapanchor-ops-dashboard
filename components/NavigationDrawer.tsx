@@ -24,6 +24,7 @@ import {
   ChevronUp,
   ChevronDown,
   GraduationCap,
+  ShieldCheck,
 } from 'lucide-react';
 import UserNav from '@/components/UserNav';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -248,6 +249,13 @@ export default function NavigationDrawer({
           title: 'Reports',
           icon: FileSpreadsheet,
           action: () => handleAction(() => { window.location.href = '/reports'; }),
+        },
+        {
+          id: 'approvals',
+          moduleId: 'approvals',
+          title: 'Approvals',
+          icon: ShieldCheck,
+          action: () => handleAction(() => { window.location.href = '/approvals'; }),
         },
       ],
     },

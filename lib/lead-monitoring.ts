@@ -25,6 +25,7 @@ export async function sendNtfyLeadAlert(payload: LeadEmailPayload): Promise<void
         Title: safeTitle,
         Priority: 'urgent',
         Click: `${baseUrl}/enquiries`,
+        Icon: 'https://gapanchor-ops-dashboard-two.vercel.app/favicon.png',
       },
       body: message,
     });
@@ -85,6 +86,7 @@ export async function sendNtfyPipelineDueAlert(params: {
         Priority: 'urgent',
         Markdown: 'yes',
         Click: `${baseUrl}/enquiries`,
+        Icon: 'https://gapanchor-ops-dashboard-two.vercel.app/favicon.png',
       },
       body: message,
     });
