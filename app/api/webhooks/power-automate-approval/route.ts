@@ -25,24 +25,48 @@ export async function POST(req: Request) {
       );
     }
 
-    const defaultDetails = [
-      `Send payment email to ${customerEmail} for ${course}.`,
-      emailSubject ? `Subject: ${emailSubject}` : '',
-      emailBody ? `Inquiry: ${emailBody.slice(0, 180)}` : '',
-    ]
-      .filter(Boolean)
-      .join(' • ');
+    // Parse structured lead fields from emailBody if present
+    const nameMatch = emailBody.match(/Name:\s*([^\r\n]+?)(?:\s+Email:|$)/i);
+    const phoneMatch = emailBody.match(/Phone:\s*([^\r\n]+?)(?:\s+Service\s*Type:|$)/i);
+    const serviceMatch = emailBody.match(/Service\s*Type:\s*([^\r\n]+?)(?:\s+Training\s*Type:|\s+Message:|$)/i);
+
+    const parsedName = (nameMatch?.[1] || leadName).trim();
+    const parsedPhone = (phoneMatch?.[1] || body?.phone || '').trim();
+    const parsedDepartment = (serviceMatch?.[1] || body?.department || 'Training').trim();
+
+    // Deduplicate rapid Power Automate retries (same customerEmail + course within 60s)
+    const sixtySecondsAgo = new Date(Date.now() - 60 * 1000);
+    const existingRecent = await prisma.task.findFirst({
+      where: {
+        status: 'OPEN',
+        relatedPhone: customerEmail || null,
+        createdAt: { gte: sixtySecondsAgo },
+        description: { contains: '"kind":"APPROVAL"' },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (existingRecent) {
+      return NextResponse.json({
+        success: true,
+        approvalId: existingRecent.id,
+        status: 'PENDING',
+        deduplicated: true,
+      });
+    }
 
     const meta = {
       kind: 'APPROVAL',
       category,
       customerEmail,
-      leadName,
+      leadName: parsedName,
+      phone: parsedPhone,
+      department: parsedDepartment,
       course,
       emailSubject: emailSubject || null,
       callbackUrl: callbackUrl || null,
       source: body?.source || 'Power Automate',
-      details: body?.details || defaultDetails,
+      details: `${parsedName} • ${parsedPhone || 'No phone'} • ${customerEmail} • ${course} (${parsedDepartment})`,
     };
 
     const task = await prisma.task.create({

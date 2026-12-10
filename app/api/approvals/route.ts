@@ -47,6 +47,8 @@ export async function GET() {
         category: meta.category || 'PAYMENT',
         customerEmail: meta.customerEmail || t.relatedPhone || '',
         leadName: meta.leadName || '',
+        phone: meta.phone || '',
+        department: meta.department || 'Training',
         course: meta.course || '',
         source: meta.source || 'Power Automate',
         details: meta.details || '',

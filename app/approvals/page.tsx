@@ -15,6 +15,8 @@ interface ApprovalItem {
   category: 'PAYMENT' | 'AI_AGENT' | string;
   customerEmail: string;
   leadName: string;
+  phone?: string;
+  department?: string;
   course: string;
   source: string;
   details: string;
@@ -173,13 +175,19 @@ export default function ApprovalsPage() {
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 sm:p-5 shadow-xs space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <div className="space-y-1.5">
+                    <h2 className="text-[15px] font-semibold text-[#111827] dark:text-white">
                       {item.title}
                     </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                      {item.details || `${item.leadName} (${item.customerEmail}) — ${item.course}`}
-                    </p>
+                    <div className="text-[13.5px] text-[#374151] dark:text-slate-300 space-y-0.5">
+                      <div>
+                        <span className="font-medium text-[#111827] dark:text-white">{item.leadName || item.customerEmail}</span>
+                        {item.phone ? ` • ${item.phone}` : ''}
+                      </div>
+                      <div className="text-[#4B5563] dark:text-slate-400">
+                        {item.customerEmail} • {item.course}{item.department ? ` (${item.department})` : ''}
+                      </div>
+                    </div>
                   </div>
                   <Badge
                     variant={item.status === 'PENDING' ? 'default' : 'secondary'}
@@ -189,33 +197,31 @@ export default function ApprovalsPage() {
                   </Badge>
                 </div>
 
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Source: {item.source} • {new Date(item.createdAt).toLocaleString('en-IN')}
-                </p>
-
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#6B7280] dark:text-slate-400">
                   {item.status === 'PENDING'
-                    ? 'Approving authorizes the downstream email/action to execute immediately.'
+                    ? 'Approving authorizes sending the payment email immediately.'
                     : item.status === 'APPROVED'
                     ? 'Approved and dispatched.'
-                    : 'Rejected — downstream flow was stopped.'}
+                    : 'Rejected — flow stopped.'}
                 </p>
 
                 {item.status === 'PENDING' ? (
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <div className="grid grid-cols-2 gap-3 pt-1">
                     <button
                       type="button"
                       disabled={processingId === item.id}
                       onClick={() => handleDecision(item.id, 'REJECT')}
-                      className="h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                      style={{ backgroundColor: '#ffffff', color: '#111827' }}
+                      className="h-10 rounded-lg border border-[#D1D5DB] text-sm font-semibold hover:bg-[#F9FAFB] transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      Reject
+                      Cancel
                     </button>
                     <button
                       type="button"
                       disabled={processingId === item.id}
                       onClick={() => handleDecision(item.id, 'APPROVE')}
-                      className="h-10 rounded-lg bg-slate-950 dark:bg-white text-white dark:text-slate-950 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50"
+                      style={{ backgroundColor: '#111827', color: '#ffffff' }}
+                      className="h-10 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
                     >
                       {processingId === item.id ? 'Processing…' : 'Approve'}
                     </button>
