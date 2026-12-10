@@ -393,6 +393,7 @@ model TaskRecurrence {
   id             String                  @id @default(cuid())
   title          String
   description    String?                 @db.Text
+  checklistJson  String?                 @db.Text
   frequency      TaskRecurrenceFrequency @default(WEEKLY)
   intervalDays   Int?
   priority       TaskPriority            @default(MEDIUM)
@@ -412,7 +413,9 @@ model Task {
   id               String          @id @default(cuid())
   title            String
   description      String?         @db.Text
-  status           String          @default("OPEN") // OPEN, IN_PROGRESS, OVERDUE, COMPLETED, CANCELLED, EXPIRED
+  checklistJson    String?         @db.Text
+  aiMetaJson       String?         @db.Text
+  status           String          @default("OPEN") // OPEN, IN_PROGRESS, REVIEW, OVERDUE, COMPLETED, CANCELLED, EXPIRED
   priority         TaskPriority    @default(MEDIUM)
   dueAt            DateTime?
   expiresAt        DateTime?

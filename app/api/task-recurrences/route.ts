@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { TaskPriority, TaskRecurrenceFrequency } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { parseChecklist, serializeChecklist } from '@/lib/tasks/task-utils';
 import { rejectIfDemo, requireModuleAccess } from '@/lib/wacrm/api-auth';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,13 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, recurrences });
+    return NextResponse.json({
+      success: true,
+      recurrences: recurrences.map((r) => ({
+        ...r,
+        checklist: parseChecklist(r.checklistJson),
+      })),
+    });
   } catch (err) {
     console.error('[GET /api/task-recurrences]', err);
     return NextResponse.json(
@@ -74,10 +81,15 @@ export async function POST(req: Request) {
       }
     }
 
+    const checklistJson = Array.isArray(body?.checklist)
+      ? serializeChecklist(body.checklist)
+      : null;
+
     const created = await prisma.taskRecurrence.create({
       data: {
         title,
         description: body?.description ? String(body.description).trim() : null,
+        checklistJson,
         frequency,
         intervalDays,
         priority,
@@ -89,7 +101,10 @@ export async function POST(req: Request) {
       include: { _count: { select: { tasks: true } } },
     });
 
-    return NextResponse.json({ success: true, recurrence: created });
+    return NextResponse.json({
+      success: true,
+      recurrence: { ...created, checklist: parseChecklist(created.checklistJson) },
+    });
   } catch (err) {
     console.error('[POST /api/task-recurrences]', err);
     return NextResponse.json(
@@ -116,6 +131,7 @@ export async function PATCH(req: Request) {
     const data: Record<string, unknown> = {};
     if (typeof body?.isActive === 'boolean') data.isActive = body.isActive;
     if (typeof body?.title === 'string' && body.title.trim()) data.title = body.title.trim();
+    if (Array.isArray(body?.checklist)) data.checklistJson = serializeChecklist(body.checklist);
 
     const updated = await prisma.taskRecurrence.update({
       where: { id },
@@ -123,7 +139,10 @@ export async function PATCH(req: Request) {
       include: { _count: { select: { tasks: true } } },
     });
 
-    return NextResponse.json({ success: true, recurrence: updated });
+    return NextResponse.json({
+      success: true,
+      recurrence: { ...updated, checklist: parseChecklist(updated.checklistJson) },
+    });
   } catch (err) {
     console.error('[PATCH /api/task-recurrences]', err);
     return NextResponse.json(

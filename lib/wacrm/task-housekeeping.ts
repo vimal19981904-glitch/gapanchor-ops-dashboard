@@ -1,5 +1,6 @@
 import type { TaskPriority, TaskRecurrenceFrequency } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { resetChecklistForRecurrence } from '@/lib/tasks/task-utils';
 
 const ESCALATION_ORDER: Record<TaskPriority, TaskPriority> = {
   LOW: 'MEDIUM',
@@ -110,6 +111,7 @@ export async function runTaskHousekeepingNow() {
         data: {
           title: rec.title,
           description: rec.description,
+          checklistJson: resetChecklistForRecurrence(rec.checklistJson),
           status: 'OPEN',
           priority: rec.priority,
           assignedToId: rec.assignedToId,

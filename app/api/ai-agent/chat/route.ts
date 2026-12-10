@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import type { TaskPriority } from '@prisma/client';
 import { getSessionUser } from '@/lib/auth/rbac';
 import { runAiAgentGraph } from '@/lib/ai-agent/graph';
 import type { AgentMode } from '@/lib/ai-agent/types';
 import { prisma } from '@/lib/prisma';
+import { cleanPhone, serializeChecklist } from '@/lib/tasks/task-utils';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -102,7 +104,7 @@ export async function POST(req: Request) {
       userMessage: message,
     });
 
-    // Persist assistant advisor reply (still zero CRM mutations)
+    // Persist assistant advisor reply first so we have messageId
     const assistantMsg = await prisma.aiAgentMessage.create({
       data: {
         threadId: thread.id,
@@ -116,6 +118,77 @@ export async function POST(req: Request) {
         interruptJson: JSON.stringify(result.interruptPreview),
       },
     });
+
+    // Requirement 6: Every task created by AI Agent appears instantly in Tasks & Escalations
+    // tagged "Created by AI Agent" with Pending Approval status, synced with Chat.
+    const syncedActions = await Promise.all(
+      (result.proposedActions || []).map(async (act) => {
+        if (act.actionType !== 'CREATE_TASK') return act;
+        const p = (act.payloadPreview || {}) as Record<string, any>;
+        const rawPriority = String(p.priority || 'MEDIUM').toUpperCase();
+        const priority: TaskPriority = (
+          ['LOW', 'MEDIUM', 'HIGH', 'URGENT'].includes(rawPriority) ? rawPriority : 'MEDIUM'
+        ) as TaskPriority;
+        const dueAt = p.dueAt ? new Date(String(p.dueAt)) : null;
+        const validDueAt = dueAt && !Number.isNaN(dueAt.getTime()) ? dueAt : null;
+        const checklist = Array.isArray(p.checklist) ? p.checklist : [];
+
+        const aiMeta = {
+          createdByAiAgent: true,
+          executionStatus: 'PENDING_APPROVAL',
+          planSteps: Array.isArray(p.planSteps) ? p.planSteps : [],
+          options: Array.isArray(p.options) ? p.options : undefined,
+          selectedOption: p.selectedOption || null,
+          threadId: thread.id,
+          messageId: assistantMsg.id,
+          actionId: act.id,
+          actionType: act.actionType,
+        };
+
+        const createdTask = await prisma.task.create({
+          data: {
+            title: String(p.title || 'AI Agent Task').trim(),
+            description: p.description ? String(p.description).trim() : null,
+            checklistJson: checklist.length > 0 ? serializeChecklist(checklist) : null,
+            aiMetaJson: JSON.stringify(aiMeta),
+            status: 'OPEN',
+            priority,
+            dueAt: validDueAt,
+            assignedToId: p.assignedToId ? String(p.assignedToId) : user.id,
+            assignedToName: p.assignedToName ? String(p.assignedToName) : user.name,
+            relatedPhone: cleanPhone(p.relatedPhone),
+            relatedEnquiryId: p.relatedEnquiryId ? String(p.relatedEnquiryId) : null,
+            activities: {
+              create: {
+                action: 'CREATED_BY_AI_AGENT',
+                actorName: user.name || 'AI Agent',
+                details: `Created by AI Agent from chat — awaiting approval`,
+              },
+            },
+          },
+        });
+
+        return {
+          ...act,
+          executedTask: {
+            id: createdTask.id,
+            title: createdTask.title,
+            status: createdTask.status,
+            priority: createdTask.priority,
+            assignedToName: createdTask.assignedToName,
+            dueAt: createdTask.dueAt?.toISOString() ?? null,
+          },
+        };
+      }),
+    );
+
+    if (syncedActions.some((a) => a.actionType === 'CREATE_TASK')) {
+      result.proposedActions = syncedActions;
+      await prisma.aiAgentMessage.update({
+        where: { id: assistantMsg.id },
+        data: { actionsJson: JSON.stringify(syncedActions) },
+      });
+    }
 
     await prisma.aiAgentThread.update({
       where: { id: thread.id },

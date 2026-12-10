@@ -48,6 +48,10 @@ export interface ProposedTaskDraft {
   relatedPhone?: string | null;
   relatedEnquiryId?: string | null;
   matchedLeadName?: string | null;
+  planSteps?: string[];
+  checklist?: Array<{ id: string; text: string; done: boolean; order: number }>;
+  options?: Array<{ id: string; label: string; description?: string }>;
+  selectedOption?: string | null;
 }
 
 export interface ExecutedTaskResult {

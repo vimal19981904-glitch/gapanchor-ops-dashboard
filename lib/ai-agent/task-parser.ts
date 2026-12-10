@@ -33,7 +33,10 @@ export function isTaskCreationIntent(message: string): boolean {
     /\b(?:assign|delegate)\s+(?:it|this|to)?\s*(?:to\s+)?(?:employee\s*[abc]|master\s*admin)/i.test(
       clean,
     ) ||
-    /\bremind\s+(?:me|myself|employee\s*[abc]|master\s*admin|[a-z]+)\s+to\b/i.test(clean)
+    /\bremind\s+(?:me|myself|employee\s*[abc]|master\s*admin|[a-z]+)\s+to\b/i.test(clean) ||
+    /\b(?:send|trigger|dispatch|email|follow\s*up)\b.{0,50}\b(?:payment|email|whatsapp|quote|invoice|demo|lead|wms|blueyonder|o9|manhattan)\b/i.test(
+      clean,
+    )
   );
 }
 
@@ -273,9 +276,48 @@ export function extractTaskDraftFromPrompt(
     return lower.includes(name) || (firstWord.length >= 4 && lower.includes(firstWord));
   });
 
+  // Build short plan & checklist + tappable template options when relevant
+  const isEmailOrPayment = /\b(?:payment|email|mail|invoice|quote|template|send)\b/i.test(lower);
+  const planSteps = isEmailOrPayment
+    ? [
+        'Verify lead contact details & email address',
+        'Confirm email / payment template selection',
+        'Trigger Power Automate webhook on approval',
+        'Log dispatch confirmation in task activity',
+      ]
+    : [
+        'Review task requirements & owner assignment',
+        'Contact lead / complete requested action',
+        'Record outcome notes & close task',
+      ];
+
+  const checklist = planSteps.map((step, idx) => ({
+    id: `ai-chk-${Date.now()}-${idx}`,
+    text: step,
+    done: false,
+    order: idx,
+  }));
+
+  const options = isEmailOrPayment
+    ? [
+        { id: 'manhattan-active', label: 'Manhattan Active WMS' },
+        { id: 'manhattan-proactive', label: 'Manhattan Proactive' },
+        { id: 'blueyonder-wms', label: 'BlueYonder WMS' },
+        { id: 'o9-solutions', label: 'o9 Solutions' },
+      ]
+    : undefined;
+
+  let selectedOption: string | null = null;
+  if (options) {
+    if (lower.includes('proactive')) selectedOption = 'Manhattan Proactive';
+    else if (lower.includes('blueyonder')) selectedOption = 'BlueYonder WMS';
+    else if (lower.includes('o9')) selectedOption = 'o9 Solutions';
+    else if (lower.includes('manhattan') || lower.includes('wms')) selectedOption = 'Manhattan Active WMS';
+  }
+
   return {
     title,
-    description: `Voice / AI Copilot Request: "${userMessage.trim()}"`,
+    description: `Created by AI Agent from request: "${userMessage.trim()}"`,
     priority,
     dueAt,
     assignedToId,
@@ -283,5 +325,9 @@ export function extractTaskDraftFromPrompt(
     relatedPhone: matchedLead?.phone || null,
     relatedEnquiryId: matchedLead?.id || null,
     matchedLeadName: matchedLead?.participantName || null,
+    planSteps,
+    checklist,
+    options,
+    selectedOption,
   };
 }

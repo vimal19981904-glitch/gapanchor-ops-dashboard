@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   X,
   Search,
@@ -121,6 +122,7 @@ export default function NavigationDrawer({
   commsSummary,
   devSummary,
 }: NavigationDrawerProps) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
 
@@ -129,9 +131,12 @@ export default function NavigationDrawer({
   };
   const [currentUser, setCurrentUser] = useState<CurrentUserSession | null>(null);
 
-  // Synchronise latest user permissions whenever drawer opens
+  // Synchronise latest user permissions & prefetch key routes whenever drawer opens
   useEffect(() => {
     if (isOpen) {
+      ['/', '/tasks', '/approvals', '/ai-agent', '/enquiries', '/reports'].forEach((route) => {
+        router.prefetch(route);
+      });
       fetch('/api/auth/me')
         .then((res) => res.json())
         .then((data) => {
@@ -141,7 +146,7 @@ export default function NavigationDrawer({
         })
         .catch(() => { });
     }
-  }, [isOpen]);
+  }, [isOpen, router]);
 
   // Close on Escape key
   useEffect(() => {
@@ -171,7 +176,7 @@ export default function NavigationDrawer({
   const scrollToSection = (sectionId: string) => {
     onClose();
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
-      window.location.href = `/#${sectionId}`;
+      router.push(`/#${sectionId}`);
       return;
     }
     setTimeout(() => {
@@ -184,6 +189,11 @@ export default function NavigationDrawer({
         }, 2000);
       }
     }, 150);
+  };
+
+  const navigateTo = (path: string) => {
+    onClose();
+    router.push(path);
   };
 
   const handleAction = (action: () => void) => {
@@ -226,7 +236,7 @@ export default function NavigationDrawer({
           moduleId: 'dashboard',
           title: 'Dashboard',
           icon: Home,
-          action: () => handleAction(() => { window.location.href = '/'; }),
+          action: () => navigateTo('/'),
         },
         {
           id: 'ai-agent',
@@ -234,28 +244,28 @@ export default function NavigationDrawer({
           title: 'AI Agent',
           badge: 'BETA',
           icon: AiAgentNavIcon,
-          action: () => handleAction(() => { window.location.href = '/ai-agent'; }),
+          action: () => navigateTo('/ai-agent'),
         },
         {
           id: 'comms',
           moduleId: 'enquiries',
           title: 'Leads',
           icon: MessageSquare,
-          action: () => handleAction(() => { window.location.href = '/enquiries'; }),
+          action: () => navigateTo('/enquiries'),
         },
         {
           id: 'reports',
           moduleId: 'reports',
           title: 'Reports',
           icon: FileSpreadsheet,
-          action: () => handleAction(() => { window.location.href = '/reports'; }),
+          action: () => navigateTo('/reports'),
         },
         {
           id: 'approvals',
           moduleId: 'approvals',
           title: 'Approvals',
           icon: ShieldCheck,
-          action: () => handleAction(() => { window.location.href = '/approvals'; }),
+          action: () => navigateTo('/approvals'),
         },
       ],
     },
@@ -268,14 +278,14 @@ export default function NavigationDrawer({
           moduleId: 'ops',
           title: 'Ops Peak Analytics',
           icon: BarChart3,
-          action: () => handleAction(() => { window.location.href = '/ops-analytics'; }),
+          action: () => navigateTo('/ops-analytics'),
         },
         {
           id: 'finance',
           moduleId: 'finance',
           title: 'Finance Intelligence',
           icon: DollarSign,
-          action: () => handleAction(() => { window.location.href = '/finance/analytics'; }),
+          action: () => navigateTo('/finance/analytics'),
         },
       ],
     },
@@ -288,14 +298,14 @@ export default function NavigationDrawer({
           moduleId: 'whatsapp',
           title: 'WhatsApp Sessions',
           icon: Smartphone,
-          action: () => handleAction(() => { window.location.href = '/whatsapp'; }),
+          action: () => navigateTo('/whatsapp'),
         },
         {
           id: 'broadcasts',
           moduleId: 'broadcasts',
           title: 'WhatsApp Broadcasts',
           icon: Send,
-          action: () => handleAction(() => { window.location.href = '/broadcasts'; }),
+          action: () => navigateTo('/broadcasts'),
         },
       ],
     },
@@ -308,28 +318,28 @@ export default function NavigationDrawer({
           moduleId: 'tasks',
           title: 'Tasks & Recurrence',
           icon: CheckSquare,
-          action: () => handleAction(() => { window.location.href = '/tasks'; }),
+          action: () => navigateTo('/tasks'),
         },
         {
           id: 'job-support',
           moduleId: 'job-support',
           title: 'Job Support Operations',
           icon: Briefcase,
-          action: () => handleAction(() => { window.location.href = '/job-support'; }),
+          action: () => navigateTo('/job-support'),
         },
         {
           id: 'ops',
           moduleId: 'training',
           title: 'GapAnchor Training Operations',
           icon: GraduationCap,
-          action: () => handleAction(() => { window.location.href = '/training'; }),
+          action: () => navigateTo('/training'),
         },
         {
           id: 'calendar',
           moduleId: 'calendar',
           title: 'GapAnchor Calendar',
           icon: Calendar,
-          action: () => handleAction(() => { window.location.href = '/calendar'; }),
+          action: () => navigateTo('/calendar'),
         },
       ],
     },
@@ -537,7 +547,7 @@ export default function NavigationDrawer({
               <span>GapAnchor Ops Suite</span>
             </div>
             <button
-              onClick={() => handleAction(() => { window.location.href = '/finance/analytics'; })}
+              onClick={() => navigateTo('/finance/analytics')}
               className="text-[11px] font-bold text-blue-600 dark:text-brand-400 hover:text-blue-700 dark:hover:text-brand-300 underline underline-offset-2 flex items-center gap-1 cursor-pointer"
             >
               <span>Quick Ledger</span>
