@@ -30,11 +30,51 @@ export async function GET() {
       take: 100,
     });
 
+    // Enrich missing leadName/phone from Enquiry table by email
+    const emailsToLookup = Array.from(
+      new Set(
+        tasks
+          .map((t) => {
+            try {
+              const m = JSON.parse(t.description || '{}');
+              return m.customerEmail || t.relatedPhone || '';
+            } catch {
+              return t.relatedPhone || '';
+            }
+          })
+          .filter(Boolean)
+      )
+    );
+
+    const enquiryMap = new Map<string, { participantName: string; phone: string; serviceType: string | null }>();
+    if (emailsToLookup.length > 0) {
+      const matchedEnquiries = await prisma.enquiry.findMany({
+        where: { email: { in: emailsToLookup } },
+        select: { email: true, participantName: true, phone: true, serviceType: true },
+        orderBy: { messageTimestamp: 'desc' },
+      });
+      for (const e of matchedEnquiries) {
+        if (e.email && !enquiryMap.has(e.email.toLowerCase())) {
+          enquiryMap.set(e.email.toLowerCase(), {
+            participantName: e.participantName,
+            phone: e.phone,
+            serviceType: e.serviceType,
+          });
+        }
+      }
+    }
+
     const approvals = tasks.map((t) => {
       let meta: any = {};
       try {
         meta = JSON.parse(t.description || '{}');
       } catch {}
+      const email = meta.customerEmail || t.relatedPhone || '';
+      const enq = email ? enquiryMap.get(email.toLowerCase()) : undefined;
+      const resolvedName =
+        meta.leadName && meta.leadName !== email
+          ? meta.leadName
+          : enq?.participantName || meta.leadName || 'Lead';
       return {
         id: t.id,
         title: t.title,
@@ -45,10 +85,10 @@ export async function GET() {
             ? 'REJECTED'
             : 'PENDING',
         category: meta.category || 'PAYMENT',
-        customerEmail: meta.customerEmail || t.relatedPhone || '',
-        leadName: meta.leadName || '',
-        phone: meta.phone || '',
-        department: meta.department || 'Training',
+        customerEmail: email,
+        leadName: resolvedName,
+        phone: meta.phone || enq?.phone || '',
+        department: meta.department || enq?.serviceType || 'Training',
         course: meta.course || '',
         source: meta.source || 'Power Automate',
         details: meta.details || '',

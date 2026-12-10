@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Clock, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, RefreshCw, Search, ShieldCheck, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 
 interface ApprovalItem {
   id: string;
@@ -25,10 +26,37 @@ interface ApprovalItem {
   completedAt: string | null;
 }
 
+function formatCompactDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatDuration(startIso: string, endIso: string | null): string | null {
+  if (!endIso) return null;
+  const start = new Date(startIso).getTime();
+  const end = new Date(endIso).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  const diffMin = Math.round((end - start) / 60000);
+  if (diffMin < 1) return '<1 min';
+  if (diffMin < 60) return `${diffMin} min`;
+  const hrs = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+}
+
 export default function ApprovalsPage() {
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'PAYMENT' | 'AI_AGENT' | 'ALL'>('PAYMENT');
+  const [activeTab, setActiveTab] = useState<'PAYMENT' | 'AI_AGENT' | 'TASK_REVIEW' | 'CALENDAR' | 'ALL'>('PAYMENT');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [courseFilter, setCourseFilter] = useState('ALL');
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   const fetchApprovals = async () => {
@@ -64,10 +92,15 @@ export default function ApprovalsPage() {
       if (!data.success) {
         throw new Error(data.error || 'Action failed');
       }
+      const nowIso = new Date().toISOString();
       setApprovals((prev) =>
         prev.map((a) =>
           a.id === id
-            ? { ...a, status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED' }
+            ? {
+                ...a,
+                status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+                completedAt: nowIso,
+              }
             : a
         )
       );
@@ -87,15 +120,161 @@ export default function ApprovalsPage() {
     }
   };
 
-  const filtered = useMemo(() => {
-    if (activeTab === 'ALL') return approvals;
-    return approvals.filter((a) => a.category === activeTab);
-  }, [approvals, activeTab]);
+  const courseOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of approvals) {
+      if (a.course) set.add(a.course);
+    }
+    return Array.from(set).sort();
+  }, [approvals]);
 
-  const pendingCount = filtered.filter((a) => a.status === 'PENDING').length;
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return approvals.filter((a) => {
+      if (activeTab !== 'ALL' && a.category !== activeTab) return false;
+      if (courseFilter !== 'ALL' && a.course !== courseFilter) return false;
+      if (q) {
+        const hay = `${a.leadName} ${a.phone || ''} ${a.customerEmail} ${a.course} ${a.department || ''} ${a.title}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [approvals, activeTab, courseFilter, searchQuery]);
+
+  const pendingItems = useMemo(
+    () => filtered.filter((a) => a.status === 'PENDING'),
+    [filtered]
+  );
+
+  const approvedItems = useMemo(
+    () => filtered.filter((a) => a.status === 'APPROVED'),
+    [filtered]
+  );
+
+  const renderCard = (item: ApprovalItem) => {
+    const processingTime = formatDuration(item.createdAt, item.completedAt);
+
+    return (
+      <div
+        key={item.id}
+        className="rounded-lg border border-[#E5E7EB] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 px-3.5 py-3 space-y-2 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
+      >
+        {/* Card Header: Title + Plain Coloured Status */}
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[13.5px] font-semibold text-[#171717] dark:text-white leading-tight truncate">
+            {item.title}
+          </h3>
+          <span
+            style={{
+              color: item.status === 'APPROVED' ? '#15803D' : '#DC2626',
+            }}
+            className="shrink-0 text-[11px] font-semibold uppercase tracking-wide"
+          >
+            {item.status}
+          </span>
+        </div>
+
+        {/* Compact Two-Column Body */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] leading-4">
+          <div className="space-y-1 min-w-0">
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Name: </span>
+              <span className="font-medium text-[#171717] dark:text-white">
+                {item.leadName || '—'}
+              </span>
+            </div>
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Email: </span>
+              <span className="text-[#171717] dark:text-slate-300">
+                {item.customerEmail || '—'}
+              </span>
+            </div>
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Phone: </span>
+              <span className="text-[#171717] dark:text-slate-300">
+                {item.phone || '—'}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-1 min-w-0">
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Course: </span>
+              <span className="font-medium text-[#171717] dark:text-white">
+                {item.course || '—'}
+              </span>
+            </div>
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Department: </span>
+              <span className="text-[#171717] dark:text-slate-300">
+                {item.department || 'Training'}
+              </span>
+            </div>
+            <div className="truncate">
+              <span className="text-[#64748B] dark:text-slate-400">Source: </span>
+              <span className="text-[#171717] dark:text-slate-300">
+                {item.source || 'Power Automate'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Horizontal Timestamp Row */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[#64748B] dark:text-slate-400 pt-0.5">
+          <span>Received: {formatCompactDateTime(item.createdAt)}</span>
+          {item.status === 'APPROVED' && item.completedAt && (
+            <>
+              <span>•</span>
+              <span>Approved: {formatCompactDateTime(item.completedAt)}</span>
+              {processingTime && (
+                <>
+                  <span>•</span>
+                  <span>Processing: {processingTime}</span>
+                </>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Compact Footer / Actions */}
+        {item.status === 'PENDING' ? (
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              disabled={processingId === item.id}
+              onClick={() => handleDecision(item.id, 'REJECT')}
+              style={{ backgroundColor: '#ffffff', color: '#171717' }}
+              className="h-8 rounded-md border border-[#E5E7EB] text-xs font-medium hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={processingId === item.id}
+              onClick={() => handleDecision(item.id, 'APPROVE')}
+              style={{ backgroundColor: '#171717', color: '#ffffff' }}
+              className="h-8 rounded-md text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+            >
+              {processingId === item.id ? 'Processing…' : 'Approve'}
+            </button>
+          </div>
+        ) : (
+          <div className="text-[11.5px] font-medium pt-0.5">
+            {item.status === 'APPROVED' ? (
+              <span style={{ color: '#15803D' }}>
+                {item.hasCallback ? 'Approved & Dispatched' : 'Approved'}
+              </span>
+            ) : (
+              <span style={{ color: '#DC2626' }}>Rejected</span>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#050811] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#050811] text-[#171717] dark:text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#080D1B]/90 backdrop-blur-md">
         <div className="w-full px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -111,7 +290,6 @@ export default function ApprovalsPage() {
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
                 Approvals
               </h1>
-              {pendingCount > 0 && <Badge>{pendingCount} Pending</Badge>}
             </div>
           </div>
 
@@ -125,122 +303,108 @@ export default function ApprovalsPage() {
         </div>
       </header>
 
-      <main className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 space-y-4">
-        {/* Category Tabs */}
-        <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 p-1 bg-white dark:bg-slate-900/70 gap-1">
-          {(
-            [
-              ['PAYMENT', 'Payments'],
-              ['AI_AGENT', 'AI Agent'],
-              ['ALL', 'All'],
-            ] as const
-          ).map(([tabKey, label]) => (
-            <button
-              key={tabKey}
-              type="button"
-              onClick={() => setActiveTab(tabKey)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === tabKey
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+      <main className="w-full px-3 sm:px-5 lg:px-6 py-5 space-y-5">
+        {/* Category Tabs & Filters */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex flex-wrap rounded-xl border border-slate-300 dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
+            {(
+              [
+                ['PAYMENT', 'Payments'],
+                ['AI_AGENT', 'AI Agent'],
+                ['TASK_REVIEW', 'Task Reviews'],
+                ['CALENDAR', 'Calendar'],
+                ['ALL', 'All'],
+              ] as const
+            ).map(([tabKey, label]) => (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => setActiveTab(tabKey)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === tabKey
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name, phone, email..."
+                className="pl-8 h-9 text-xs border-slate-300 dark:border-slate-700"
+              />
+            </div>
+            <Select
+              aria-label="Filter by Enrolling For"
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+              className="h-9 text-xs w-44 border-slate-300 dark:border-slate-700"
             >
-              {label}
-            </button>
-          ))}
+              <option value="ALL">Enrolling For: All</option>
+              {courseOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
 
-        {/* Approval Cards */}
+        {/* Two Equal-Width Side-by-Side Sections */}
         {loading ? (
-          <div className="space-y-3">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-36 rounded-xl bg-slate-200/60 dark:bg-slate-800/50 animate-pulse" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {[...Array(2)].map((_, i) => (
+              <div key={i} className="h-52 rounded-xl bg-slate-200/60 dark:bg-slate-800/50 animate-pulse" />
             ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 text-center space-y-2">
-            <Clock className="w-8 h-8 text-slate-400 mx-auto" />
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              No {activeTab === 'PAYMENT' ? 'payment' : activeTab === 'AI_AGENT' ? 'AI Agent' : ''} approvals right now
-            </p>
-            <p className="text-xs text-slate-500">
-              When Power Automate or the AI Agent requests human approval, the card will appear here.
-            </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filtered.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 sm:p-5 shadow-xs space-y-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1.5">
-                    <h2 className="text-[15px] font-semibold text-[#111827] dark:text-white">
-                      {item.title}
-                    </h2>
-                    <div className="text-[13.5px] text-[#374151] dark:text-slate-300 space-y-0.5">
-                      <div>
-                        <span className="font-medium text-[#111827] dark:text-white">{item.leadName || item.customerEmail}</span>
-                        {item.phone ? ` • ${item.phone}` : ''}
-                      </div>
-                      <div className="text-[#4B5563] dark:text-slate-400">
-                        {item.customerEmail} • {item.course}{item.department ? ` (${item.department})` : ''}
-                      </div>
-                    </div>
-                  </div>
-                  <Badge
-                    variant={item.status === 'PENDING' ? 'default' : 'secondary'}
-                    className="shrink-0"
-                  >
-                    {item.status}
-                  </Badge>
-                </div>
-
-                <p className="text-xs text-[#6B7280] dark:text-slate-400">
-                  {item.status === 'PENDING'
-                    ? 'Approving authorizes sending the payment email immediately.'
-                    : item.status === 'APPROVED'
-                    ? 'Approved and dispatched.'
-                    : 'Rejected — flow stopped.'}
-                </p>
-
-                {item.status === 'PENDING' ? (
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <button
-                      type="button"
-                      disabled={processingId === item.id}
-                      onClick={() => handleDecision(item.id, 'REJECT')}
-                      style={{ backgroundColor: '#ffffff', color: '#111827' }}
-                      className="h-10 rounded-lg border border-[#D1D5DB] text-sm font-semibold hover:bg-[#F9FAFB] transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      disabled={processingId === item.id}
-                      onClick={() => handleDecision(item.id, 'APPROVE')}
-                      style={{ backgroundColor: '#111827', color: '#ffffff' }}
-                      className="h-10 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-                    >
-                      {processingId === item.id ? 'Processing…' : 'Approve'}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 text-xs font-semibold pt-1">
-                    {item.status === 'APPROVED' ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                        <CheckCircle2 className="w-4 h-4" /> Approved
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
-                        <XCircle className="w-4 h-4" /> Rejected
-                      </span>
-                    )}
-                  </div>
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {/* LEFT SECTION — PENDING APPROVALS */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  Pending Approvals ({pendingItems.length})
+                </h2>
               </div>
-            ))}
+
+              {pendingItems.length === 0 ? (
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                  <Clock className="w-6 h-6 text-slate-400 mx-auto" />
+                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    No pending approvals
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">{pendingItems.map(renderCard)}</div>
+              )}
+            </section>
+
+            {/* RIGHT SECTION — APPROVED */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  Approved ({approvedItems.length})
+                </h2>
+              </div>
+
+              {approvedItems.length === 0 ? (
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                  <CheckCircle2 className="w-6 h-6 text-slate-400 mx-auto" />
+                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    No approved requests yet
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">{approvedItems.map(renderCard)}</div>
+              )}
+            </section>
           </div>
         )}
       </main>
