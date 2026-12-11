@@ -125,12 +125,41 @@ model LeadCall {
   rubricBreakdown    String?   @db.Text       // JSON string of scoring components
   whatsappDraft      String?   @db.Text       // Ready-to-send WhatsApp message
   nextAction         String?
+  fullTranscript     String?   @db.Text
   teamsMeetingId     String?
-  driveFileId        String?                  // OneDrive transcript file ID
+  driveFileId        String?                  // OneDrive transcript file ID or Graph transcript ID
   createdAt          DateTime  @default(now())
 
   @@index([enquiryId])
   @@index([callDate])
+}
+
+// ─── Microsoft Graph Teams Transcript Dedupe & Retry Queue ──────
+model ProcessedTranscript {
+  id                String    @id @default(cuid())
+  transcriptId      String    @unique
+  meetingId         String?
+  organizerEmail    String?
+  meetingTitle      String?
+  meetingDate       DateTime?
+  durationMinutes   Int       @default(0)
+  attendeeEmails    String?   @db.Text
+  status            String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, NEEDS_REVIEW, FAILED
+  attempts          Int       @default(0)
+  nextRetryAt       DateTime?
+  firstSeenAt       DateTime  @default(now())
+  lastAttemptAt     DateTime?
+  processedAt       DateTime?
+  error             String?   @db.Text
+  enquiryId         String?
+  leadCallId        String?
+  cleanedTranscript String?   @db.Text
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, nextRetryAt])
+  @@index([meetingId])
+  @@map("processed_transcripts")
 }
 
 // ─── Lead Status Monitoring & Alert Cron Models ──────

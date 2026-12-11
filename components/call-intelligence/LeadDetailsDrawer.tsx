@@ -1565,20 +1565,20 @@ export function LeadDetailsDrawer({
 
                         {/* Unanswered & Deferred Client Questions Section (Directly below summary) */}
                         {unansweredList.length > 0 ? (
-                          <div className="p-3.5 rounded-xl bg-gradient-to-br from-amber-500/[0.08] via-slate-900/70 to-slate-950/80 border border-amber-500/30 space-y-2.5">
+                          <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-gradient-to-br dark:from-amber-500/[0.08] dark:via-slate-900/70 dark:to-slate-950/80 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <HelpCircle className="w-4 h-4 text-amber-400" />
-                                <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                                <HelpCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                <span className="text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
                                   Unanswered & Deferred Client Questions
                                 </span>
                               </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
                                 {100 - perf.resolutionScore}% Pending Resolution
                               </span>
                             </div>
 
-                            <p className="text-[11px] text-slate-400 leading-normal">
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-normal">
                               Specific inquiries and conditions raised by the candidate that were deferred, pending management approval, or require follow-up:
                             </p>
 
@@ -1586,17 +1586,17 @@ export function LeadDetailsDrawer({
                               {unansweredList.map((item, idx) => (
                                 <div
                                   key={idx}
-                                  className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80 flex items-start justify-between gap-3 hover:border-slate-700 transition-colors"
+                                  className="p-2.5 rounded-lg bg-white dark:bg-slate-950/70 border border-amber-200/80 dark:border-slate-800/80 flex items-start justify-between gap-3 hover:border-amber-300 dark:hover:border-slate-700 transition-colors"
                                 >
                                   <div className="flex items-start gap-2 min-w-0">
-                                    <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                    <span className="w-4 h-4 rounded-full bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                                       {idx + 1}
                                     </span>
-                                    <span className="text-xs text-slate-100 font-medium leading-relaxed">
+                                    <span className="text-xs text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
                                       {item.question}
                                     </span>
                                   </div>
-                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 text-amber-300/90 border border-amber-500/25 shrink-0 whitespace-nowrap">
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 dark:bg-slate-900 dark:text-amber-300/90 dark:border-amber-500/25 shrink-0 whitespace-nowrap">
                                     {item.status}
                                   </span>
                                 </div>
@@ -1604,8 +1604,8 @@ export function LeadDetailsDrawer({
                             </div>
                           </div>
                         ) : (
-                          <div className="p-3 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/25 flex items-center gap-2.5 text-xs text-emerald-300">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/[0.08] dark:border-emerald-500/25 flex items-center gap-2.5 text-xs dark:text-emerald-300">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>All candidate inquiries were fully resolved during the call with 100% query resolution.</span>
                           </div>
                         )}

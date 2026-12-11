@@ -18,6 +18,10 @@ import {
   stopBroadcastWorker,
 } from './workers/broadcast.worker';
 import { startTaskCycleProcessor, stopTaskCycleProcessor } from './workers/task-cycle.worker';
+import {
+  startTranscriptSyncProcessor,
+  stopTranscriptSyncProcessor,
+} from './workers/transcript-sync.worker';
 
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
 
@@ -136,6 +140,7 @@ async function main(): Promise<void> {
 
   startBroadcastWorker();
   await startTaskCycleProcessor();
+  startTranscriptSyncProcessor();
 
   // Scheduled broadcast & queued broadcast dispatcher every 3s for prompt pickup
   broadcastDispatchTimer = setInterval(() => {
@@ -186,6 +191,7 @@ async function shutdown(signal: string): Promise<void> {
     shutdownAllSessions(),
     stopBroadcastWorker(),
     stopTaskCycleProcessor(),
+    Promise.resolve(stopTranscriptSyncProcessor()),
     closePubSub(),
     prisma.$disconnect(),
   ]);
