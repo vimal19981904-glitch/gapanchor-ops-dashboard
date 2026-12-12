@@ -4,6 +4,26 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+async function withDbRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await fn();
+    } catch (err: any) {
+      lastErr = err;
+      const msg = String(err?.message || '');
+      const isTransient =
+        err?.code === 'P1001' ||
+        err?.code === 'P1002' ||
+        err?.code === 'P1017' ||
+        /can't reach database|connection|timed out|econnreset|socket/i.test(msg);
+      if (!isTransient || i === retries) throw err;
+      await new Promise((r) => setTimeout(r, 250 * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 function getSessionUser() {
   const cookieStore = cookies();
   const sessionCookie = cookieStore.get('gapanchor_session');
@@ -22,13 +42,15 @@ export async function GET() {
       return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
     }
 
-    const tasks = await prisma.task.findMany({
-      where: {
-        description: { contains: '"kind":"APPROVAL"' },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
+    const tasks = await withDbRetry(() =>
+      prisma.task.findMany({
+        where: {
+          description: { contains: '"kind":"APPROVAL"' },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      })
+    );
 
     // Enrich missing leadName/phone from Enquiry table by email
     const emailsToLookup = Array.from(
@@ -48,11 +70,13 @@ export async function GET() {
 
     const enquiryMap = new Map<string, { participantName: string; phone: string; serviceType: string | null }>();
     if (emailsToLookup.length > 0) {
-      const matchedEnquiries = await prisma.enquiry.findMany({
-        where: { email: { in: emailsToLookup } },
-        select: { email: true, participantName: true, phone: true, serviceType: true },
-        orderBy: { messageTimestamp: 'desc' },
-      });
+      const matchedEnquiries = await withDbRetry(() =>
+        prisma.enquiry.findMany({
+          where: { email: { in: emailsToLookup } },
+          select: { email: true, participantName: true, phone: true, serviceType: true },
+          orderBy: { messageTimestamp: 'desc' },
+        })
+      );
       for (const e of matchedEnquiries) {
         if (e.email && !enquiryMap.has(e.email.toLowerCase())) {
           enquiryMap.set(e.email.toLowerCase(), {
@@ -92,7 +116,7 @@ export async function GET() {
         course: meta.course || '',
         source: meta.source || 'Power Automate',
         details: meta.details || '',
-        hasCallback: Boolean(meta.callbackUrl || process.env.POWER_AUTOMATE_PAYMENT_WEBHOOK_URL),
+        hasCallback: Boolean(!meta.skipWebhook && (meta.callbackUrl || process.env.POWER_AUTOMATE_PAYMENT_WEBHOOK_URL)),
         createdAt: t.createdAt,
         completedAt: t.completedAt,
       };
@@ -126,7 +150,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const existing = await prisma.task.findUnique({ where: { id } });
+    const existing = await withDbRetry(() => prisma.task.findUnique({ where: { id } }));
     if (!existing) {
       return NextResponse.json({ success: false, error: 'Approval not found' }, { status: 404 });
     }
@@ -139,12 +163,15 @@ export async function POST(req: Request) {
     let webhookTriggered = false;
     let webhookStatus: number | null = null;
 
-    const targetUrl = meta.callbackUrl || process.env.POWER_AUTOMATE_PAYMENT_WEBHOOK_URL || '';
+    const targetUrl = meta.skipWebhook
+      ? ''
+      : meta.callbackUrl || process.env.POWER_AUTOMATE_PAYMENT_WEBHOOK_URL || '';
     if (targetUrl) {
       try {
         const res = await fetch(targetUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(6000),
           body: JSON.stringify({
             approvalId: existing.id,
             decision: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
@@ -161,13 +188,15 @@ export async function POST(req: Request) {
       }
     }
 
-    await prisma.task.update({
-      where: { id },
-      data: {
-        status: decision === 'APPROVE' ? 'COMPLETED' : 'CANCELLED',
-        completedAt: new Date(),
-      },
-    });
+    await withDbRetry(() =>
+      prisma.task.update({
+        where: { id },
+        data: {
+          status: decision === 'APPROVE' ? 'COMPLETED' : 'CANCELLED',
+          completedAt: new Date(),
+        },
+      })
+    );
 
     return NextResponse.json({
       success: true,

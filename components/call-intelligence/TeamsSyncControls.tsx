@@ -95,7 +95,8 @@ export function TeamsSyncControls({
         type="button"
         onClick={handleSyncTeams}
         disabled={syncing}
-        className={`h-7 sm:h-10 flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-600 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0 ${
+        style={{ borderColor: '#334155', color: '#0F172A' }}
+        className={`crisp-border h-7 sm:h-10 flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-900 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 dark:text-slate-200 border dark:border-slate-600 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0 ${
           compact ? '!h-7 !px-2 !py-1 !text-[11px]' : ''
         } ${className}`}
         title="Sync completed Teams call transcripts directly from Microsoft Graph"
@@ -110,7 +111,8 @@ export function TeamsSyncControls({
           setPanelOpen((v) => !v);
           void fetchStatus();
         }}
-        className="h-7 sm:h-10 inline-flex items-center gap-1.5 px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+        style={{ borderColor: '#334155', color: '#0F172A' }}
+        className="crisp-border h-7 sm:h-10 inline-flex items-center gap-1.5 px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
         title="View Transcript Sync status"
       >
         <span

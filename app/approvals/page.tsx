@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Clock, RefreshCw, Search, ShieldCheck, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import AppleApprovalAnimation, {
+  type ApprovalAnimStage,
+} from '@/components/approvals/AppleApprovalAnimation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -58,6 +61,7 @@ export default function ApprovalsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [courseFilter, setCourseFilter] = useState('ALL');
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [animStages, setAnimStages] = useState<Record<string, ApprovalAnimStage>>({});
 
   const fetchApprovals = async () => {
     setLoading(true);
@@ -81,7 +85,13 @@ export default function ApprovalsPage() {
   }, []);
 
   const handleDecision = async (id: string, decision: 'APPROVE' | 'REJECT') => {
+    if (processingId === id) return;
     setProcessingId(id);
+
+    if (decision === 'APPROVE') {
+      setAnimStages((prev) => ({ ...prev, [id]: 'ring' }));
+    }
+
     try {
       const res = await fetch('/api/approvals', {
         method: 'POST',
@@ -92,28 +102,54 @@ export default function ApprovalsPage() {
       if (!data.success) {
         throw new Error(data.error || 'Action failed');
       }
+
       const nowIso = new Date().toISOString();
-      setApprovals((prev) =>
-        prev.map((a) =>
-          a.id === id
-            ? {
-                ...a,
-                status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
-                completedAt: nowIso,
-              }
-            : a
-        )
-      );
+
       if (decision === 'APPROVE') {
+        // Stage 2: Circular completion + progressive SVG checkmark
+        setAnimStages((prev) => ({ ...prev, [id]: 'check' }));
+        await new Promise((r) => setTimeout(r, 650));
+
+        // Stage 3: Smooth card shrink, fade, and translate toward Approved
+        setAnimStages((prev) => ({ ...prev, [id]: 'exiting' }));
+        await new Promise((r) => setTimeout(r, 400));
+
+        // Stage 4: Move card from Pending to Approved
+        setApprovals((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, status: 'APPROVED', completedAt: nowIso }
+              : a
+          )
+        );
+        setAnimStages((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+
         toast.success(
           data.webhookTriggered
             ? 'Approved and sent to Power Automate'
             : 'Approved'
         );
       } else {
+        setApprovals((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, status: 'REJECTED', completedAt: nowIso }
+              : a
+          )
+        );
         toast.info('Rejected — flow stopped');
       }
     } catch (err: any) {
+      // Restore original Pending card on failure
+      setAnimStages((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       toast.error(err?.message || 'Failed to process decision');
     } finally {
       setProcessingId(null);
@@ -153,11 +189,17 @@ export default function ApprovalsPage() {
 
   const renderCard = (item: ApprovalItem) => {
     const processingTime = formatDuration(item.createdAt, item.completedAt);
+    const stage: ApprovalAnimStage = animStages[item.id] || 'idle';
+    const isExiting = stage === 'exiting';
 
     return (
       <div
         key={item.id}
-        className="rounded-lg border border-[#E5E7EB] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 px-3.5 py-3 space-y-2 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
+        className={`rounded-lg border crisp-card-border dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 px-3.5 py-3 space-y-2 transition-all duration-400 ease-out hover:border-slate-500 dark:hover:border-slate-700 motion-reduce:transition-none ${
+          isExiting
+            ? 'opacity-0 scale-95 lg:translate-x-4 -translate-y-2 pointer-events-none'
+            : 'opacity-100 scale-100 translate-x-0 translate-y-0'
+        }`}
       >
         {/* Card Header: Title + Plain Coloured Status */}
         <div className="flex items-center justify-between gap-2">
@@ -238,26 +280,35 @@ export default function ApprovalsPage() {
 
         {/* Compact Footer / Actions */}
         {item.status === 'PENDING' ? (
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              disabled={processingId === item.id}
-              onClick={() => handleDecision(item.id, 'REJECT')}
-              style={{ backgroundColor: '#ffffff', color: '#171717' }}
-              className="h-8 rounded-md border border-[#E5E7EB] text-xs font-medium hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={processingId === item.id}
-              onClick={() => handleDecision(item.id, 'APPROVE')}
-              style={{ backgroundColor: '#171717', color: '#ffffff' }}
-              className="h-8 rounded-md text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-            >
-              {processingId === item.id ? 'Processing…' : 'Approve'}
-            </button>
-          </div>
+          stage !== 'idle' ? (
+            <div className="flex items-center justify-center gap-2.5 pt-1 h-9">
+              <AppleApprovalAnimation stage={stage} size={30} />
+              <span className="text-xs font-medium text-[#171717] dark:text-slate-200">
+                {stage === 'ring' ? 'Approving…' : 'Approved'}
+              </span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                disabled={processingId === item.id}
+                onClick={() => handleDecision(item.id, 'REJECT')}
+                style={{ backgroundColor: '#ffffff', color: '#171717' }}
+                className="h-8 rounded-md border crisp-border text-xs font-medium hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={processingId === item.id}
+                onClick={() => handleDecision(item.id, 'APPROVE')}
+                style={{ backgroundColor: '#171717', color: '#ffffff' }}
+                className="h-8 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+              >
+                Approve
+              </button>
+            </div>
+          )
         ) : (
           <div className="text-[11.5px] font-medium pt-0.5">
             {item.status === 'APPROVED' ? (
@@ -306,7 +357,7 @@ export default function ApprovalsPage() {
       <main className="w-full px-3 sm:px-5 lg:px-6 py-5 space-y-5">
         {/* Category Tabs & Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-xl border border-slate-300 dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
+          <div className="inline-flex flex-wrap rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
             {(
               [
                 ['PAYMENT', 'Payments'],
@@ -320,10 +371,15 @@ export default function ApprovalsPage() {
                 key={tabKey}
                 type="button"
                 onClick={() => setActiveTab(tabKey)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                style={
                   activeTab === tabKey
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? { backgroundColor: '#171717', color: '#ffffff' }
+                    : undefined
+                }
+                className={`px-3 py-1 rounded-lg text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === tabKey
+                    ? ''
+                    : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -332,20 +388,20 @@ export default function ApprovalsPage() {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative flex-1 sm:w-64 min-w-0">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, phone, email..."
-                className="pl-8 h-9 text-xs border-slate-300 dark:border-slate-700"
+                placeholder="Search name, phone..."
+                className="compact-mobile-input crisp-border pl-8 h-8 sm:h-9 text-xs dark:border-slate-700"
               />
             </div>
             <Select
               aria-label="Filter by Enrolling For"
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="h-9 text-xs w-44 border-slate-300 dark:border-slate-700"
+              className="compact-mobile-input crisp-border h-8 sm:h-9 text-xs w-36 sm:w-44 dark:border-slate-700 shrink-0"
             >
               <option value="ALL">Enrolling For: All</option>
               {courseOptions.map((c) => (
@@ -382,7 +438,22 @@ export default function ApprovalsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">{pendingItems.map(renderCard)}</div>
+                <div className="flex flex-col lg:flex-row gap-3 items-start">
+                  <div className="w-full lg:w-[75%] space-y-3">{pendingItems.map(renderCard)}</div>
+                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border crisp-card-border dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">
+                      Queue Overview
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#64748B]">Awaiting</span>
+                      <span className="font-semibold text-[#DC2626]">{pendingItems.length}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#64748B]">Category</span>
+                      <span className="font-medium text-[#171717] dark:text-slate-200 truncate">{activeTab}</span>
+                    </div>
+                  </aside>
+                </div>
               )}
             </section>
 
@@ -395,14 +466,31 @@ export default function ApprovalsPage() {
               </div>
 
               {approvedItems.length === 0 ? (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                <div className="rounded-xl border crisp-card-border dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
                   <CheckCircle2 className="w-6 h-6 text-slate-400 mx-auto" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     No approved requests yet
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">{approvedItems.map(renderCard)}</div>
+                <div className="flex flex-col lg:flex-row gap-3 items-start">
+                  <div className="w-full lg:w-[75%] space-y-3">{approvedItems.map(renderCard)}</div>
+                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border crisp-card-border dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">
+                      Dispatch Summary
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#64748B]">Completed</span>
+                      <span className="font-semibold text-[#15803D]">{approvedItems.length}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#64748B]">Latest</span>
+                      <span className="font-medium text-[#171717] dark:text-slate-200 truncate">
+                        {formatCompactDateTime(approvedItems[0]?.completedAt)}
+                      </span>
+                    </div>
+                  </aside>
+                </div>
               )}
             </section>
           </div>

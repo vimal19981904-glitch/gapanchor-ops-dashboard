@@ -727,9 +727,8 @@ html {
 }
 
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  textarea,
-  select {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.compact-mobile-input):not([type="search"]):not([placeholder*="Search" i]):not([placeholder*="Ask" i]):not([placeholder*="Filter" i]),
+  textarea:not(.compact-mobile-input):not([placeholder*="Ask" i]):not([placeholder*="Message" i]):not([placeholder*="Type" i]):not([placeholder*="Search" i]) {
     font-size: 16px !important;
   }
 
@@ -744,4 +743,37 @@ html {
   [role="dialog"] {
     max-height: calc(var(--vvh, 100dvh) - 16px);
   }
+
+  /* Compact search boxes, filter selects & AI chat inputs across all CRM pages on mobile */
+  html body input.compact-mobile-input,
+  html body select.compact-mobile-input,
+  html body select,
+  html body input[type="search"],
+  html body input[placeholder*="Search" i],
+  html body input[placeholder*="Ask" i],
+  html body textarea[placeholder*="Ask" i],
+  html body textarea[placeholder*="Message" i],
+  html body textarea[placeholder*="Type" i],
+  html body textarea[placeholder*="Search" i] {
+    font-size: 11.5px !important;
+  }
+
+  html body input.compact-mobile-input::placeholder,
+  html body input[type="search"]::placeholder,
+  html body input[placeholder*="Search" i]::placeholder,
+  html body input[placeholder*="Ask" i]::placeholder,
+  html body textarea[placeholder*="Ask" i]::placeholder,
+  html body textarea[placeholder*="Message" i]::placeholder,
+  html body textarea[placeholder*="Type" i]::placeholder,
+  html body textarea[placeholder*="Search" i]::placeholder {
+    font-size: 11.5px !important;
+  }
+}
+
+html:not(.dark) .crisp-border {
+  border-color: #475569 !important;
+}
+
+html:not(.dark) .crisp-card-border {
+  border-color: #94A3B8 !important;
 }
