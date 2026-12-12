@@ -58,9 +58,10 @@ export async function GET(request: Request) {
     }
 
     const tokenData = await tokenRes.json();
-    const accessToken = tokenData.access_token;
-    const refreshToken = tokenData.refresh_token;
-    const expiresAt = Date.now() + (tokenData.expires_in || 3600) * 1000;
+  const accessToken = tokenData.access_token;
+  const refreshToken = tokenData.refresh_token;
+  const grantedScope = String(tokenData.scope || '');
+  const expiresAt = Date.now() + (tokenData.expires_in || 3600) * 1000;
 
     // Fetch user profile from Graph to confirm email
     let accountEmail = 'contact@gapanchor.com';
@@ -79,6 +80,7 @@ export async function GET(request: Request) {
       accountEmail,
       accessToken,
       refreshToken,
+      scope: grantedScope,
       expiresAt,
       connectedAt: new Date().toISOString(),
     };
@@ -100,6 +102,12 @@ export async function GET(request: Request) {
 
     // Run immediate sync after connecting
     const syncResult = await syncOutlookGraphEnquiries();
+
+    const rawState = searchParams.get('state') || '';
+    if (rawState.startsWith('/') && !rawState.startsWith('//')) {
+      const sep = rawState.includes('?') ? '&' : '?';
+      return NextResponse.redirect(`${protocol}://${host}${rawState}${sep}graph_connected=true`);
+    }
 
     return NextResponse.redirect(`${protocol}://${host}/?graph_connected=true&synced=${syncResult.insertedCount || 0}`);
   } catch (err: any) {

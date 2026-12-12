@@ -1,0 +1,23 @@
+name: Email Intelligence Sync (Every 15m)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  scan-outlook-emails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Email Intelligence Outlook Folder Scan
+        run: |
+          status=$(curl -sS -o /tmp/email_scan.json -w "%{http_code}" -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-worker-secret: ${{ secrets.WORKER_SECRET }}" \
+            "https://gapanchor-ops-dashboard-two.vercel.app/api/email-agent/scan")
+          cat /tmp/email_scan.json
+          echo ""
+          if [ "$status" -ge 500 ]; then
+            echo "Email Intelligence scan failed with HTTP $status"
+            exit 1
+          fi

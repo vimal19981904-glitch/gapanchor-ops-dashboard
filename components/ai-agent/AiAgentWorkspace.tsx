@@ -14,6 +14,7 @@ import {
   Flame,
   History,
   Loader2,
+  MailCheck,
   MessageSquare,
   Mic,
   MicOff,
@@ -28,6 +29,7 @@ import {
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
 import TaskApprovalCard from '@/components/ai-agent/TaskApprovalCard';
+import EmailIntelligenceHub from '@/components/ai-agent/email-agent/EmailIntelligenceHub';
 import type { EmployeeOwnerOption } from '@/lib/ai-agent/task-parser';
 import type {
   AgentMode,
@@ -119,6 +121,19 @@ const PRIORITY_DOT: Record<string, string> = {
 export default function AiAgentWorkspace() {
   const router = useRouter();
   const [navigatingDashboard, setNavigatingDashboard] = useState(false);
+  const [activeAgent, setActiveAgent] = useState<'advisor' | 'email'>('advisor');
+
+  useEffect(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('agent') === 'email') {
+        setActiveAgent('email');
+      }
+      if (qs.get('graph_connected') === 'true') {
+        toast.success('Microsoft 365 Outlook authorized cleanly.');
+      }
+    } catch {}
+  }, []);
 
   const [threads, setThreads] = useState<ThreadSummary[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
@@ -596,6 +611,50 @@ export default function AiAgentWorkspace() {
           </div>
         </div>
 
+        {/* Native AI Agent Module Selector inside AI Agent (Beta) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="inline-flex flex-wrap rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/75 gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveAgent('advisor')}
+              style={
+                activeAgent === 'advisor'
+                  ? { backgroundColor: '#171717', color: '#ffffff' }
+                  : undefined
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                activeAgent === 'advisor'
+                  ? ''
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>CRM Advisor &amp; Task Copilot</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveAgent('email')}
+              style={
+                activeAgent === 'email'
+                  ? { backgroundColor: '#171717', color: '#ffffff' }
+                  : undefined
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                activeAgent === 'email'
+                  ? ''
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <MailCheck className="w-3.5 h-3.5" />
+              <span>EMAIL INTELLIGENCE AGENT</span>
+            </button>
+          </div>
+        </div>
+
+        {activeAgent === 'email' ? (
+          <EmailIntelligenceHub />
+        ) : (
+          <>
         {/* 6 Quick-Action Cards — Medium Grouped & Aligned 2x3 Mobile Grid, 6-Col Desktop Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
           {QUICK_ACTIONS.map((qa) => {
@@ -1068,6 +1127,8 @@ export default function AiAgentWorkspace() {
             </form>
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

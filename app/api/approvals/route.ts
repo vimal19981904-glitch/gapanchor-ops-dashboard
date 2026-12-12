@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { processEmailFollowUpApprovalDecision } from '@/lib/email-agent/draft-engine';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,6 +118,20 @@ export async function GET() {
         source: meta.source || 'Power Automate',
         details: meta.details || '',
         hasCallback: Boolean(!meta.skipWebhook && (meta.callbackUrl || process.env.POWER_AUTOMATE_PAYMENT_WEBHOOK_URL)),
+        subKind: meta.subKind || null,
+        emailDraftId: meta.emailDraftId || null,
+        recipientEmail: meta.recipientEmail || null,
+        recipientName: meta.recipientName || null,
+        subject: meta.subject || null,
+        emailBody: meta.emailBody || null,
+        relatedTasks: Array.isArray(meta.relatedTasks) ? meta.relatedTasks : null,
+        sourceEmailRefs: Array.isArray(meta.sourceEmailRefs) ? meta.sourceEmailRefs : null,
+        emailSendStatus: meta.emailSendStatus || null,
+        approvedBy: meta.approvedBy || null,
+        sentAt: meta.sentAt || null,
+        graphMessageId: meta.graphMessageId || null,
+        sendError: meta.sendError || null,
+        requiresReconsent: Boolean(meta.requiresReconsent),
         createdAt: t.createdAt,
         completedAt: t.completedAt,
       };
@@ -141,11 +156,11 @@ export async function POST(req: Request) {
 
     const body = await req.json().catch(() => ({}));
     const id = String(body?.id || '').trim();
-    const decision = String(body?.decision || '').toUpperCase(); // APPROVE | REJECT
+    const decision = String(body?.decision || '').toUpperCase(); // APPROVE | REJECT | RETRY_SEND
 
-    if (!id || (decision !== 'APPROVE' && decision !== 'REJECT')) {
+    if (!id || (decision !== 'APPROVE' && decision !== 'REJECT' && decision !== 'RETRY_SEND')) {
       return NextResponse.json(
-        { success: false, error: 'id and decision (APPROVE | REJECT) are required' },
+        { success: false, error: 'id and decision (APPROVE | REJECT | RETRY_SEND) are required' },
         { status: 400 }
       );
     }
@@ -159,6 +174,31 @@ export async function POST(req: Request) {
     try {
       meta = JSON.parse(existing.description || '{}');
     } catch {}
+
+    // Route Email Intelligence follow-up drafts through Microsoft 365 Outlook Graph sendMail
+    if (meta.subKind === 'EMAIL_FOLLOWUP') {
+      const emailOutcome = await processEmailFollowUpApprovalDecision({
+        approvalTaskId: existing.id,
+        decision: decision as 'APPROVE' | 'REJECT' | 'RETRY_SEND',
+        actorName: user.name || user.email || 'Master Admin',
+      });
+
+      return NextResponse.json({
+        success: true,
+        id,
+        decision,
+        webhookTriggered: false,
+        webhookStatus: null,
+        emailFollowUp: emailOutcome,
+      });
+    }
+
+    if (decision === 'RETRY_SEND') {
+      return NextResponse.json(
+        { success: false, error: 'Retry send applies only to Email Intelligence drafts.' },
+        { status: 400 }
+      );
+    }
 
     let webhookTriggered = false;
     let webhookStatus: number | null = null;

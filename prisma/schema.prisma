@@ -525,4 +525,201 @@ model AiAgentCheckpoint {
   @@index([threadId, checkpointNs, createdAt])
 }
 
+// ─── Email Intelligence Agent (AI Agent Beta) ──────────────
+model EmailAgentConfig {
+  id                      String    @id @default(cuid())
+  accountEmail            String    @default("contact@gapanchor.com")
+  selectedFoldersJson     String    @default("[]") @db.Text
+  includeSentItems        Boolean   @default(true)
+  scanIntervalMinutes     Int       @default(15)
+  matchingSensitivity     String    @default("BALANCED") // STRICT | BALANCED | RELAXED
+  missingReportThreshold  Int       @default(2)
+  stagnantThresholdDays   Int       @default(3)
+  overdueDefaultDays      Int       @default(2)
+  expectedReportFrequency String    @default("DAILY_WEEKDAYS") // DAILY_WEEKDAYS | DAILY_ALL | UNKNOWN
+  draftTone               String    @default("PROFESSIONAL") // PROFESSIONAL | FIRM | CONCISE
+  autoDraftOverdue        Boolean   @default(false)
+  lastSyncedAt            DateTime?
+  lastSyncStatus          String?
+  lastSyncError           String?   @db.Text
+  lastCursorIso           String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  @@map("email_agent_config")
+}
+
+model EmailSyncHistory {
+  id                  String    @id @default(cuid())
+  trigger             String    @default("MANUAL") // MANUAL | CRON
+  triggeredBy         String?
+  status              String    @default("RUNNING") // RUNNING | COMPLETED | PARTIAL | FAILED
+  foldersScannedJson  String    @default("[]") @db.Text
+  emailsFetched       Int       @default(0)
+  emailsProcessed     Int       @default(0)
+  emailsSkipped       Int       @default(0)
+  tasksCreated        Int       @default(0)
+  tasksUpdated        Int       @default(0)
+  tasksCompleted      Int       @default(0)
+  disappearedDetected Int       @default(0)
+  overdueDetected     Int       @default(0)
+  stagnantDetected    Int       @default(0)
+  errorMessage        String?   @db.Text
+  durationMs          Int       @default(0)
+  startedAt           DateTime  @default(now())
+  completedAt         DateTime?
+
+  @@index([startedAt])
+  @@map("email_sync_history")
+}
+
+model ProcessedEmail {
+  id                 String               @id @default(cuid())
+  graphMessageId     String               @unique
+  internetMessageId  String?
+  conversationId     String?
+  folderId           String
+  folderName         String
+  isSentItem         Boolean              @default(false)
+  subject            String
+  senderName         String?
+  senderEmail        String?
+  recipientsJson     String?              @db.Text
+  receivedAt         DateTime
+  bodyText           String               @db.Text
+  bodyPreview        String?              @db.Text
+  hasAttachments     Boolean              @default(false)
+  attachmentsJson    String?              @db.Text
+  parseStatus        String               @default("PROCESSED") // PROCESSED | SKIPPED | FAILED
+  parseSummary       String?              @db.Text
+  parseError         String?              @db.Text
+  extractedTaskCount Int                  @default(0)
+  syncRunId          String?
+  processedAt        DateTime             @default(now())
+  createdAt          DateTime             @default(now())
+  taskReferences     TaskEmailReference[]
+
+  @@index([folderId, receivedAt])
+  @@index([conversationId])
+  @@index([parseStatus, receivedAt])
+  @@map("processed_emails")
+}
+
+model ExtractedTask {
+  id                         String               @id @default(cuid())
+  taskCode                   String               @unique
+  title                      String
+  normalizedKey              String
+  description                String?              @db.Text
+  category                   String               @default("PROD_SUPPORT")
+  assignedToUserId           String?
+  assignedToName             String
+  assignedToEmail            String?
+  allocationDate             DateTime
+  expectedDeadline           DateTime?
+  lastReportedDate           DateTime
+  lastReportEmailId          String?
+  currentStatus              String               @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED | CANCELLED | DEFERRED | DISAPPEARED | UNKNOWN
+  previousStatus             String?
+  carryForwardCount          Int                  @default(0)
+  consecutiveSameStatusCount Int                  @default(1)
+  missingReportsCount        Int                  @default(0)
+  isOverdue                  Boolean              @default(false)
+  isStagnant                 Boolean              @default(false)
+  isDisappeared              Boolean              @default(false)
+  sourceEmailId              String?
+  completionEmailId          String?
+  completionEvidence         String?              @db.Text
+  completedAt                DateTime?
+  aiConfidence               Float?
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+  history                    TaskStatusHistory[]
+  emailRefs                  TaskEmailReference[]
+
+  @@index([currentStatus, updatedAt])
+  @@index([assignedToUserId, currentStatus])
+  @@index([assignedToName, currentStatus])
+  @@index([isOverdue, isDisappeared, isStagnant])
+  @@index([normalizedKey])
+  @@map("extracted_tasks")
+}
+
+model TaskStatusHistory {
+  id              String        @id @default(cuid())
+  extractedTaskId String
+  extractedTask   ExtractedTask @relation(fields: [extractedTaskId], references: [id], onDelete: Cascade)
+  changeType      String        // ALLOCATED | CARRIED_FORWARD | PROGRESSED | COMPLETED | DISAPPEARED | REAPPEARED | CANCELLED | DEFERRED | OVERDUE_FLAGGED | STAGNANT_FLAGGED | STATUS_UPDATED
+  reportedStatus  String
+  previousStatus  String?
+  reportDate      DateTime
+  sourceEmailId   String?
+  evidenceSnippet String?       @db.Text
+  note            String?       @db.Text
+  createdAt       DateTime      @default(now())
+
+  @@index([extractedTaskId, reportDate])
+  @@map("task_status_history")
+}
+
+model TaskEmailReference {
+  id               String         @id @default(cuid())
+  extractedTaskId  String
+  extractedTask    ExtractedTask  @relation(fields: [extractedTaskId], references: [id], onDelete: Cascade)
+  processedEmailId String
+  processedEmail   ProcessedEmail @relation(fields: [processedEmailId], references: [id], onDelete: Cascade)
+  relationRole     String         // ALLOCATION | UPDATE | CARRY_FORWARD | COMPLETION | MENTION
+  excerpt          String?        @db.Text
+  reportedAt       DateTime
+  createdAt        DateTime       @default(now())
+
+  @@unique([extractedTaskId, processedEmailId, relationRole])
+  @@index([processedEmailId])
+  @@map("task_email_references")
+}
+
+model EmailDraft {
+  id                  String    @id @default(cuid())
+  recipientEmail      String
+  recipientName       String?
+  ccEmailsJson        String?   @db.Text
+  subject             String
+  body                String    @db.Text
+  draftType           String    @default("INDIVIDUAL") // INDIVIDUAL | CONSOLIDATED
+  relatedTaskIdsJson  String    @default("[]") @db.Text
+  sourceEmailRefsJson String    @default("[]") @db.Text
+  aiContextNotes      String?   @db.Text
+  status              String    @default("DRAFT") // DRAFT | PENDING_APPROVAL | APPROVED | REJECTED | SENT | SEND_FAILED
+  approvalTaskId      String?   @unique
+  createdById         String?
+  createdByName       String?
+  approvedByName      String?
+  approvedAt          DateTime?
+  sentAt              DateTime?
+  graphMessageId      String?
+  sendAttempts        Int       @default(0)
+  lastError           String?   @db.Text
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([status, updatedAt])
+  @@map("email_drafts")
+}
+
+model EmailAgentActivity {
+  id               String   @id @default(cuid())
+  eventType        String
+  actorName        String?
+  summary          String
+  detailsJson      String?  @db.Text
+  processedEmailId String?
+  extractedTaskId  String?
+  emailDraftId     String?
+  createdAt        DateTime @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([createdAt])
+  @@map("email_agent_activity")
+}
+
 
