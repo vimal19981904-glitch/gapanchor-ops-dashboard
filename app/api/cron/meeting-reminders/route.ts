@@ -64,7 +64,37 @@ export async function POST(req: NextRequest) {
 
       const title = (ev.subject || 'Upcoming Meeting').replace(/[&<>"]/g, ' ').trim();
       const istTime = formatToIst(ev.startIso);
+      const externalAttendee = (ev.attendees || []).find(
+        (a) => a.email && !a.email.toLowerCase().includes('gapanchor') && !a.email.toLowerCase().includes('avpartners'),
+      );
       const attendeeNames = (ev.attendees || []).map((a) => a.name || a.email).filter(Boolean);
+
+      // Enrich lead name & course from Enquiry if available
+      let whoLabel = externalAttendee?.name || externalAttendee?.email?.split('@')[0] || '';
+      let courseLabel = '';
+      if (externalAttendee?.email) {
+        const matched = await prisma.enquiry.findFirst({
+          where: { email: { equals: externalAttendee.email, mode: 'insensitive' } },
+          select: { participantName: true, trainingType: true, topic: true },
+        }).catch(() => null);
+        if (matched) {
+          if (matched.participantName) whoLabel = matched.participantName;
+          courseLabel = matched.trainingType || matched.topic || '';
+        }
+      }
+
+      if (!whoLabel) {
+        const titleName = title.match(/[-–—:]\s*(.+)$/);
+        if (titleName?.[1]?.trim()) whoLabel = titleName[1].trim();
+      }
+
+      const cleanWho = whoLabel.replace(/[&<>"]/g, ' ').trim();
+      const cleanCourse = courseLabel.replace(/[&<>"]/g, ' ').trim();
+      const alexaSpeech = cleanWho && cleanCourse
+        ? `Hey GapAnchor team, your meeting with ${cleanWho} regarding ${cleanCourse} starts in ${minsUntil} minutes.`
+        : cleanWho
+        ? `Hey GapAnchor team, your meeting with ${cleanWho} starts in ${minsUntil} minutes.`
+        : `Hey GapAnchor team, your meeting ${title} starts in ${minsUntil} minutes.`;
 
       // 1. Send ntfy push notification with PNG logo
       await fetch(ntfyUrl, {
@@ -75,7 +105,7 @@ export async function POST(req: NextRequest) {
           Icon: DEFAULT_ICON_URL,
           Click: 'https://gapanchor-ops-dashboard-two.vercel.app/calendar',
         },
-        body: `Starts at ${istTime} IST\n${attendeeNames.length ? `Attendees: ${attendeeNames.slice(0, 3).join(', ')}` : 'GapAnchor Calendar'}`,
+        body: `Starts at ${istTime} IST${cleanCourse ? ` · ${cleanCourse}` : ''}\n${attendeeNames.length ? `Attendees: ${attendeeNames.slice(0, 3).join(', ')}` : 'GapAnchor Calendar'}`,
       }).catch(() => null);
 
       // 2. Optional Voice Monkey Alexa announcement if token is configured
@@ -88,7 +118,7 @@ export async function POST(req: NextRequest) {
           body: JSON.stringify({
             token: vmToken,
             device: vmDevice,
-            speech: `Hey GapAnchor team, your meeting ${title} starts in ${minsUntil} minutes.`,
+            speech: alexaSpeech,
           }),
         }).catch(() => null);
       }
