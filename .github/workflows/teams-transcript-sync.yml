@@ -21,3 +21,16 @@ jobs:
             echo "Sync failed with HTTP $status"
             exit 1
           fi
+
+      - name: Check 10-Minute-Before Calendar Meeting Reminders
+        run: |
+          status=$(curl -sS -o /tmp/rem.json -w "%{http_code}" -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-worker-secret: ${{ secrets.WORKER_SECRET }}" \
+            "https://gapanchor-ops-dashboard-two.vercel.app/api/cron/meeting-reminders")
+          cat /tmp/rem.json
+          echo ""
+          if [ "$status" -ge 400 ]; then
+            echo "Meeting reminder check failed with HTTP $status"
+            exit 1
+          fi
