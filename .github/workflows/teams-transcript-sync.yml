@@ -1,0 +1,23 @@
+name: Teams Transcript Sync (Every 5m)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-transcripts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger CRM Microsoft Graph Transcript Sync
+        run: |
+          status=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-worker-secret: ${{ secrets.WORKER_SECRET }}" \
+            "https://gapanchor-ops-dashboard-two.vercel.app/api/teams/sync-transcripts")
+          cat /tmp/resp.json
+          echo ""
+          if [ "$status" -ge 400 ]; then
+            echo "Sync failed with HTTP $status"
+            exit 1
+          fi
