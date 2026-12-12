@@ -25,6 +25,20 @@ interface ApprovalItem {
   source: string;
   details: string;
   hasCallback: boolean;
+  subKind?: string | null;
+  emailDraftId?: string | null;
+  recipientEmail?: string | null;
+  recipientName?: string | null;
+  subject?: string | null;
+  emailBody?: string | null;
+  relatedTasks?: Array<{ code: string; title: string; status: string }> | null;
+  sourceEmailRefs?: Array<{ subject: string; folderName?: string; receivedAt?: string }> | null;
+  emailSendStatus?: string | null;
+  approvedBy?: string | null;
+  sentAt?: string | null;
+  graphMessageId?: string | null;
+  sendError?: string | null;
+  requiresReconsent?: boolean;
   createdAt: string;
   completedAt: string | null;
 }
@@ -84,7 +98,7 @@ export default function ApprovalsPage() {
     fetchApprovals();
   }, []);
 
-  const handleDecision = async (id: string, decision: 'APPROVE' | 'REJECT') => {
+  const handleDecision = async (id: string, decision: 'APPROVE' | 'REJECT' | 'RETRY_SEND') => {
     if (processingId === id) return;
     setProcessingId(id);
 
@@ -104,6 +118,7 @@ export default function ApprovalsPage() {
       }
 
       const nowIso = new Date().toISOString();
+      const emailOutcome = data.emailFollowUp;
 
       if (decision === 'APPROVE') {
         // Stage 2: Circular completion + progressive SVG checkmark
@@ -118,7 +133,20 @@ export default function ApprovalsPage() {
         setApprovals((prev) =>
           prev.map((a) =>
             a.id === id
-              ? { ...a, status: 'APPROVED', completedAt: nowIso }
+              ? {
+                  ...a,
+                  status: 'APPROVED',
+                  completedAt: nowIso,
+                  ...(emailOutcome
+                    ? {
+                        emailSendStatus: emailOutcome.emailSendStatus,
+                        sentAt: emailOutcome.sentAt || null,
+                        graphMessageId: emailOutcome.graphMessageId || null,
+                        sendError: emailOutcome.error || null,
+                        requiresReconsent: Boolean(emailOutcome.requiresReconsent),
+                      }
+                    : {}),
+                }
               : a
           )
         );
@@ -128,11 +156,39 @@ export default function ApprovalsPage() {
           return next;
         });
 
-        toast.success(
-          data.webhookTriggered
-            ? 'Approved and sent to Power Automate'
-            : 'Approved'
+        if (emailOutcome) {
+          if (emailOutcome.sent) {
+            toast.success('Approved and sent via Outlook');
+          } else {
+            toast.error(emailOutcome.error || 'Approved, but email sending failed — click Retry Send.');
+          }
+        } else {
+          toast.success(
+            data.webhookTriggered
+              ? 'Approved and sent to Power Automate'
+              : 'Approved'
+          );
+        }
+      } else if (decision === 'RETRY_SEND') {
+        setApprovals((prev) =>
+          prev.map((a) =>
+            a.id === id && emailOutcome
+              ? {
+                  ...a,
+                  emailSendStatus: emailOutcome.emailSendStatus,
+                  sentAt: emailOutcome.sentAt || a.sentAt,
+                  graphMessageId: emailOutcome.graphMessageId || a.graphMessageId,
+                  sendError: emailOutcome.error || null,
+                  requiresReconsent: Boolean(emailOutcome.requiresReconsent),
+                }
+              : a
+          )
         );
+        if (emailOutcome?.sent) {
+          toast.success('Email delivered via Outlook');
+        } else {
+          toast.error(emailOutcome?.error || 'Retry failed');
+        }
       } else {
         setApprovals((prev) =>
           prev.map((a) =>
@@ -195,10 +251,10 @@ export default function ApprovalsPage() {
     return (
       <div
         key={item.id}
-        className={`rounded-lg border crisp-card-border dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 px-3.5 py-3 space-y-2 transition-all duration-400 ease-out hover:border-slate-500 dark:hover:border-slate-700 motion-reduce:transition-none ${
+        className={`rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 px-3.5 py-3 space-y-2 shadow-[0_4px_14px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-md dark:shadow-black/20 transition-all duration-300 ease-out hover:border-slate-300/90 dark:hover:border-slate-700 hover:shadow-[0_10px_24px_rgba(15,23,42,0.09),0_2px_6px_rgba(15,23,42,0.05)] motion-reduce:transition-none ${
           isExiting
             ? 'opacity-0 scale-95 lg:translate-x-4 -translate-y-2 pointer-events-none'
-            : 'opacity-100 scale-100 translate-x-0 translate-y-0'
+            : 'opacity-100 scale-100 translate-x-0 translate-y-0 hover:-translate-y-0.5 active:translate-y-0'
         }`}
       >
         {/* Card Header: Title + Plain Coloured Status */}
@@ -261,6 +317,40 @@ export default function ApprovalsPage() {
           </div>
         </div>
 
+        {/* Email Follow-Up Preview (when generated by Email Intelligence Agent) */}
+        {item.subKind === 'EMAIL_FOLLOWUP' && (
+          <div className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-2.5 space-y-1.5 text-[11.5px]">
+            {item.subject && (
+              <div className="font-medium text-[#171717] dark:text-slate-100">
+                <span className="text-[#64748B]">Subject: </span>
+                {item.subject}
+              </div>
+            )}
+            {item.emailBody && (
+              <pre className="whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-[#334155] dark:text-slate-300 max-h-36 overflow-y-auto bg-white dark:bg-slate-900/60 p-2 rounded border border-slate-200 dark:border-slate-700">
+                {item.emailBody}
+              </pre>
+            )}
+            {Array.isArray(item.relatedTasks) && item.relatedTasks.length > 0 && (
+              <div className="flex flex-wrap gap-1 pt-0.5">
+                {item.relatedTasks.map((rt) => (
+                  <span
+                    key={rt.code}
+                    className="inline-flex items-center px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[10px] font-medium text-[#334155] dark:text-slate-300"
+                  >
+                    {rt.code}: {rt.title}
+                  </span>
+                ))}
+              </div>
+            )}
+            {Array.isArray(item.sourceEmailRefs) && item.sourceEmailRefs.length > 0 && (
+              <div className="text-[10.5px] text-[#64748B]">
+                Sources: {item.sourceEmailRefs.map((s) => s.subject).join(' • ')}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Compact Horizontal Timestamp Row */}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[#64748B] dark:text-slate-400 pt-0.5">
           <span>Received: {formatCompactDateTime(item.createdAt)}</span>
@@ -276,6 +366,12 @@ export default function ApprovalsPage() {
               )}
             </>
           )}
+          {item.sentAt && (
+            <>
+              <span>•</span>
+              <span>Sent: {formatCompactDateTime(item.sentAt)}</span>
+            </>
+          )}
         </div>
 
         {/* Compact Footer / Actions */}
@@ -284,7 +380,7 @@ export default function ApprovalsPage() {
             <div className="flex items-center justify-center gap-2.5 pt-1 h-9">
               <AppleApprovalAnimation stage={stage} size={30} />
               <span className="text-xs font-medium text-[#171717] dark:text-slate-200">
-                {stage === 'ring' ? 'Approving…' : 'Approved'}
+                {stage === 'ring' ? 'Processing…' : 'Approved'}
               </span>
             </div>
           ) : (
@@ -294,7 +390,7 @@ export default function ApprovalsPage() {
                 disabled={processingId === item.id}
                 onClick={() => handleDecision(item.id, 'REJECT')}
                 style={{ backgroundColor: '#ffffff', color: '#171717' }}
-                className="h-8 rounded-md border crisp-border text-xs font-medium hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-8 rounded-md border border-[#E5E7EB] text-xs font-medium hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -310,11 +406,35 @@ export default function ApprovalsPage() {
             </div>
           )
         ) : (
-          <div className="text-[11.5px] font-medium pt-0.5">
+          <div className="text-[11.5px] font-medium pt-0.5 flex flex-wrap items-center justify-between gap-2">
             {item.status === 'APPROVED' ? (
-              <span style={{ color: '#15803D' }}>
-                {item.hasCallback ? 'Approved & Dispatched' : 'Approved'}
-              </span>
+              item.subKind === 'EMAIL_FOLLOWUP' ? (
+                item.emailSendStatus === 'SENT' ? (
+                  <span style={{ color: '#15803D' }}>
+                    Approved & Sent via Outlook{item.graphMessageId ? ` • Ref ${item.graphMessageId.slice(0, 12)}` : ''}
+                  </span>
+                ) : item.emailSendStatus === 'SEND_FAILED' ? (
+                  <>
+                    <span style={{ color: '#DC2626' }}>
+                      Send Failed: {item.sendError || 'Outlook Graph error'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={processingId === item.id}
+                      onClick={() => handleDecision(item.id, 'RETRY_SEND')}
+                      className="px-2.5 py-1 rounded-md border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#171717] hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                    >
+                      {processingId === item.id ? 'Retrying…' : 'Retry Send'}
+                    </button>
+                  </>
+                ) : (
+                  <span style={{ color: '#15803D' }}>Approved</span>
+                )
+              ) : (
+                <span style={{ color: '#15803D' }}>
+                  {item.hasCallback ? 'Approved & Dispatched' : 'Approved'}
+                </span>
+              )
             ) : (
               <span style={{ color: '#DC2626' }}>Rejected</span>
             )}
@@ -357,7 +477,7 @@ export default function ApprovalsPage() {
       <main className="w-full px-3 sm:px-5 lg:px-6 py-5 space-y-5">
         {/* Category Tabs & Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
+          <div className="inline-flex flex-wrap rounded-xl border border-[#E2E8F0] dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
             {(
               [
                 ['PAYMENT', 'Payments'],
@@ -394,14 +514,14 @@ export default function ApprovalsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, phone..."
-                className="compact-mobile-input crisp-border pl-8 h-8 sm:h-9 text-xs dark:border-slate-700"
+                className="compact-mobile-input pl-8 h-8 sm:h-9 text-xs border-[#E2E8F0] dark:border-slate-700"
               />
             </div>
             <Select
               aria-label="Filter by Enrolling For"
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="compact-mobile-input crisp-border h-8 sm:h-9 text-xs w-36 sm:w-44 dark:border-slate-700 shrink-0"
+              className="compact-mobile-input h-8 sm:h-9 text-xs w-36 sm:w-44 border-[#E2E8F0] dark:border-slate-700 shrink-0"
             >
               <option value="ALL">Enrolling For: All</option>
               {courseOptions.map((c) => (
@@ -440,7 +560,7 @@ export default function ApprovalsPage() {
               ) : (
                 <div className="flex flex-col lg:flex-row gap-3 items-start">
                   <div className="w-full lg:w-[75%] space-y-3">{pendingItems.map(renderCard)}</div>
-                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border crisp-card-border dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
+                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
                     <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">
                       Queue Overview
                     </div>
@@ -466,7 +586,7 @@ export default function ApprovalsPage() {
               </div>
 
               {approvedItems.length === 0 ? (
-                <div className="rounded-xl border crisp-card-border dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
                   <CheckCircle2 className="w-6 h-6 text-slate-400 mx-auto" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     No approved requests yet
@@ -475,7 +595,7 @@ export default function ApprovalsPage() {
               ) : (
                 <div className="flex flex-col lg:flex-row gap-3 items-start">
                   <div className="w-full lg:w-[75%] space-y-3">{approvedItems.map(renderCard)}</div>
-                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border crisp-card-border dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
+                  <aside className="hidden lg:block lg:w-[25%] rounded-lg border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 space-y-2 text-[11.5px]">
                     <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-600">
                       Dispatch Summary
                     </div>

@@ -75,26 +75,26 @@ html:not(.dark) :is(
   div[style*="rgb(12, 18, 34)"],
   div[style*="#080d1a"],
   div[style*="rgb(8, 13, 26)"]
-):not(input):not(select):not(textarea):not(button):not(.crisp-border):not(.crisp-card-border):not(.fixed.inset-0):not([data-login-obsidian]):not([data-login-obsidian] *):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+):not(.fixed.inset-0):not([data-login-obsidian]):not([data-login-obsidian] *):not([data-charcoal-sidebar]):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
   background-color: #FFFFFF !important;
   background-image: none !important;
-  border-color: #CBD5E1 !important;
+  border-color: #E2E8F0 !important;
   color: #475569 !important;
 }
 
 /* Sub-containers, Inputs, Selects & Textareas -> Soft Surface #F8FAFC */
 html:not(.dark) :is(
+  input,
+  select,
+  textarea,
   [class*="bg-slate-800/"],
   [class*="bg-slate-950/"],
   [class*="bg-white/[0.0"],
   [class*="bg-white/[0.1"]
-):not(button[type="submit"]):not(.fixed.inset-0):not([data-login-obsidian] *):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *),
-html:not(.dark) input:not(.crisp-border):not([data-login-obsidian] *):not(.animate-drawer-slide-in *),
-html:not(.dark) select:not(.crisp-border):not([data-login-obsidian] *):not(.animate-drawer-slide-in *),
-html:not(.dark) textarea:not(.crisp-border):not([data-login-obsidian] *):not(.animate-drawer-slide-in *) {
+):not(button[type="submit"]):not(.fixed.inset-0):not([data-login-obsidian] *):not([data-charcoal-sidebar] *):not(.animate-drawer-slide-in *) {
   background-color: #F8FAFC !important;
   background-image: none !important;
-  border-color: #64748B !important;
+  border-color: #CBD5E1 !important;
   color: #334155 !important;
 }
 
@@ -114,8 +114,7 @@ html:not(.dark) textarea:not(.animate-drawer-slide-in *):focus {
 
 html:not(.dark) input::placeholder,
 html:not(.dark) textarea::placeholder {
-  color: #64748B !important;
-  font-size: 12px !important;
+  color: #94A3B8 !important;
 }
 
 /* Crisp borders for dark-only border utilities */
@@ -123,8 +122,8 @@ html:not(.dark) :is(
   [class*="border-white/"],
   [class*="border-slate-700"],
   [class*="border-slate-800"]
-):not(input):not(select):not(textarea):not(button):not(.crisp-border):not(.crisp-card-border):not([data-login-obsidian]):not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
-  border-color: #94A3B8 !important;
+):not([data-login-obsidian]):not([data-login-obsidian] *):not(.animate-drawer-slide-in):not(.animate-drawer-slide-in *) {
+  border-color: #E2E8F0 !important;
 }
 
 /* Gradient transparent headings -> Rich Slate Ink (avoiding harsh pure black) */
@@ -733,37 +732,6 @@ html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed=
   caret-color: #FFFFFF !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   transition: background-color 5000s ease-in-out 0s;
-}
-
-/* Crisp dark-slate borders & compact mobile filter inputs (overrides global dull borders) */
-html:not(.dark) body button.crisp-border.crisp-border,
-html:not(.dark) body input.crisp-border.crisp-border,
-html:not(.dark) body select.crisp-border.crisp-border,
-html:not(.dark) body .crisp-border.crisp-border {
-  border-color: #334155 !important;
-}
-
-html:not(.dark) body div.crisp-card-border.crisp-card-border,
-html:not(.dark) body aside.crisp-card-border.crisp-card-border,
-html:not(.dark) body .crisp-card-border.crisp-card-border {
-  border-color: #64748B !important;
-}
-
-/* Crisp slate borders on all inputs, selects, textareas & secondary buttons across CRM */
-html:not(.dark) body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.crisp-border),
-html:not(.dark) body select:not(.crisp-border),
-html:not(.dark) body textarea:not(.crisp-border) {
-  border-color: #64748B !important;
-}
-
-html:not(.dark) body button:not([class*="bg-indigo-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-blue-"]):not([class*="bg-amber-"]):not([class*="bg-neutral-"]):not([class*="171717"]):not([class*="from-"]):not(.crisp-border).border,
-html:not(.dark) body button[class*="border-slate-"]:not(.crisp-border).border,
-html:not(.dark) body button[class*="border-white/"]:not(.crisp-border).border {
-  border-color: #64748B !important;
-}
-
-html:not(.dark) body [data-login-obsidian="true"] input {
-  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {

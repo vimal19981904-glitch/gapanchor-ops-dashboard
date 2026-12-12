@@ -769,11 +769,3 @@ html {
     font-size: 11.5px !important;
   }
 }
-
-html:not(.dark) .crisp-border {
-  border-color: #475569 !important;
-}
-
-html:not(.dark) .crisp-card-border {
-  border-color: #94A3B8 !important;
-}

@@ -27,7 +27,7 @@ export default function AppleApprovalAnimation({
         isCheck ? 'scale-105' : 'scale-100'
       }`}
       aria-live="polite"
-      aria-label={isCheck ? 'Approved' : 'Approving'}
+      aria-label={isCheck ? 'Approved' : 'Processing'}
     >
       <svg
         width={size}
@@ -35,31 +35,28 @@ export default function AppleApprovalAnimation({
         viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="overflow-visible"
+        className={`overflow-visible text-[#171717] dark:text-slate-100 ${
+          isCheck ? '' : 'animate-[spin_0.85s_linear_infinite] motion-reduce:animate-none'
+        }`}
       >
-        {/* Single circle only — rotates while approving, closes cleanly on check */}
+        {/* Single circle only — rotates via SVG wrapper while processing, closes cleanly on check */}
         <circle
           cx="16"
           cy="16"
           r="13"
-          stroke="#171717"
+          stroke="currentColor"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeDasharray="81.68"
           strokeDashoffset={isCheck ? '0' : '22'}
           transform="rotate(-90 16 16)"
-          className={
-            isCheck
-              ? 'transition-[stroke-dashoffset] duration-250 ease-out motion-reduce:transition-none'
-              : 'animate-[spin_0.85s_linear_infinite] motion-reduce:animate-none'
-          }
-          style={{ transformOrigin: '16px 16px' }}
+          className="transition-[stroke-dashoffset] duration-250 ease-out motion-reduce:transition-none"
         />
 
-        {/* Progressive black checkmark (#171717) */}
+        {/* Progressive checkmark */}
         <path
           d="M10.5 16.5L14.3 20.3L21.8 12"
-          stroke="#171717"
+          stroke="currentColor"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
