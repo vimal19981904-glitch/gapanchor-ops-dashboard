@@ -50,11 +50,11 @@ export default function ConnectCalendarModal({ isOpen, onClose, onConnected, def
 
   return (
     <div
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center p-3 sm:p-5 animate-fade-in"
+      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-3xl border border-cyan-500/40 bg-[#0b1329] p-5 sm:p-7 shadow-2xl shadow-cyan-950/80 animate-slide-up text-white"
+        className="w-full max-w-lg max-h-[88dvh] overflow-y-auto my-auto rounded-3xl border border-cyan-500/40 bg-[#0b1329] p-5 sm:p-7 shadow-2xl shadow-cyan-950/80 animate-slide-up text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

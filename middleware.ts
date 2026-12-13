@@ -1,31 +1,28 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const sessionCookie = request.cookies.get('gapanchor_session');
 
-  // Allow static files, _next, and /login page without session
+  // Allow static files, _next, and /login page without session (never bypass /api/*)
   if (
     pathname.startsWith('/login') ||
     pathname.startsWith('/_next') ||
-    pathname.includes('.')
+    (!pathname.startsWith('/api/') && pathname.includes('.'))
   ) {
     return NextResponse.next();
   }
 
   // Intercept Admin APIs specifically
   if (pathname.startsWith('/api/admin/')) {
-    if (!sessionCookie || !sessionCookie.value) {
+    const user = await verifySessionCookieAsync<any>(sessionCookie?.value);
+    if (!user) {
       return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
     }
-    try {
-      const user = JSON.parse(sessionCookie.value);
-      if (user.role !== 'admin' && user.email?.toLowerCase() !== 'admin@gapanchor.com') {
-        return NextResponse.json({ success: false, error: 'Unauthorized: Master Admin access required.' }, { status: 403 });
-      }
-    } catch {
-      return NextResponse.json({ success: false, error: 'Invalid session' }, { status: 401 });
+    if (user.role !== 'admin' && user.email?.toLowerCase() !== 'admin@gapanchor.com') {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Master Admin access required.' }, { status: 403 });
     }
     return NextResponse.next();
   }
@@ -35,8 +32,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // If no session cookie exists, redirect user to /login
-  if (!sessionCookie || !sessionCookie.value) {
+  // Verify signed session cookie for protected pages
+  const user = await verifySessionCookieAsync<any>(sessionCookie?.value);
+  if (!user) {
     const loginUrl = new URL('/login', request.url);
     return NextResponse.redirect(loginUrl);
   }
@@ -44,7 +42,6 @@ export function middleware(request: NextRequest) {
   // RBAC Permission Check (Bypassed if ENABLE_RBAC === 'false')
   if (process.env.ENABLE_RBAC !== 'false') {
     try {
-      const user = JSON.parse(sessionCookie.value);
 
       // Check if account has been disabled
       if (user.isActive === false) {

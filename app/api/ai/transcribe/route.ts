@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth/rbac';
 import { getGeminiConfig, transcribeAudioWithGemini } from '@/lib/gemini-client';
 
 export const dynamic = 'force-dynamic';
@@ -7,6 +8,10 @@ export const maxDuration = 10;
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 
 export async function POST(req: NextRequest) {
+  const user = getSessionUser(req);
+  if (!user || user.isActive === false) {
+    return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
   try {
     const { apiKey } = getGeminiConfig();
     if (!apiKey) {

@@ -45,7 +45,7 @@ const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const REDIRECT_URI =
   process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/api/calendar/auth-callback';
 
-const ENCRYPTION_SECRET = process.env.NEXTAUTH_SECRET || 'gapanchor-default-secret-salt-2026';
+const ENCRYPTION_SECRET = process.env.NEXTAUTH_SECRET || '';
 const ALGORITHM = 'aes-256-gcm';
 
 function encrypt(text: string): string {

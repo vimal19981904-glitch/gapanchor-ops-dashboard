@@ -465,7 +465,7 @@ export default function FinanceAnalyticsPage() {
             <button
               onClick={fetchFinanceData}
               disabled={loading}
-              className="h-8 w-8 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-all"
+              className="h-11 w-11 sm:h-9 sm:w-9 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-all"
               title="Refresh data"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin text-white' : ''} />

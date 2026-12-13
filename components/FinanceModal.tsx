@@ -48,8 +48,8 @@ export default function FinanceModal({ isOpen, onClose, onRefresh }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl border border-border p-7 animate-slide-up" style={{ background: 'var(--surface-1)' }} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto animate-fade-in" onClick={onClose}>
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto my-auto rounded-2xl border border-border p-5 sm:p-7 animate-slide-up" style={{ background: 'var(--surface-1)' }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">

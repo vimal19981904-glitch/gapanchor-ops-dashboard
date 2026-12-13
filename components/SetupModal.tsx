@@ -108,8 +108,8 @@ export default function SetupModal({ isOpen, onClose, onRefresh, initialTab = 'm
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
-      <div className="w-full max-w-xl rounded-3xl border border-white/15 p-7 shadow-2xl animate-slide-up" style={{ background: 'var(--surface-1)' }} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto animate-fade-in" onClick={onClose}>
+      <div className="w-full max-w-xl max-h-[88dvh] overflow-y-auto my-auto rounded-3xl border border-white/15 p-5 sm:p-7 shadow-2xl animate-slide-up" style={{ background: 'var(--surface-1)' }} onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">

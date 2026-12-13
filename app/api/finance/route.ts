@@ -3,8 +3,11 @@ import { prisma } from '@/lib/prisma';
 import { getQuarterFromDate } from '@/lib/utils';
 import { isDemoSession } from '@/lib/demoInterceptor';
 import { DEMO_FINANCE_ANALYTICS } from '@/lib/mockData';
+import { requireModuleAccess } from '@/lib/wacrm/api-auth';
 
 export async function GET(request: Request) {
+  const access = requireModuleAccess('finance', request);
+  if (access.errorResponse) return access.errorResponse;
   try {
     if (isDemoSession()) {
       return NextResponse.json({

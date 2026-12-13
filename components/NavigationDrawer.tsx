@@ -387,7 +387,7 @@ export default function NavigationDrawer({
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 pointer-events-none">
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-[92vw] sm:w-[520px] md:w-[42vw] lg:w-[40vw] max-w-[850px] min-w-[360px] bg-white dark:bg-slate-950/95 backdrop-blur-2xl border-l border-slate-200 dark:border-white/20 shadow-[-10px_0_40px_rgba(0,0,0,0.10)] dark:shadow-[-30px_0_90px_rgba(0,0,0,0.95)] text-slate-800 dark:text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
+          className="w-[min(88vw,340px)] sm:w-[520px] md:w-[42vw] lg:w-[40vw] max-w-[850px] min-w-0 sm:min-w-[360px] bg-white dark:bg-slate-950/95 backdrop-blur-2xl border-l border-slate-200 dark:border-white/20 shadow-[-10px_0_40px_rgba(0,0,0,0.10)] dark:shadow-[-30px_0_90px_rgba(0,0,0,0.95)] text-slate-800 dark:text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
         >
           {/* Drawer Header */}
           <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-white/15 bg-white dark:bg-slate-950 flex items-center justify-between gap-3">

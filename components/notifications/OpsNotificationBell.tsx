@@ -146,7 +146,7 @@ export function OpsNotificationBell({ className = '' }: { className?: string }) 
       {isOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[320px] sm:w-[350px] bg-slate-950/98 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[-10px_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(34,211,238,0.15)] z-50 overflow-hidden animate-[fadeIn_0.15s_ease-out]"
+          className="fixed left-3 right-3 sm:left-auto sm:right-0 sm:absolute top-16 sm:top-full sm:mt-2 sm:w-[350px] bg-slate-950/98 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[-10px_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(34,211,238,0.15)] z-50 overflow-hidden animate-[fadeIn_0.15s_ease-out]"
         >
           {/* Popover Header */}
           <div className="p-3 border-b border-white/10 bg-slate-900/60 flex items-center justify-between">

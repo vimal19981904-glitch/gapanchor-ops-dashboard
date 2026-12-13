@@ -488,16 +488,16 @@ export function JarvisHolographicHud({
 
       {/* ─── Top Executive Command Header ─── */}
       <header className="relative z-20 w-full px-6 py-4 flex items-center justify-between border-b border-cyan-500/20 backdrop-blur-md bg-slate-950/40">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(0,242,254,0.3)]">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(0,242,254,0.3)] shrink-0">
             <Sparkles className="w-4 h-4 text-cyan-300 animate-pulse" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-black tracking-widest uppercase text-white font-mono">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="text-sm font-black tracking-widest uppercase text-white font-mono truncate min-w-0">
                 J.A.R.V.I.S. // HOLOGRAPHIC CORE
               </h1>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${stateTheme.badgeBg}`}>
+              <span className={`hidden sm:inline px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${stateTheme.badgeBg}`}>
                 {stateTheme.label}
               </span>
             </div>
@@ -759,7 +759,7 @@ export function JarvisHolographicHud({
         {/* ════ COMPONENT 3: FLOATING TEXT PANELS & DATA BLOCKS (3D HUD GRID) ════ */}
         {/* Panel Top-Left: System Telemetry */}
         <div
-          className="absolute top-6 left-6 w-72 p-4 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-cyan-400/60 hover:translate-y-[-4px] group"
+          className="hidden md:block absolute top-6 left-6 w-72 p-4 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-cyan-400/60 hover:translate-y-[-4px] group"
           style={{ transform: `translateZ(20px)` }}
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -793,7 +793,7 @@ export function JarvisHolographicHud({
 
         {/* Panel Top-Right: Enterprise CRM Intelligence */}
         <div
-          className="absolute top-6 right-6 w-80 p-4 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-cyan-400/60 hover:translate-y-[-4px] group"
+          className="hidden md:block absolute top-6 right-6 w-80 p-4 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-cyan-400/60 hover:translate-y-[-4px] group"
           style={{ transform: `translateZ(20px)` }}
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -821,7 +821,7 @@ export function JarvisHolographicHud({
 
         {/* Panel Bottom-Left: Live Bilateral Audio Waveform */}
         <div
-          className="absolute bottom-28 left-6 w-72 p-3.5 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300"
+          className="hidden md:block absolute bottom-28 left-6 w-72 p-3.5 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300"
           style={{ transform: `translateZ(20px)` }}
         >
           <div className="flex items-center justify-between mb-2">
@@ -848,7 +848,7 @@ export function JarvisHolographicHud({
 
         {/* Panel Bottom-Right: Live Dialogue Feed */}
         <div
-          className="absolute bottom-28 right-6 w-80 max-h-48 overflow-y-auto p-3.5 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 space-y-2 text-xs font-mono"
+          className="hidden md:block absolute bottom-28 right-6 w-80 max-h-48 overflow-y-auto p-3.5 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-cyan-500/25 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 space-y-2 text-xs font-mono"
           style={{ transform: `translateZ(20px)` }}
         >
           <div className="flex items-center justify-between pb-1.5 border-b border-slate-800">

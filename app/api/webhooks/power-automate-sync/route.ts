@@ -11,6 +11,16 @@ export const dynamic = 'force-dynamic';
  * inserts new enquiries into PostgreSQL in ~1-2 seconds without timing out.
  */
 export async function POST(request: NextRequest) {
+  const webhookSecret = process.env.POWER_AUTOMATE_WEBHOOK_SECRET || '';
+  if (webhookSecret) {
+    const provided =
+      request.headers.get('x-webhook-secret') ||
+      request.nextUrl.searchParams.get('secret') ||
+      '';
+    if (provided !== webhookSecret) {
+      return NextResponse.json({ success: false, error: 'Unauthorized webhook' }, { status: 401 });
+    }
+  }
   const startTime = Date.now();
 
   try {

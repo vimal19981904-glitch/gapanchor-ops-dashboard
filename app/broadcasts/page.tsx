@@ -1181,8 +1181,8 @@ export default function BroadcastsPage() {
                           <span>Showing all {excelRows.length} imported contacts</span>
                           <span>Ready to broadcast</span>
                         </div>
-                        <div className="max-h-72 overflow-y-auto border border-slate-800 rounded-lg">
-                          <table className="w-full text-left text-xs">
+                        <div className="max-h-72 overflow-y-auto overflow-x-auto border border-slate-800 rounded-lg">
+                          <table className="w-full min-w-[420px] text-left text-xs">
                             <thead className="sticky top-0 bg-slate-900 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
                               <tr>
                                 <th className="py-2 px-3 w-10">#</th>

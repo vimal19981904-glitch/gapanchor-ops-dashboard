@@ -138,7 +138,7 @@ export default function MobileLeadCards({
                   </div>
 
                   {/* Fixed-Width Name Column (Guarantees Teams & To-Do icons stay in a 100% straight vertical line across all cards) */}
-                  <div className="w-[100px] xs:w-[122px] shrink-0 overflow-hidden">
+                  <div className="w-[100px] min-[420px]:w-[122px] shrink-0 overflow-hidden">
                     <span
                       className="font-bold text-white text-xs truncate block"
                       title={lead.participantName}
@@ -168,7 +168,7 @@ export default function MobileLeadCards({
                     <a
                       href={`tel:${cleanPhone(lead.phone)}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-6 h-6 flex items-center justify-center rounded text-slate-400 hover:text-cyan-400 active:scale-90 transition-colors shrink-0"
+                      className="min-w-[44px] min-h-[44px] -my-2 flex items-center justify-center rounded text-slate-400 hover:text-cyan-400 active:scale-90 transition-colors shrink-0"
                       title={`Call ${lead.participantName}`}
                     >
                       <Phone size={13} className="shrink-0" />

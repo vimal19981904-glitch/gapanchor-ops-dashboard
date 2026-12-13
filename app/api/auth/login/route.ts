@@ -1,5 +1,27 @@
 import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { signSessionCookieAsync } from '@/lib/auth/session-crypto';
+
+function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function verifyPasswordSafe(password: string, stored: string): { valid: boolean; needsUpgrade: boolean } {
+  if (stored.startsWith('scrypt:')) {
+    const parts = stored.split(':');
+    if (parts.length !== 3) return { valid: false, needsUpgrade: false };
+    const [, salt, hashHex] = parts;
+    const derived = crypto.scryptSync(password, salt, 64);
+    const storedBuf = Buffer.from(hashHex, 'hex');
+    if (derived.length !== storedBuf.length) return { valid: false, needsUpgrade: false };
+    return { valid: crypto.timingSafeEqual(derived, storedBuf), needsUpgrade: false };
+  }
+  // Legacy plaintext comparison with transparent auto-upgrade on successful login
+  return { valid: stored === password, needsUpgrade: stored === password };
+}
 
 export async function POST(req: Request) {
   try {
@@ -38,8 +60,18 @@ export async function POST(req: Request) {
       where: { email: cleanEmail },
     });
 
-    if (!user || user.password !== password) {
+    const pwdCheck = user ? verifyPasswordSafe(password, user.password) : { valid: false, needsUpgrade: false };
+    if (!user || !pwdCheck.valid) {
       return NextResponse.json({ success: false, error: 'Invalid email or password' }, { status: 401 });
+    }
+
+    if (pwdCheck.needsUpgrade) {
+      try {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { password: hashPasswordScrypt(password) },
+        });
+      } catch {}
     }
 
     if (user.isActive === false) {
@@ -61,10 +93,12 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({ success: true, user: userData });
     
-    // Set HTTP-only session cookie
+    const signedSession = await signSessionCookieAsync(JSON.stringify(userData));
+
+    // Set HTTP-only signed session cookie
     res.cookies.set({
       name: 'gapanchor_session',
-      value: JSON.stringify(userData),
+      value: signedSession,
       httpOnly: true,
       path: '/',
       maxAge: 60 * 60 * 24 * 7, // 7 days

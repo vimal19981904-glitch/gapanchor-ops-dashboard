@@ -359,7 +359,7 @@ export default function TrainingOpsPage() {
                         </div>
 
                         {/* Line 2: Enrollment (Left) & Platform Name (Right) */}
-                        <div className="flex items-center justify-between gap-2 mt-2 pl-10.5 text-xs">
+                        <div className="flex items-center justify-between gap-2 mt-2 pl-10 text-xs">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-300 font-medium text-[10px] shrink-0">
                             <Users size={10} className="text-cyan-400" />
                             <span>{session.currentlyParticipating || session.participantsCount} / {session.participantsCount} Enrolled</span>

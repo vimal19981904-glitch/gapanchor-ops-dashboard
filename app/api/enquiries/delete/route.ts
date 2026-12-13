@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isDemoSession } from '@/lib/demoInterceptor';
+import { rejectIfDemo, requireModuleAccess } from '@/lib/wacrm/api-auth';
 
 export async function POST(request: NextRequest) {
   try {
+    const access = requireModuleAccess('enquiries', request);
+    if (access.errorResponse) return access.errorResponse;
+
+    const demoBlocked = rejectIfDemo(access.user, 'record deletion');
+    if (demoBlocked) return demoBlocked;
     if (isDemoSession()) {
       return NextResponse.json({
         success: true,

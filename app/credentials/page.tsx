@@ -317,33 +317,34 @@ export default function CredentialsManagementPage() {
     <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans selection:bg-brand-500/30">
       {/* Top Header - Restrained, clean layout */}
       <header className="sticky top-0 z-40 bg-[#090c13]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/enquiries"
-              className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition text-slate-400 hover:text-white"
+              className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition text-slate-400 hover:text-white shrink-0"
               title="Return to Enquiries"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-bold text-white tracking-tight">Credentials & Access Control</h1>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/[0.1]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">Credentials & Access Control</h1>
+                <span className="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/[0.1] shrink-0">
                   Master Admin
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">Manage employee accounts, UI permissions, passwords & audit log</p>
+              <p className="hidden sm:block text-[11px] text-slate-400 truncate">Manage employee accounts, UI permissions, passwords & audit log</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-white text-xs font-semibold transition cursor-pointer shadow-sm"
+              aria-label="Add Employee"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-white text-xs font-semibold transition cursor-pointer shadow-sm"
             >
               <UserPlus className="w-3.5 h-3.5 text-slate-300" />
-              <span>Add Employee</span>
+              <span className="hidden sm:inline">Add Employee</span>
             </button>
             <NavDrawerButton />
           </div>
@@ -459,7 +460,7 @@ export default function CredentialsManagementPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[720px] text-left text-xs">
                   <thead className="bg-slate-900/80 text-slate-400 border-b border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider">
                     <tr>
                       <th className="py-3 px-4">Employee</th>
@@ -504,7 +505,7 @@ export default function CredentialsManagementPage() {
                                 <div className="font-semibold text-white truncate flex items-center gap-1.5">
                                   <span>{user.name}</span>
                                   {isMaster && (
-                                    <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
                                       Root
                                     </span>
                                   )}
@@ -592,7 +593,7 @@ export default function CredentialsManagementPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[720px] text-left text-xs">
                   <thead className="bg-slate-900/80 text-slate-400 border-b border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider">
                     <tr>
                       <th className="py-3 px-4">Timestamp</th>
@@ -821,12 +822,12 @@ export default function CredentialsManagementPage() {
                               <div className="font-semibold text-slate-700 dark:text-slate-200 truncate flex items-center gap-2">
                                 <span>{mod.label}</span>
                                 {isAllowed ? (
-                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1">
+                                  <span className="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1">
                                     <Unlock size={10} />
                                     <span>Unlocked</span>
                                   </span>
                                 ) : (
-                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 flex items-center gap-1">
+                                  <span className="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10 flex items-center gap-1">
                                     <Lock size={10} />
                                     <span>Locked</span>
                                   </span>
@@ -1010,7 +1011,7 @@ export default function CredentialsManagementPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-slate-950 border border-white/20 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 text-xs"
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-slate-950 border border-white/20 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 text-xs"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>

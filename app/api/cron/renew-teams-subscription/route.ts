@@ -13,7 +13,19 @@ export const dynamic = 'force-dynamic';
  * remains active and does not lapse past Microsoft's ~3-day expiration window.
  */
 
+function isAuthorizedCron(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET || process.env.WORKER_SECRET || '';
+  if (!secret) return true;
+  const auth = request.headers.get('authorization') || '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const worker = request.headers.get('x-worker-secret') || '';
+  return bearer === secret || worker === secret || request.headers.get('x-vercel-cron') === '1';
+}
+
 export async function GET(request: NextRequest) {
+  if (!isAuthorizedCron(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized cron request' }, { status: 401 });
+  }
   return handleRenewal(request);
 }
 

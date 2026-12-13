@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import {
   MASTER_ADMIN_EMAIL,
@@ -38,9 +39,30 @@ export function getSessionUser(req?: Request): SessionUser | null {
 
     if (!cookieValue) return null;
 
-    const parsed = JSON.parse(cookieValue) as SessionUser;
-    return parsed;
-  } catch (err) {
+    const dotIdx = cookieValue.indexOf('.');
+    if (dotIdx <= 0) return null;
+    const encoded = cookieValue.slice(0, dotIdx);
+    const sig = cookieValue.slice(dotIdx + 1);
+    if (!encoded || !sig) return null;
+
+    const secret =
+      process.env.NEXTAUTH_SECRET ||
+      process.env.SESSION_SECRET ||
+      'gapanchor-dev-session-secret';
+    const expectedSig = crypto
+      .createHmac('sha256', secret)
+      .update(encoded)
+      .digest('base64url');
+
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+
+    const jsonStr = Buffer.from(encoded, 'base64url').toString('utf8');
+    return JSON.parse(jsonStr) as SessionUser;
+  } catch {
     return null;
   }
 }

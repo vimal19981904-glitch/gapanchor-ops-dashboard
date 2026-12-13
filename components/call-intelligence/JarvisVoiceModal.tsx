@@ -294,8 +294,8 @@ export function JarvisVoiceModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-[fadeIn_0.2s_ease]">
-      <div className="relative w-full max-w-lg bg-black border border-white/15 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,0,0,0.85)] flex flex-col items-center">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto bg-black/85 backdrop-blur-xl animate-[fadeIn_0.2s_ease]">
+      <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto my-auto bg-black border border-white/15 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(0,0,0,0.85)] flex flex-col items-center">
         {/* Top Header */}
         <div className="w-full flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2.5">

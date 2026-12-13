@@ -47,7 +47,7 @@ export default function DashboardHeader({ onRefresh, isRefreshing, onOpenNav }: 
             title="Sync & Refresh Dashboard Data"
           >
             <RefreshCw size={14} className={`sm:w-4 sm:h-4 text-brand-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span className="text-[11px] sm:text-xs font-semibold hidden xs:inline sm:inline">
+            <span className="text-[11px] sm:text-xs font-semibold hidden min-[420px]:inline sm:inline">
               {isRefreshing ? 'Syncing...' : 'Refresh'}
             </span>
           </button>

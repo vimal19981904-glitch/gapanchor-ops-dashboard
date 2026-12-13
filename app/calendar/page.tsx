@@ -599,7 +599,7 @@ export default function CalendarPage() {
                           <span key={ev.id} className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-cyan-400 shadow-[0_0_3px_#3b82f6] dark:shadow-[0_0_3px_#22d3ee]" />
                         ))}
                         {dayEvents.length > 3 && (
-                          <span className="text-[7px] font-bold text-slate-500 dark:text-slate-400">+{dayEvents.length - 3}</span>
+                          <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">+{dayEvents.length - 3}</span>
                         )}
                       </div>
 
@@ -765,7 +765,7 @@ export default function CalendarPage() {
           {/* Week View Grid */}
           {viewMode === 'week' && (
             <div className="glass-card p-3 sm:p-5 overflow-x-auto">
-              <div className="grid grid-cols-7 gap-2 min-w-[650px]">
+              <div className="grid grid-cols-1 md:grid-cols-7 gap-2 md:min-w-[650px]">
                 {weekDays.map((day, i) => {
                   const dayEvents = getEventsForDay(day);
                   const isTodayDate = isToday(day);
@@ -775,7 +775,7 @@ export default function CalendarPage() {
                     <div
                       key={i}
                       onClick={() => setSelectedDate(day)}
-                      className={`min-h-[400px] p-2 rounded-2xl border flex flex-col justify-between ${
+                      className={`min-h-[120px] md:min-h-[400px] p-2 rounded-2xl border flex flex-col justify-between ${
                         isSelected
                           ? 'border-cyan-500/60 bg-cyan-500/5'
                           : 'border-border/80 bg-surface-1 hover:border-border'

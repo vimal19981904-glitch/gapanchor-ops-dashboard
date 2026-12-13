@@ -59,7 +59,7 @@ export default function ThemeToggle({ className = '', compact = false }: ThemeTo
             aria-pressed={isActive}
           >
             <Icon size={13} className={isActive ? 'text-white dark:text-cyan-300' : 'text-slate-400'} />
-            {!compact && <span className="hidden xs:inline">{opt.label}</span>}
+            {!compact && <span className="hidden min-[420px]:inline">{opt.label}</span>}
           </button>
         );
       })}

@@ -3,8 +3,13 @@ import { prisma } from '@/lib/prisma';
 import { parseExcelWorkbook, ParsedStatementTransaction } from '@/lib/excel-parser';
 import fs from 'fs';
 import path from 'path';
+import { rejectIfDemo, requireModuleAccess } from '@/lib/wacrm/api-auth';
 
 export async function POST(request: NextRequest) {
+  const access = requireModuleAccess('finance', request);
+  if (access.errorResponse) return access.errorResponse;
+  const demoBlocked = rejectIfDemo(access.user, 'importing financial statements');
+  if (demoBlocked) return demoBlocked;
   try {
     let fileBuffer: Buffer | null = null;
     const contentType = request.headers.get('content-type') || '';

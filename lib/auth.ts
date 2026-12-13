@@ -41,5 +41,5 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/',
   },
-  secret: process.env.NEXTAUTH_SECRET || 'gapanchor-ops-dashboard-secret-change-in-prod',
+  secret: process.env.NEXTAUTH_SECRET || '',
 };

@@ -652,7 +652,7 @@ export function MobilePipelineRoller({
                         stages.find((s) => s.key === activeStage)?.dotColor
                       }`}
                     />
-                    <span className="hidden xs:inline">Roll</span>
+                    <span className="hidden min-[420px]:inline">Roll</span>
                   </div>
 
                   {/* Right Roller Button */}

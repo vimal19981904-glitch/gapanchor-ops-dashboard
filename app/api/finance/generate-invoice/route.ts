@@ -2,8 +2,11 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { requireModuleAccess } from '@/lib/wacrm/api-auth';
 
 export async function POST(request: Request) {
+  const access = requireModuleAccess('finance', request);
+  if (access.errorResponse) return access.errorResponse;
   try {
     const body = await request.json();
     const {

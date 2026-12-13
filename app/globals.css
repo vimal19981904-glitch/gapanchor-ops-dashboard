@@ -531,7 +531,7 @@
 
   html,
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100vw !important;
   }
 
@@ -744,7 +744,7 @@ html {
     max-height: calc(var(--vvh, 100dvh) - 16px);
   }
 
-  /* Compact search boxes, filter selects & AI chat inputs across all CRM pages on mobile */
+  /* Prevent iOS Safari auto-zoom on focus (16px input font) while keeping placeholders compact (11.5px) */
   html body input.compact-mobile-input,
   html body select.compact-mobile-input,
   html body select,
@@ -755,7 +755,7 @@ html {
   html body textarea[placeholder*="Message" i],
   html body textarea[placeholder*="Type" i],
   html body textarea[placeholder*="Search" i] {
-    font-size: 11.5px !important;
+    font-size: 16px !important;
   }
 
   html body input.compact-mobile-input::placeholder,

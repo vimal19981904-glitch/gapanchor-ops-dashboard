@@ -23,7 +23,7 @@ export function createSmtpTransporter() {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
   const user = process.env.SMTP_USER || 'xavierarul40@gmail.com';
-  const pass = process.env.SMTP_PASS || 'itsxavier7';
+  const pass = process.env.SMTP_PASS || '';
 
   return nodemailer.createTransport({
     host,
