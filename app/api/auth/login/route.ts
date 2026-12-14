@@ -45,9 +45,10 @@ export async function POST(req: Request) {
       };
 
       const res = NextResponse.json({ success: true, user: demoUserData });
+      const signedDemoSession = await signSessionCookieAsync(JSON.stringify(demoUserData));
       res.cookies.set({
         name: 'gapanchor_session',
-        value: JSON.stringify(demoUserData),
+        value: signedDemoSession,
         httpOnly: true,
         path: '/',
         maxAge: 60 * 60 * 24 * 7,
