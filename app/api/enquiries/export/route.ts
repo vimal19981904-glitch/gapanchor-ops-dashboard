@@ -2,17 +2,18 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { maskEnquiriesForDemo } from '@/lib/demoDataMasker';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
 export async function POST(req: Request) {
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
 
-    if (!sessionCookie || !sessionCookie.value) {
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
+
+    if (!sessionUser) {
       return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
     }
-
-    const sessionUser = JSON.parse(sessionCookie.value);
 
     // 100% DB-Free Demo Account Interceptor
     if (sessionUser.isDemo || sessionUser.email?.toLowerCase() === 'demo@gapanchor.com') {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { maskEnquiriesForDemo } from '@/lib/demoDataMasker';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 import {
   LeadFiltersState,
   DEFAULT_LEAD_FILTERS,
@@ -14,15 +15,15 @@ export async function POST(req: Request) {
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
 
-    if (!sessionCookie || !sessionCookie.value) {
+    if (!sessionUser) {
       return NextResponse.json(
         { success: false, error: 'Authentication required' },
         { status: 401 }
       );
     }
 
-    const sessionUser = JSON.parse(sessionCookie.value);
     const body = await req.json().catch(() => ({}));
     const filters: LeadFiltersState = {
       ...DEFAULT_LEAD_FILTERS,

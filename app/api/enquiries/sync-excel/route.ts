@@ -10,6 +10,7 @@ import { writeFile } from 'fs/promises';
 import { cookies } from 'next/headers';
 import { isDemoSession } from '@/lib/demoInterceptor';
 import { maskEnquiriesForDemo } from '@/lib/demoDataMasker';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
 const execPromise = util.promisify(exec);
 
@@ -19,13 +20,7 @@ export async function GET(request: Request) {
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
-    let sessionUser: any = null;
-
-    if (sessionCookie && sessionCookie.value) {
-      try {
-        sessionUser = JSON.parse(sessionCookie.value);
-      } catch (err) {}
-    }
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
 
     if (!sessionUser) {
       return NextResponse.json({ success: false, error: 'Authentication required. Please sign in.' }, { status: 401 });
@@ -93,13 +88,7 @@ export async function POST(request: Request) {
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
-    let sessionUser: any = null;
-
-    if (sessionCookie && sessionCookie.value) {
-      try {
-        sessionUser = JSON.parse(sessionCookie.value);
-      } catch (err) {}
-    }
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
 
     if (sessionUser && sessionUser.role !== 'admin') {
       return NextResponse.json(

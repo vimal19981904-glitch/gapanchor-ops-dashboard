@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { getSessionUser } from '@/lib/auth/rbac';
 
 export interface DemoUser {
   id: string;
@@ -22,10 +22,8 @@ export const DEMO_USER_PROFILE: DemoUser = {
 
 export function isDemoSession(): boolean {
   try {
-    const cookieStore = cookies();
-    const sessionCookie = cookieStore.get('gapanchor_session');
-    if (sessionCookie?.value) {
-      const user = JSON.parse(sessionCookie.value);
+    const user: any = getSessionUser();
+    if (user) {
       return (
         user?.email?.toLowerCase() === 'demo@gapanchor.com' ||
         user?.accountType === 'demo' ||

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,13 +9,7 @@ export async function GET(request: Request) {
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
-    let sessionUser: any = null;
-
-    if (sessionCookie && sessionCookie.value) {
-      try {
-        sessionUser = JSON.parse(sessionCookie.value);
-      } catch (err) {}
-    }
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
 
     if (!sessionUser) {
       return NextResponse.json({ success: false, error: 'Authentication required. Please sign in.' }, { status: 401 });

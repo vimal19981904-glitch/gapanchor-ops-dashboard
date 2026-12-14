@@ -8,18 +8,12 @@ import {
 } from '@/lib/reports/query-engine';
 import { getReportModuleConfig } from '@/lib/reports/registry';
 import { ReportModuleId, ReportQueryPayload } from '@/lib/reports/types';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
 export const dynamic = 'force-dynamic';
 
-function getSessionUser(): SessionUser | null {
-  const cookieStore = cookies();
-  const sessionCookie = cookieStore.get('gapanchor_session');
-  if (!sessionCookie?.value) return null;
-  try {
-    return JSON.parse(sessionCookie.value);
-  } catch {
-    return null;
-  }
+function getSessionUser(): Promise<SessionUser | null> {
+  return verifySessionCookieAsync<SessionUser>(cookies().get('gapanchor_session')?.value);
 }
 
 interface ExportModuleSpec {
@@ -30,7 +24,7 @@ interface ExportModuleSpec {
 
 export async function POST(req: Request) {
   try {
-    const user = getSessionUser();
+    const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
     }

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
 import { isDemoSession } from '@/lib/demoInterceptor';
 import { DEMO_ENQUIRIES } from '@/lib/mockData';
+import { verifySessionCookieAsync } from '@/lib/auth/session-crypto';
 
 export async function GET(request: Request) {
   try {
@@ -38,13 +39,7 @@ export async function GET(request: Request) {
 
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('gapanchor_session');
-    let sessionUser: any = null;
-
-    if (sessionCookie && sessionCookie.value) {
-      try {
-        sessionUser = JSON.parse(sessionCookie.value);
-      } catch (err) {}
-    }
+    const sessionUser = await verifySessionCookieAsync<any>(sessionCookie?.value);
 
     if (!sessionUser) {
       return NextResponse.json({ success: false, error: 'Authentication required. Please sign in.' }, { status: 401 });
