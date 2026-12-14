@@ -531,14 +531,14 @@ export default function EmailIntelligenceHub() {
               </span>
               {isAdmin && (
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
                     connection?.connected
-                      ? 'bg-emerald-50 text-[#15803D] border-emerald-200'
-                      : 'bg-rose-50 text-[#DC2626] border-rose-200'
+                      ? 'text-slate-700'
+                      : 'text-[#DC2626]'
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       connection?.connected ? 'bg-emerald-600' : 'bg-rose-600'
                     }`}
                   />
@@ -569,15 +569,14 @@ export default function EmailIntelligenceHub() {
                 type="button"
                 onClick={handleScanEmails}
                 disabled={scanning}
-                style={{ backgroundColor: '#171717', color: '#ffffff' }}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100/80 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
                 <span>{scanning ? 'Scanning Emails…' : 'Scan Emails'}</span>
               </button>
               <Link
                 href="/approvals?tab=AI_AGENT"
-                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border crisp-border bg-white text-xs font-semibold text-[#171717] hover:bg-slate-50 no-underline"
+                className="inline-flex items-center gap-1 h-8 sm:h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 no-underline"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Approvals Queue</span>
@@ -606,11 +605,10 @@ export default function EmailIntelligenceHub() {
               key={s.id}
               type="button"
               onClick={() => setSection(s.id)}
-              style={active ? { backgroundColor: '#171717', color: '#ffffff' } : undefined}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap border transition cursor-pointer shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-[11.5px] font-semibold whitespace-nowrap border transition cursor-pointer shrink-0 ${
                 active
-                  ? 'border-[#171717]'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -618,7 +616,7 @@ export default function EmailIntelligenceHub() {
               {badge !== null && (
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    active ? 'bg-white/20 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    active ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}
                 >
                   {badge}
@@ -692,17 +690,17 @@ export default function EmailIntelligenceHub() {
                     {stats.requiresAttention.map((t: any) => (
                       <div
                         key={t.id}
-                        className="px-3 py-2 bg-white flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-slate-50"
+                        className="px-3 py-2.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50"
                       >
                         <button
                           type="button"
                           onClick={() => setTimelineTaskId(t.id)}
                           className="text-left min-w-0 flex-1 cursor-pointer"
                         >
-                          <span className="font-semibold text-[#171717] hover:underline">
+                          <span className="font-semibold text-[#171717] hover:underline block sm:inline leading-snug">
                             {t.title}
                           </span>
-                          <span className="text-[#64748B] ml-2 text-[11px]">
+                          <span className="text-[#64748B] block sm:inline sm:ml-2 text-[11px] mt-0.5 sm:mt-0">
                             • {t.assignedToName}
                             {t.isDisappeared
                               ? ` • Missing from ${t.missingReportsCount} report(s)`
@@ -711,13 +709,13 @@ export default function EmailIntelligenceHub() {
                                 : ' • Stagnant (no progress)'}
                           </span>
                         </button>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 flex-wrap">
                           <TaskStatusPill task={t} />
                           {isAdmin && (
                             <button
                               type="button"
                               onClick={() => void handleGenerateDraft([t.id], 'INDIVIDUAL')}
-                              className="px-2 py-1 rounded border crisp-border bg-white text-[11px] font-semibold text-[#171717] hover:bg-slate-100 cursor-pointer"
+                              className="px-2.5 py-1 rounded border crisp-border bg-white text-[11px] font-semibold text-[#171717] hover:bg-slate-100 cursor-pointer whitespace-nowrap"
                             >
                               Follow Up
                             </button>

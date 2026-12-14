@@ -768,7 +768,7 @@ export default function EnquiriesPage() {
       <div className="w-full max-w-full px-2 sm:px-4 md:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5 flex-1 flex flex-col">
 
         {/* ── Top Navigation Bar ── */}
-        <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-2xl w-full max-w-full overflow-hidden">
+        <div className="relative z-30 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-2xl w-full max-w-full overflow-visible">
           <div className="flex items-center justify-between w-full xl:w-auto gap-2">
             <div className="flex items-start md:items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
               <Link href="/" className="group flex items-center gap-2 p-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all shadow-sm dark:shadow-inner shrink-0">
@@ -784,13 +784,13 @@ export default function EnquiriesPage() {
                     Live CRM
                   </span>
                 </div>
-                <p className="text-[10px] md:text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap truncate">
-                  <span className="inline-flex items-center gap-1 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                    Supabase PostgreSQL
-                  </span>
-                  <span className="hidden md:inline text-slate-600 shrink-0">• Real-time DB Persistence</span>
-                  {lastSynced && <span className="text-slate-600 shrink-0">• Synced {new Date(lastSynced).toLocaleTimeString()}</span>}
+                <p className="text-[10px] md:text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block shrink-0" />
+                  {lastSynced ? (
+                    <span className="text-slate-600 dark:text-slate-400 shrink-0">Synced {new Date(lastSynced).toLocaleTimeString()}</span>
+                  ) : (
+                    <span className="text-slate-600 dark:text-slate-400 shrink-0">Real-time Sync Active</span>
+                  )}
                 </p>
               </div>
             </div>
@@ -808,18 +808,18 @@ export default function EnquiriesPage() {
               onClick={() => handleSyncExcel()}
               disabled={syncing}
               title="Sync latest enquiries from Outlook Microsoft Graph"
-              className="h-7 sm:h-10 flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-600 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
+              className="flex-1 md:flex-initial h-9 md:h-10 flex items-center justify-center gap-1.5 px-2 md:px-4 rounded-lg md:rounded-xl text-[11px] md:text-sm font-semibold bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap min-w-0"
             >
-              <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 text-cyan-400 ${syncing ? 'animate-spin' : ''}`} />
-              <span>{syncing ? 'Syncing Outlook...' : 'Sync Outlook'}</span>
+              <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 shrink-0 ${syncing ? 'animate-spin' : ''}`} />
+              <span className="truncate">{syncing ? 'Syncing...' : 'Sync Outlook'}</span>
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={syncing}
               title="Upload custom data file"
-              className="w-7 h-7 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg sm:rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/50 text-slate-400 hover:text-white transition-all cursor-pointer shrink-0"
+              className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-lg md:rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all cursor-pointer shrink-0"
             >
-              <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+              <Upload className="w-3.5 h-3.5 md:w-4 md:h-4" />
             </button>
             {/* Desktop Navigation Drawer Button */}
             <div className="hidden xl:block shrink-0">

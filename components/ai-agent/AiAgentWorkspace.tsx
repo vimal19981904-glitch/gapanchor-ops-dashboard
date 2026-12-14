@@ -567,15 +567,10 @@ export default function AiAgentWorkspace() {
                 {navigatingDashboard ? 'Opening...' : 'Dashboard'}
               </span>
             </button>
-            <div className="flex items-center gap-2 min-w-0 flex-wrap">
-              <h1 className="text-base sm:text-xl font-bold sm:font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="text-[15px] md:text-xl font-bold md:font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap truncate">
                 AI Agent (Beta)
               </h1>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25 whitespace-nowrap shrink-0">
-                <ShieldCheck className="w-3 h-3 shrink-0" />
-                <span className="sm:hidden">Read-Only</span>
-                <span className="hidden sm:inline">Beta — Read-Only Advisor Mode</span>
-              </span>
             </div>
           </div>
 
@@ -612,41 +607,31 @@ export default function AiAgentWorkspace() {
         </div>
 
         {/* Native AI Agent Module Selector inside AI Agent (Beta) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="inline-flex flex-wrap rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/75 gap-1">
+        <div className="flex items-center justify-between gap-2 shrink-0">
+          <div className="grid grid-cols-2 w-full md:w-auto md:inline-flex rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/75 gap-1">
             <button
               type="button"
               onClick={() => setActiveAgent('advisor')}
-              style={
+              className={`inline-flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer min-w-0 ${
                 activeAgent === 'advisor'
-                  ? { backgroundColor: '#171717', color: '#ffffff' }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                activeAgent === 'advisor'
-                  ? ''
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30'
+                  : 'bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>CRM Advisor &amp; Task Copilot</span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">CRM Advisor &amp; Task Copilot</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveAgent('email')}
-              style={
+              className={`inline-flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer min-w-0 ${
                 activeAgent === 'email'
-                  ? { backgroundColor: '#171717', color: '#ffffff' }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                activeAgent === 'email'
-                  ? ''
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30'
+                  : 'bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
-              <MailCheck className="w-3.5 h-3.5" />
-              <span>EMAIL INTELLIGENCE AGENT</span>
+              <MailCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Email Intelligence Agent</span>
             </button>
           </div>
         </div>
@@ -656,7 +641,7 @@ export default function AiAgentWorkspace() {
         ) : (
           <>
         {/* 6 Quick-Action Cards — Medium Grouped & Aligned 2x3 Mobile Grid, 6-Col Desktop Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-2.5 shrink-0">
           {QUICK_ACTIONS.map((qa) => {
             const Icon = qa.icon;
             return (
@@ -665,13 +650,13 @@ export default function AiAgentWorkspace() {
                 type="button"
                 disabled={sending}
                 onClick={() => void sendPrompt(qa.prompt, qa.mode)}
-                className="text-left p-3 rounded-xl bg-white dark:bg-slate-900/75 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800/80 shadow-xs transition-all cursor-pointer disabled:opacity-50 space-y-1"
+                className="h-full text-left p-2.5 md:p-3 rounded-xl bg-white dark:bg-slate-900/75 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800/80 shadow-xs transition-all cursor-pointer disabled:opacity-50 flex flex-col justify-center gap-1"
               >
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                <div className="flex items-center gap-1.5 text-[11.5px] md:text-xs font-bold text-slate-900 dark:text-white min-w-0">
                   <Icon className="w-3.5 h-3.5 text-indigo-600 dark:text-cyan-400 shrink-0" />
                   <span className="truncate">{qa.label}</span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{qa.description}</p>
+                <p className="text-[10.5px] md:text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">{qa.description}</p>
               </button>
             );
           })}

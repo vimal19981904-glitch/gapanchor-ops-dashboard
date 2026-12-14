@@ -16,7 +16,7 @@ export interface LeadTeamsIndicatorsProps {
  * Microsoft Teams official icon without the "T" text box.
  * Renders the dual-silhouette avatars with crisp vector geometry and clean bulb-on lighting.
  */
-function TeamsBrandIcon({ active, size = 'md' }: { active: boolean; size?: 'sm' | 'md' }) {
+export function TeamsBrandIcon({ active, size = 'md' }: { active: boolean; size?: 'sm' | 'md' }) {
   const sizeClass = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
   return (
     <svg

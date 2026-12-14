@@ -447,81 +447,114 @@ export default function ApprovalsPage() {
   return (
     <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#050811] text-[#171717] dark:text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#080D1B]/90 backdrop-blur-md">
-        <div className="w-full px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="w-full px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden md:inline">Dashboard</span>
             </Link>
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-cyan-400 shrink-0" />
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <ShieldCheck className="w-4 h-4 md:w-5 md:h-5 text-indigo-600 dark:text-cyan-400 shrink-0" />
+              <h1 className="text-[15px] md:text-lg font-extrabold tracking-tight truncate whitespace-nowrap">
                 Approvals
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Button variant="outline" size="sm" onClick={fetchApprovals} disabled={loading}>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Button variant="outline" size="sm" onClick={fetchApprovals} disabled={loading} className="w-8 h-8 p-0 md:w-auto md:h-9 md:px-3">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden md:inline">Refresh</span>
             </Button>
-            <NavDrawerButton />
+            <NavDrawerButton className="!w-8 !h-8 md:!w-10 md:!h-10" />
           </div>
         </div>
       </header>
 
       <main className="w-full px-3 sm:px-5 lg:px-6 py-5 space-y-5">
         {/* Category Tabs & Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-xl border border-[#E2E8F0] dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 self-start">
-            {(
-              [
-                ['PAYMENT', 'Payments'],
-                ['AI_AGENT', 'AI Agent'],
-                ['TASK_REVIEW', 'Task Reviews'],
-                ['CALENDAR', 'Calendar'],
-                ['ALL', 'All'],
-              ] as const
-            ).map(([tabKey, label]) => (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3">
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="flex-1 md:flex-initial inline-flex flex-nowrap overflow-x-auto no-scrollbar rounded-xl border border-[#E2E8F0] dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 min-w-0">
+              {(
+                [
+                  ['PAYMENT', 'Payments'],
+                  ['AI_AGENT', 'AI Agent'],
+                  ['TASK_REVIEW', 'Task Reviews'],
+                  ['CALENDAR', 'Calendar'],
+                ] as const
+              ).map(([tabKey, label]) => (
+                <button
+                  key={tabKey}
+                  type="button"
+                  onClick={() => setActiveTab(tabKey)}
+                  style={
+                    activeTab === tabKey
+                      ? { backgroundColor: '#171717', color: '#ffffff' }
+                      : undefined
+                  }
+                  className={`px-2.5 md:px-3 py-1 rounded-lg text-[11px] md:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    activeTab === tabKey
+                      ? ''
+                      : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
               <button
-                key={tabKey}
                 type="button"
-                onClick={() => setActiveTab(tabKey)}
+                onClick={() => setActiveTab('ALL')}
                 style={
-                  activeTab === tabKey
+                  activeTab === 'ALL'
                     ? { backgroundColor: '#171717', color: '#ffffff' }
                     : undefined
                 }
-                className={`px-3 py-1 rounded-lg text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === tabKey
+                className={`hidden md:inline-flex px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'ALL'
                     ? ''
                     : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {label}
+                All
               </button>
-            ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ALL')}
+              style={
+                activeTab === 'ALL'
+                  ? { backgroundColor: '#171717', color: '#ffffff' }
+                  : undefined
+              }
+              className={`md:hidden inline-flex items-center justify-center px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeTab === 'ALL'
+                  ? 'border-[#171717]'
+                  : 'border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              All
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64 min-w-0">
+          <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 md:w-64 min-w-0">
               <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, phone..."
-                className="compact-mobile-input pl-8 h-8 sm:h-9 text-xs border-[#E2E8F0] dark:border-slate-700"
+                className="compact-mobile-input pl-8 h-9 text-xs border-[#E2E8F0] dark:border-slate-700 w-full"
               />
             </div>
             <Select
               aria-label="Filter by Enrolling For"
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="compact-mobile-input h-8 sm:h-9 text-xs w-36 sm:w-44 border-[#E2E8F0] dark:border-slate-700 shrink-0"
+              className="compact-mobile-input h-9 text-xs w-full min-[380px]:w-36 md:w-44 border-[#E2E8F0] dark:border-slate-700 shrink-0"
             >
               <option value="ALL">Enrolling For: All</option>
               {courseOptions.map((c) => (
@@ -551,7 +584,7 @@ export default function ApprovalsPage() {
               </div>
 
               {pendingItems.length === 0 ? (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 min-h-[112px] flex flex-col items-center justify-center text-center space-y-1.5">
                   <Clock className="w-6 h-6 text-slate-400 mx-auto" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     No pending approvals
@@ -586,7 +619,7 @@ export default function ApprovalsPage() {
               </div>
 
               {approvedItems.length === 0 ? (
-                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 text-center space-y-1.5">
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-6 min-h-[112px] flex flex-col items-center justify-center text-center space-y-1.5">
                   <CheckCircle2 className="w-6 h-6 text-slate-400 mx-auto" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     No approved requests yet

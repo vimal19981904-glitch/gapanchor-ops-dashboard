@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock, RefreshCw, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { TeamsBrandIcon } from './LeadTeamsIndicators';
 
 interface NeedsReviewItem {
   id: string;
@@ -90,18 +91,18 @@ export function TeamsSyncControls({
   };
 
   return (
-    <div className="relative inline-flex items-center gap-1.5">
+    <div className="relative flex md:inline-flex items-center gap-1.5 flex-[2] md:flex-initial min-w-0">
       <button
         type="button"
         onClick={handleSyncTeams}
         disabled={syncing}
-        className={`h-7 sm:h-10 flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-600 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0 ${
-          compact ? '!h-7 !px-2 !py-1 !text-[11px]' : ''
+        className={`flex-1 md:flex-initial h-9 md:h-10 flex items-center justify-center gap-1.5 px-2 md:px-4 rounded-lg md:rounded-xl text-[11px] md:text-sm font-semibold bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap min-w-0 ${
+          compact ? '!h-8 !px-2 !py-1 !text-[11px]' : ''
         } ${className}`}
         title="Sync completed Teams call transcripts directly from Microsoft Graph"
       >
-        <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 text-indigo-400 ${syncing ? 'animate-spin' : ''}`} />
-        <span>{syncing ? 'Syncing...' : 'Sync now'}</span>
+        <RefreshCw className={`w-3.5 h-3.5 text-indigo-500 shrink-0 ${syncing ? 'animate-spin' : ''}`} />
+        <span className="truncate">{syncing ? 'Syncing...' : 'Sync now'}</span>
       </button>
 
       <button
@@ -110,28 +111,25 @@ export function TeamsSyncControls({
           setPanelOpen((v) => !v);
           void fetchStatus();
         }}
-        className="h-7 sm:h-10 inline-flex items-center gap-1.5 px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
-        title="View Transcript Sync status"
+        className="flex-1 md:flex-initial h-9 md:h-10 inline-flex items-center justify-center gap-1.5 px-2 md:px-3.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs cursor-pointer whitespace-nowrap min-w-0"
+        title="View Teams Transcript Sync status"
       >
-        <span
-          className={`h-2 w-2 rounded-full ${
-            status?.lastError
-              ? 'bg-red-500'
-              : status?.connected
-              ? 'bg-emerald-500'
-              : 'bg-amber-500'
-          }`}
-        />
-        <span>Transcript Sync</span>
+        <TeamsBrandIcon active={true} size="sm" />
+        <span className="truncate">Teams</span>
         {status && status.needsReviewCount > 0 && (
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shrink-0">
             {status.needsReviewCount}
           </span>
         )}
       </button>
 
       {panelOpen && (
-        <div className="absolute right-0 top-full mt-2 z-50 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl text-left space-y-3">
+        <>
+          <div
+            className="fixed inset-0 z-[90] bg-black/25 md:hidden"
+            onClick={() => setPanelOpen(false)}
+          />
+          <div className="fixed inset-x-3 top-20 z-[100] md:inset-x-auto md:absolute md:right-0 md:top-full md:mt-2 md:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-2xl text-left space-y-3 max-h-[75vh] overflow-y-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
               {status?.lastError ? (
@@ -228,6 +226,7 @@ export function TeamsSyncControls({
             </button>
           </div>
         </div>
+        </>
       )}
     </div>
   );
