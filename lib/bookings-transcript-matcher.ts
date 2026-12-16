@@ -437,14 +437,19 @@ export async function resolveTargetEnquiry(
     }
   }
 
-  // 3. Direct Phone Match
+  // 3. Direct Phone Match (handles spaces, dashes, and country code formatting)
   if (directPhone) {
     const cleanDigits = directPhone.replace(/\D/g, '').slice(-10);
     if (cleanDigits.length >= 10) {
-      const enquiry = await prisma.enquiry.findFirst({
-        where: { phone: { contains: cleanDigits } },
+      const last4 = cleanDigits.slice(-4);
+      const candidates = await prisma.enquiry.findMany({
+        where: { phone: { contains: last4 } },
         orderBy: { messageTimestamp: 'desc' },
+        take: 50,
       });
+      const enquiry = candidates.find(
+        (c) => (c.phone || '').replace(/\D/g, '').slice(-10) === cleanDigits
+      );
       if (enquiry) {
         return { enquiry, resolvedName: enquiry.participantName, resolvedEmail: enquiry.email || undefined, matchedBy: 'direct_phone' };
       }
@@ -528,7 +533,7 @@ export async function resolveTargetEnquiry(
     const recentEnquiries = await prisma.enquiry.findMany({
       where: { email: { not: null } },
       orderBy: { messageTimestamp: 'desc' },
-      take: 60,
+      take: 400,
     });
 
     for (const enq of recentEnquiries) {
@@ -550,15 +555,21 @@ export async function resolveTargetEnquiry(
     }
   }
 
-  // 8. Tier 5: Single-Word First Name Match WITH SMART DISAMBIGUATION
+  // 8. Tier 5: Single-Word Name Match WITH WORD-BOUNDARY CHECK & SMART DISAMBIGUATION
   const firstName = candidateName.split(/\s+/)[0].toLowerCase().trim();
   if (firstName.length >= 3 && !isGenericCandidate && !GENERIC_NAMES.has(firstName)) {
-    const matchingLeads = await prisma.enquiry.findMany({
+    const candidateRows = await prisma.enquiry.findMany({
       where: {
-        participantName: { startsWith: firstName, mode: 'insensitive' },
+        participantName: { contains: firstName, mode: 'insensitive' },
       },
       orderBy: { messageTimestamp: 'desc' },
     });
+    const escapedWord = firstName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const wordRegex = new RegExp(`\\b${escapedWord}\\b`, 'i');
+    const wordBoundaryMatches = candidateRows.filter((l: any) =>
+      wordRegex.test(l.participantName || ''),
+    );
+    const matchingLeads = wordBoundaryMatches.length > 0 ? wordBoundaryMatches : candidateRows;
 
     if (matchingLeads.length === 1) {
       return {

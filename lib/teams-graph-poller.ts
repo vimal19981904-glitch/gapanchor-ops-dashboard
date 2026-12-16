@@ -231,15 +231,125 @@ async function resolveOrganizerUserId(
   };
 }
 
+async function fetchCalendarCustomerInfo(
+  accessToken: string,
+  organizerUserId: string,
+  options: {
+    subject?: string | null;
+    startDateTime?: string | null;
+    fallbackDateTime?: string | null;
+    joinWebUrl?: string | null;
+  },
+): Promise<{
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+}> {
+  try {
+    const anchorIso = options.startDateTime || options.fallbackDateTime;
+    const anchorMs = anchorIso ? new Date(anchorIso).getTime() : Date.now();
+    if (Number.isNaN(anchorMs)) return { email: null, phone: null, name: null };
+
+    const winStart = new Date(anchorMs - 4 * 60 * 60 * 1000).toISOString();
+    const winEnd = new Date(anchorMs + 4 * 60 * 60 * 1000).toISOString();
+
+    const url = `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(
+      organizerUserId,
+    )}/calendarView?startDateTime=${encodeURIComponent(winStart)}&endDateTime=${encodeURIComponent(
+      winEnd,
+    )}&$top=25&$select=subject,start,attendees,body,onlineMeeting`;
+
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return { email: null, phone: null, name: null };
+
+    const data = (await res.json()) as { value?: any[] };
+    const events = Array.isArray(data.value) ? data.value : [];
+    if (events.length === 0) return { email: null, phone: null, name: null };
+
+    const normSubj = (options.subject || '').toLowerCase().trim();
+    const matchedEvent =
+      events.find((ev) => {
+        const evJoin = String(ev?.onlineMeeting?.joinUrl || '').toLowerCase();
+        if (options.joinWebUrl && evJoin) {
+          // Compare decoded thread ID if present (19:meeting_...)
+          const threadMatch = options.joinWebUrl.match(/19[:%]meeting_[^/&?%]+/i);
+          if (threadMatch && evJoin.includes(threadMatch[0].replace('%3a', ':').toLowerCase())) {
+            return true;
+          }
+        }
+        const evSubj = String(ev?.subject || '').toLowerCase().trim();
+        return Boolean(normSubj && evSubj && evSubj === normSubj);
+      }) ||
+      events.find((ev) => {
+        const evSubj = String(ev?.subject || '').toLowerCase().trim();
+        return Boolean(normSubj && evSubj && (evSubj.includes(normSubj) || normSubj.includes(evSubj)));
+      });
+
+    if (!matchedEvent) return { email: null, phone: null, name: null };
+
+    // 1. Check Calendar Event attendees for external email
+    let foundEmail: string | null = null;
+    for (const att of matchedEvent.attendees || []) {
+      const addr = att?.emailAddress?.address;
+      if (addr && !isInternalEmail(addr)) {
+        foundEmail = String(addr).trim().toLowerCase();
+        break;
+      }
+    }
+
+    // 2. Parse Bookings "Customer Info" block inside Calendar Event HTML/text body
+    const rawHtml = String(matchedEvent?.body?.content || '');
+    const cleanText = rawHtml
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|tr)>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&');
+
+    if (!foundEmail) {
+      const emailMatch = cleanText.match(/Email\s*:\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i);
+      if (emailMatch?.[1] && !isInternalEmail(emailMatch[1])) {
+        foundEmail = emailMatch[1].trim().toLowerCase();
+      }
+    }
+
+    let foundPhone: string | null = null;
+    const phoneMatch = cleanText.match(/Phone(?:\s*Number)?\s*:\s*([^\r\n]+)/i);
+    if (phoneMatch?.[1]) {
+      const digits = phoneMatch[1].replace(/\D/g, '');
+      if (digits.length >= 8) {
+        foundPhone = phoneMatch[1].trim();
+      }
+    }
+
+    let foundName: string | null = null;
+    const nameMatch = cleanText.match(/Name\s*:\s*([^\r\n]+)/i);
+    if (nameMatch?.[1]) {
+      const candidate = nameMatch[1].trim();
+      if (candidate && !candidate.toLowerCase().includes('gapanchor')) {
+        foundName = candidate;
+      }
+    }
+
+    return { email: foundEmail, phone: foundPhone, name: foundName };
+  } catch {
+    return { email: null, phone: null, name: null };
+  }
+}
+
 async function fetchMeetingDetails(
   accessToken: string,
   organizerUserId: string,
   meetingId: string,
+  fallbackDateTime?: string | null,
 ): Promise<{
   subject: string | null;
   startDateTime: string | null;
   endDateTime: string | null;
   externalEmails: string[];
+  externalPhones: string[];
   externalNames: string[];
 }> {
   try {
@@ -253,23 +363,43 @@ async function fetchMeetingDetails(
         startDateTime: null,
         endDateTime: null,
         externalEmails: [],
+        externalPhones: [],
         externalNames: [],
       };
     }
     const mtg = (await res.json()) as any;
     const attendees: any[] = mtg?.participants?.attendees || [];
     const externalEmails: string[] = [];
+    const externalPhones: string[] = [];
     const externalNames: string[] = [];
 
     for (const att of attendees) {
       const upn = att?.upn || att?.identity?.user?.userPrincipalName || '';
       const disp = att?.identity?.user?.displayName || '';
       if (upn && !isInternalEmail(upn)) {
-        externalEmails.push(upn.trim());
+        externalEmails.push(upn.trim().toLowerCase());
       }
       if (disp && !disp.toLowerCase().includes('gapanchor')) {
         externalNames.push(disp.trim());
       }
+    }
+
+    // Extract Bookings Customer Info (Email, Phone, Name) from the Calendar Event body
+    const calInfo = await fetchCalendarCustomerInfo(accessToken, organizerUserId, {
+      subject: mtg?.subject || null,
+      startDateTime: mtg?.startDateTime || null,
+      fallbackDateTime,
+      joinWebUrl: mtg?.joinWebUrl || mtg?.joinUrl || null,
+    });
+
+    if (calInfo.email && !externalEmails.includes(calInfo.email)) {
+      externalEmails.unshift(calInfo.email);
+    }
+    if (calInfo.phone) {
+      externalPhones.push(calInfo.phone);
+    }
+    if (calInfo.name && !externalNames.includes(calInfo.name)) {
+      externalNames.unshift(calInfo.name);
     }
 
     return {
@@ -277,6 +407,7 @@ async function fetchMeetingDetails(
       startDateTime: mtg?.startDateTime || null,
       endDateTime: mtg?.endDateTime || null,
       externalEmails,
+      externalPhones,
       externalNames,
     };
   } catch {
@@ -285,6 +416,7 @@ async function fetchMeetingDetails(
       startDateTime: null,
       endDateTime: null,
       externalEmails: [],
+      externalPhones: [],
       externalNames: [],
     };
   }
@@ -299,6 +431,7 @@ async function processSingleTranscript(
     meetingId: string;
     createdDateTime?: string;
     transcriptContentUrl?: string;
+    recheckNeedsReview?: boolean;
   },
 ): Promise<'COMPLETED' | 'NEEDS_REVIEW' | 'DUPLICATE' | 'RETRY_SCHEDULED' | 'FAILED'> {
   const { transcriptId, meetingId } = item;
@@ -308,12 +441,16 @@ async function processSingleTranscript(
     where: { transcriptId },
   });
 
-  if (existing && (existing.status === 'COMPLETED' || existing.status === 'NEEDS_REVIEW')) {
+  if (existing && existing.status === 'COMPLETED') {
+    return 'DUPLICATE';
+  }
+  // If previously NEEDS_REVIEW and flagged recently (<= 14 days), allow re-matching against new leads/calendar info
+  if (existing && existing.status === 'NEEDS_REVIEW' && !item.recheckNeedsReview) {
     return 'DUPLICATE';
   }
 
-  // Enforce 24h retry ceiling
-  if (existing) {
+  // Enforce 24h retry ceiling ONLY for transient VTT download retries (PENDING)
+  if (existing && existing.status === 'PENDING' && !item.recheckNeedsReview) {
     const ageMs = Date.now() - existing.firstSeenAt.getTime();
     if (ageMs > 24 * 60 * 60 * 1000) {
       await prisma.processedTranscript.update({
@@ -373,8 +510,13 @@ async function processSingleTranscript(
 
     const { cleanedText, durationMinutes: vttDuration } = cleanVttTranscript(rawVtt);
 
-    // 3. Fetch meeting details & calendar fallback for attendee emails & title
-    const meeting = await fetchMeetingDetails(accessToken, organizerUserId, meetingId);
+    // 3. Fetch meeting details & Calendar Bookings Customer Info (Email, Phone, Name)
+    const meeting = await fetchMeetingDetails(
+      accessToken,
+      organizerUserId,
+      meetingId,
+      item.createdDateTime || existing?.meetingDate?.toISOString() || null,
+    );
     const titleHint = meeting.subject || `Teams Meeting ${meetingId.slice(0, 10)}`;
     const meta = extractTranscriptMetadata(cleanedText, titleHint);
     if (meeting.subject) {
@@ -399,14 +541,16 @@ async function processSingleTranscript(
       if (diff > 0) durationMinutes = Math.max(1, Math.round(diff / 60000));
     }
 
-    // 4. Lead Matching (Primary: external attendee email -> Fallback: title "IT support & Training - <name>" / phone)
+    // 4. Lead Matching (Primary: Calendar Customer Info / attendee email -> Phone -> Title/Name)
     const primaryEmail = meeting.externalEmails[0];
+    const primaryPhone = meeting.externalPhones[0];
     const primaryName =
       meeting.externalNames[0] ||
       (meta.customerName !== 'Unknown Candidate' ? meta.customerName : undefined);
 
     const resolved = await resolveTargetEnquiry(prisma, meta, {
       directEmail: primaryEmail,
+      directPhone: primaryPhone,
       directName: primaryName,
     });
 
@@ -655,6 +799,38 @@ export async function runTeamsTranscriptPollCycle(): Promise<PollerRunSummary> {
         if (outcome === 'COMPLETED') summary.processed += 1;
         else if (outcome === 'NEEDS_REVIEW') summary.needsReview += 1;
         else if (outcome === 'FAILED') summary.failed += 1;
+      }
+      // 3. Re-evaluate recent NEEDS_REVIEW (or unmatched) transcripts in case Enquiries or Calendar Customer Info are now present
+      const reviewItems = await prisma.processedTranscript.findMany({
+        where: {
+          organizerEmail: orgUser.email,
+          leadCallId: null,
+          createdAt: { gte: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) },
+          OR: [
+            { status: 'NEEDS_REVIEW' },
+            { status: 'FAILED', error: { contains: 'No matching lead found' } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+
+      for (const rev of reviewItems) {
+        if (!rev.meetingId) continue;
+        const outcome = await processSingleTranscript(
+          tokenInfo.accessToken,
+          orgUser.userId,
+          orgUser.email,
+          {
+            transcriptId: rev.transcriptId,
+            meetingId: rev.meetingId,
+            createdDateTime: rev.meetingDate?.toISOString(),
+            recheckNeedsReview: true,
+          },
+        );
+        if (outcome === 'COMPLETED') {
+          summary.processed += 1;
+        }
       }
     }
 
