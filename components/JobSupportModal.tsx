@@ -28,7 +28,7 @@ const parseInputNumber = (valStr: string): number | '' => {
 
 const ENGINEER_MAPPING: Record<string, string> = {
   'Manhattan WMS': 'Employee A (Manhattan WMS)',
-  'Manhattan ProActive': 'Arul Xavier',
+  'Manhattan ProActive': 'Sam Terence',
   'AWS - Amazon Web Services': 'Senior Cloud Architect',
   'Cloud Architecture': 'Senior Cloud Architect',
   'Blue Yonder': 'Senior Supply Chain Specialist',

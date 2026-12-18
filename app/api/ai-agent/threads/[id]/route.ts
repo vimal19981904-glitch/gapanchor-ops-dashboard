@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/auth/rbac';
+import { canAccessModule, getSessionUser } from '@/lib/auth/rbac';
 import { PrismaPostgresSaver } from '@/lib/ai-agent/postgres-checkpointer';
 import { prisma } from '@/lib/prisma';
 
@@ -21,6 +21,9 @@ export async function GET(
   const user = getSessionUser(req);
   if (!user) {
     return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
+  if (!canAccessModule(user, 'ai-agent')) {
+    return NextResponse.json({ success: false, error: 'Forbidden: AI Agent access is restricted.' }, { status: 403 });
   }
 
   try {
@@ -72,6 +75,9 @@ export async function DELETE(
   const user = getSessionUser(req);
   if (!user) {
     return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
+  if (!canAccessModule(user, 'ai-agent')) {
+    return NextResponse.json({ success: false, error: 'Forbidden: AI Agent access is restricted.' }, { status: 403 });
   }
 
   try {

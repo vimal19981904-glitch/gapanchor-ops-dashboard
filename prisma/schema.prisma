@@ -30,7 +30,7 @@ model Session {
   id                     String               @id @default(cuid())
   title                  String
   platform               String               // Manhattan WMS, Blue Yonder, Kinaxis, SAP S/4HANA
-  trainer                String               @default("Arul Xavier")
+  trainer                String               @default("Sam Terence")
   participantsCount      Int                  @default(0)
   currentlyParticipating Int                  @default(0)
   date                   DateTime

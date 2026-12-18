@@ -27,10 +27,10 @@ const parseInputNumber = (valStr: string): number | '' => {
 };
 
 const TRAINER_MAPPING: Record<string, string> = {
-  'Manhattan WMS': 'Arul Xavier',
+  'Manhattan WMS': 'Sam Terence',
   'Blue Yonder': 'Senior Supply Chain Specialist',
   'Blue Yonder (IDA)': 'Senior Supply Chain Specialist',
-  'Kinaxis': 'Arul Xavier',
+  'Kinaxis': 'Sam Terence',
   'SAP S/4HANA': 'SAP Certified Principal',
 };
 
@@ -56,10 +56,10 @@ export default function OpsModal({
 }: Props) {
   const [title, setTitle] = useState('');
   const [platform, setPlatform] = useState('Manhattan WMS');
-  const [trainer, setTrainer] = useState('Arul Xavier');
+  const [trainer, setTrainer] = useState('Sam Terence');
   const [isCustomTrainer, setIsCustomTrainer] = useState(false);
   const [registeredTrainers, setRegisteredTrainers] = useState<string[]>([
-    'Arul Xavier',
+    'Sam Terence',
     'Meghana',
     'Vimal',
     'raj',
@@ -190,7 +190,7 @@ export default function OpsModal({
     if (sessionToEdit) {
       setTitle(sessionToEdit.title || '');
       setPlatform(sessionToEdit.platform || 'Manhattan WMS');
-      setTrainer(sessionToEdit.trainer || TRAINER_MAPPING[sessionToEdit.platform] || 'Arul Xavier');
+      setTrainer(sessionToEdit.trainer || TRAINER_MAPPING[sessionToEdit.platform] || 'Sam Terence');
       setDate(
         sessionToEdit.date
           ? new Date(sessionToEdit.date).toISOString().split('T')[0]
@@ -222,7 +222,7 @@ export default function OpsModal({
       // Default Add Mode state - clean empty state for new session batch
       setTitle('');
       setPlatform('Manhattan WMS');
-      setTrainer('Arul Xavier');
+      setTrainer('Sam Terence');
       setDate(new Date().toISOString().split('T')[0]);
       setLocation('Online Sandbox + Teams');
       setCurrentlyParticipating(0);
@@ -473,7 +473,7 @@ export default function OpsModal({
                   required
                   value={trainer}
                   onChange={(e) => setTrainer(e.target.value)}
-                  placeholder="e.g. Meghana, Arul Xavier, Specialist Trainer"
+                  placeholder="e.g. Meghana, Sam Terence, Specialist Trainer"
                   className="w-full rounded-xl border border-cyan-500/50 px-3 py-1.5 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm outline-none font-semibold text-cyan-300 transition-all"
                   style={{ background: 'var(--surface-2)' }}
                 />

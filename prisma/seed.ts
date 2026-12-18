@@ -49,9 +49,9 @@ async function main() {
 
   // ─── Training Sessions ────────────────────────────
   const sessions = [
-    { title: 'Manhattan WMS Architecture & Wave Management', platform: 'Manhattan WMS', trainer: 'Arul Xavier', participantsCount: 28, date: new Date('2026-08-05'), time: '10:00 AM - 01:00 PM IST', status: 'Scheduled', quarter: 'Q3', location: 'Online Sandbox + Teams' },
+    { title: 'Manhattan WMS Architecture & Wave Management', platform: 'Manhattan WMS', trainer: 'Sam Terence', participantsCount: 28, date: new Date('2026-08-05'), time: '10:00 AM - 01:00 PM IST', status: 'Scheduled', quarter: 'Q3', location: 'Online Sandbox + Teams' },
     { title: 'Blue Yonder Demand & Fulfillment Masterclass', platform: 'Blue Yonder', trainer: 'Senior Supply Chain Specialist', participantsCount: 22, date: new Date('2026-08-01'), time: '02:00 PM - 05:00 PM IST', status: 'In Progress', quarter: 'Q3', location: 'Online Sandbox' },
-    { title: 'Kinaxis RapidResponse Control Tower Immersion', platform: 'Kinaxis', trainer: 'Arul Xavier', participantsCount: 35, date: new Date('2026-07-24'), time: '09:30 AM - 12:30 PM IST', status: 'Completed', quarter: 'Q3', location: 'HYD Enterprise Center' },
+    { title: 'Kinaxis RapidResponse Control Tower Immersion', platform: 'Kinaxis', trainer: 'Sam Terence', participantsCount: 35, date: new Date('2026-07-24'), time: '09:30 AM - 12:30 PM IST', status: 'Completed', quarter: 'Q3', location: 'HYD Enterprise Center' },
     { title: 'SAP S/4HANA Supply Chain & Logistics Integration', platform: 'SAP S/4HANA', trainer: 'SAP Certified Principal', participantsCount: 40, date: new Date('2026-07-14'), time: '10:00 AM - 04:00 PM IST', status: 'Completed', quarter: 'Q3', location: 'BLR Partner Hub' },
   ];
 

@@ -14,7 +14,7 @@ interface AddCollectionModalProps {
 export default function AddCollectionModal({ isOpen, onClose, onSuccess }: AddCollectionModalProps) {
   const [clientName, setClientName] = useState('');
   const [batchName, setBatchName] = useState('');
-  const [trainerName, setTrainerName] = useState('Arul Xavier');
+  const [trainerName, setTrainerName] = useState('Sam Terence');
   const [amountCollected, setAmountCollected] = useState<number | ''>(20000);
   const [trainerPercentage, setTrainerPercentage] = useState<number>(50);
   const [trainerPaid, setTrainerPaid] = useState<number | ''>(5000);

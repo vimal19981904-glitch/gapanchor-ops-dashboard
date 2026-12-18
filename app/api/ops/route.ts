@@ -12,9 +12,9 @@ function computePaymentStatus(due: number, paid: number): 'PAID' | 'PARTIAL' | '
 }
 
 const DEFAULT_TRAINERS: Record<string, string> = {
-  'Manhattan WMS': 'Arul Xavier',
+  'Manhattan WMS': 'Sam Terence',
   'Blue Yonder': 'Senior Supply Chain Specialist',
-  'Kinaxis': 'Arul Xavier',
+  'Kinaxis': 'Sam Terence',
   'SAP S/4HANA': 'SAP Certified Principal',
 };
 
@@ -192,7 +192,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Session Title and Platform are required.' }, { status: 400 });
     }
 
-    const defaultTrainer = DEFAULT_TRAINERS[platform] || 'Arul Xavier';
+    const defaultTrainer = DEFAULT_TRAINERS[platform] || 'Sam Terence';
     const totalEnrolled = parseInt(participantsCount || (Array.isArray(participants) ? participants.length : 0), 10);
     const activeCount = parseInt(currentlyParticipating || 0, 10);
 
@@ -273,7 +273,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: false, error: 'Session ID is required for update.' }, { status: 400 });
     }
 
-    const defaultTrainer = DEFAULT_TRAINERS[platform] || 'Arul Xavier';
+    const defaultTrainer = DEFAULT_TRAINERS[platform] || 'Sam Terence';
     const totalEnrolled = parseInt(participantsCount || (Array.isArray(participants) ? participants.length : 0), 10);
     const activeCount = parseInt(currentlyParticipating || 0, 10);
 

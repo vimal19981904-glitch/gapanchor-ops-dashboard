@@ -29,14 +29,14 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculumInfo> = {
     syllabusUrl: 'https://gapanchor.com/curriculum/manhattan-active-wms.pdf',
     sandboxUrl: 'https://gapanchor.com/sandbox-demo/manhattan-wms',
     duration: '6 Weeks (Weekend Batches)',
-    mentor: 'Arul Xavier',
+    mentor: 'Sam Terence',
   },
   'manhattan proactive': {
     name: 'Manhattan ProActive & Scale',
     syllabusUrl: 'https://gapanchor.com/curriculum/manhattan-proactive.pdf',
     sandboxUrl: 'https://gapanchor.com/sandbox-demo/manhattan-proactive',
     duration: '6 Weeks (Weekend Batches)',
-    mentor: 'Arul Xavier',
+    mentor: 'Sam Terence',
   },
   'blue yonder': {
     name: 'Blue Yonder (JDA) WMS / TMS',

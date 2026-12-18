@@ -81,6 +81,8 @@ export async function middleware(request: NextRequest) {
         '/whatsapp': 'whatsapp',
         '/broadcasts': 'broadcasts',
         '/tasks': 'tasks',
+        '/ai-agent': 'ai-agent',
+        '/jarvis': 'jarvis',
       };
 
       for (const [routePrefix, moduleId] of Object.entries(routeModuleMap)) {

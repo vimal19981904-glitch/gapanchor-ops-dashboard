@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/auth/rbac';
+import { canAccessModule, getSessionUser } from '@/lib/auth/rbac';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +11,9 @@ export async function GET(req: Request) {
   }
   if (user.isActive === false) {
     return NextResponse.json({ success: false, error: 'Account deactivated' }, { status: 403 });
+  }
+  if (!canAccessModule(user, 'ai-agent')) {
+    return NextResponse.json({ success: false, error: 'Forbidden: AI Agent access is restricted.' }, { status: 403 });
   }
 
   if (user.isDemo || user.role === 'DEMO') {

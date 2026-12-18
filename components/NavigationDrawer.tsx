@@ -205,7 +205,7 @@ export default function NavigationDrawer({
 
   // Determine if a module is locked for the current user session
   const checkIsLocked = (moduleId: string): boolean => {
-    if (moduleId === 'dashboard' || moduleId === 'ai-agent' || moduleId === 'reports') return false;
+    if (moduleId === 'dashboard' || moduleId === 'reports') return false;
     if (!currentUser) return false;
     // Master Admin has unrestricted access to everything
     if (currentUser.role === 'admin' || currentUser.email?.toLowerCase() === 'admin@gapanchor.com') {

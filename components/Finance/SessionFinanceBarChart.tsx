@@ -222,7 +222,7 @@ const CustomAnimatedBatchDropdown = ({
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
-                        <span>Trainer: <strong className="text-slate-300 font-semibold">{b.trainer || 'Arul Xavier'}</strong></span>
+                        <span>Trainer: <strong className="text-slate-300 font-semibold">{b.trainer || 'Sam Terence'}</strong></span>
                         <span>•</span>
                         <span>Tuition: <strong className="text-emerald-400 font-mono font-semibold">{formatCurrency(b.participantTotalDue)}</strong></span>
                       </div>
@@ -663,7 +663,7 @@ export default function SessionFinanceBarChart() {
                 </h4>
               </div>
               <p className="text-[10px] text-slate-400 font-medium truncate">
-                Trainer: <strong className="text-slate-200">{selectedBatch.trainer || 'Arul Xavier'}</strong>
+                Trainer: <strong className="text-slate-200">{selectedBatch.trainer || 'Sam Terence'}</strong>
               </p>
             </div>
 

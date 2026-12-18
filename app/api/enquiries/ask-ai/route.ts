@@ -32,6 +32,7 @@ import {
   OperationsIntelligenceSnapshot,
   ComprehensiveLeadProfile,
 } from '@/lib/jarvis-pipeline-controller';
+import { getSessionUser, canAccessModule } from '@/lib/auth/rbac';
 import { isCallingJarvis, getJarvisCallResponse } from '@/lib/jarvis-speech';
 
 export const dynamic = 'force-dynamic';
@@ -518,6 +519,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const user = getSessionUser(req);
+  if (!user) {
+    return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
+  if (!canAccessModule(user, 'jarvis')) {
+    return NextResponse.json({ success: false, error: 'Forbidden: J.A.R.V.I.S. & Leads AI access is restricted.' }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
     const { prompt, apiKey: requestApiKey, previousMatchedIds, previousPrompt, sessionId } = body;

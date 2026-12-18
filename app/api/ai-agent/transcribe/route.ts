@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/auth/rbac';
+import { canAccessModule, getSessionUser } from '@/lib/auth/rbac';
 import { getGeminiConfig } from '@/lib/gemini-client';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +16,9 @@ export async function POST(req: NextRequest) {
   const user = getSessionUser(req);
   if (!user) {
     return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
+  if (!canAccessModule(user, 'ai-agent')) {
+    return NextResponse.json({ success: false, error: 'Forbidden: AI Agent access is restricted.' }, { status: 403 });
   }
 
   try {

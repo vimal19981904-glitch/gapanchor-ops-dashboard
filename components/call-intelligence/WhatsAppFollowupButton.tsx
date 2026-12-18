@@ -32,7 +32,7 @@ export function WhatsAppFollowupButton({
     `☁️ *24/7 Cloud Sandbox Practice Walkthrough*: ${curriculum.sandboxUrl}\n` +
     `⏱️ *Program Structure*: ${curriculum.duration} with direct mentoring by ${curriculum.mentor}.\n\n` +
     `Please review the syllabus and let me know if you would like me to reserve your seat in the upcoming weekend batch! 🚀\n\n` +
-    `Best regards,\nArul Xavier\nGapAnchor Operations`;
+    `Best regards,\nSam Terence\nGapAnchor Operations`;
 
   const waUrl = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
 

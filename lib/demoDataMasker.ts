@@ -95,7 +95,7 @@ export const DEMO_JOB_SUPPORT_SESSIONS = [
     id: 'demo-js-3',
     title: 'Manhattan ProActive Job Support - [David Vance]',
     platform: 'Manhattan ProActive',
-    trainer: 'Arul Xavier',
+    trainer: 'Sam Terence',
     participantsCount: 1,
     currentlyParticipating: 1,
     date: new Date('2026-11-12T14:00:00Z').toISOString(),

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { canAccessModule } from '@/lib/auth/types';
 import {
   Sparkles,
   PhoneCall,
@@ -113,6 +114,7 @@ export function FollowUpAssistantBar({
   onAiMatchedIdsChange,
   className = '',
 }: FollowUpAssistantBarProps) {
+  const [hasJarvisAccess, setHasJarvisAccess] = useState<boolean | null>(null);
   const [nlpQuery, setNlpQuery] = useState('');
   const [isAskingAi, setIsAskingAi] = useState(false);
   const [aiResponse, setAiResponse] = useState<AiResponseData | null>(null);
@@ -121,10 +123,7 @@ export function FollowUpAssistantBar({
   // JARVIS Voice State
   const [isSpeakingJarvis, setIsSpeakingJarvis] = useState(false);
   const [autoSpeakJarvis, setAutoSpeakJarvis] = useState(false);
-  const [wakeWordEnabled, setWakeWordEnabled] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return localStorage.getItem('jarvis_wake_word_enabled') !== 'false';
-  });
+  const [wakeWordEnabled, setWakeWordEnabled] = useState<boolean>(false);
   const [listeningMode, setListeningMode] = useState<JarvisListeningMode>('speech_api');
   const [liveAudioLevel, setLiveAudioLevel] = useState(0);
 
@@ -145,6 +144,24 @@ export function FollowUpAssistantBar({
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
   const hasSpokenInCurrentTurnRef = useRef(false);
 
+  // Check RBAC access for J.A.R.V.I.S. & Leads AI
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        const u = data?.user || null;
+        setHasJarvisAccess(canAccessModule(u, 'jarvis'));
+      })
+      .catch(() => {
+        if (active) setHasJarvisAccess(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Subscribe to voice changes across components
   useEffect(() => {
     setActiveVoiceState(getActiveVoice());
@@ -152,12 +169,7 @@ export function FollowUpAssistantBar({
     return unsub;
   }, []);
 
-  // Enable background wake-word on mount (active by default)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    setWakeWordEnabled(true);
-    localStorage.setItem('jarvis_wake_word_enabled', 'true');
-  }, []);
+  // Keep background wake-word OFF by default so Jarvis never wakes up unexpectedly on calls
 
   // Stop voice and all listeners on component unmount
   useEffect(() => {
@@ -907,6 +919,10 @@ export function FollowUpAssistantBar({
       setIsSavingKey(false);
     }
   };
+
+  if (hasJarvisAccess !== true) {
+    return null;
+  }
 
   return (
     <div className={`space-y-3 ${className}`}>

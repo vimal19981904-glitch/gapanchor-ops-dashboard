@@ -150,7 +150,7 @@ export default function CredentialsManagementPage() {
   const handleToggleDraftPermission = (moduleId: string) => {
     if (!editingUser) return;
     if (editingUser.email.toLowerCase() === MASTER_ADMIN_EMAIL) {
-      toast.info('Master Admin has unrestricted access to all modules.');
+      toast.info('Root Master Admin always has all modules unlocked. Select an Employee account to lock or unlock modules.');
       return;
     }
 
@@ -842,12 +842,19 @@ export default function CredentialsManagementPage() {
                           {/* Individual Toggle Switch - fully enabled for all modules */}
                           <button
                             type="button"
-                            disabled={isMaster}
                             onClick={() => handleToggleDraftPermission(mod.id)}
-                            className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer disabled:cursor-not-allowed shrink-0 ${
+                            className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                              isMaster ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
+                            } ${
                               isAllowed ? 'bg-emerald-500/80' : 'bg-slate-700'
                             }`}
-                            title={isAllowed ? `Lock ${mod.label}` : `Unlock ${mod.label}`}
+                            title={
+                              isMaster
+                                ? 'Master Admin has permanent access — select an Employee account to customize'
+                                : isAllowed
+                                ? `Lock ${mod.label}`
+                                : `Unlock ${mod.label}`
+                            }
                           >
                             <span
                               className={`w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-transform ${

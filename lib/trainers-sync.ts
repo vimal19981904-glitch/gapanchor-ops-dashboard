@@ -160,7 +160,7 @@ export const DEFAULT_TRAINERS = [
     source: 'outlook_work_with_us',
   },
   {
-    name: 'Arul Xavier',
+    name: 'Sam Terence',
     email: 'contact@gapanchor.com',
     phone: '+91 98765 43210',
     role: 'Both' as const,

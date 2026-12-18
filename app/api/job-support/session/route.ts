@@ -45,7 +45,7 @@ const DEFAULT_JOB_SUPPORT_SESSIONS = [
   {
     title: 'Manhattan ProActive Job Support - [Divya Gupta]',
     platform: 'Manhattan ProActive',
-    trainer: 'Arul Xavier',
+    trainer: 'Sam Terence',
     participantsCount: 1,
     currentlyParticipating: 1,
     date: new Date().toISOString(),

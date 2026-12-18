@@ -358,7 +358,7 @@ function getCounselorProfile(callRecord: LeadCallRecord | null, enquiry: any): C
   // 3. Fallback based on specific course track
   const course = (enquiry?.trainingType || enquiry?.topic || '').toLowerCase();
   if (course.includes('manhattan')) {
-    return { name: 'Arul Xavier', role: 'Manhattan Active Practice Lead', initials: 'AX' };
+    return { name: 'Sam Terence', role: 'Manhattan Active Practice Lead', initials: 'ST' };
   }
   if (course.includes('blue yonder') || course.includes('jda')) {
     return { name: 'Employee B', role: 'Blue Yonder & Kinaxis Advisor', initials: 'EB' };
@@ -883,7 +883,7 @@ export function LeadDetailsDrawer({
               `☁️ *24/7 Cloud Sandbox Practice Walkthrough*: ${curriculum.sandboxUrl}\n` +
               `⏱️ *Program Structure*: ${curriculum.duration} with direct mentoring by ${curriculum.mentor}.\n\n` +
               `Please review the syllabus and let me know if you would like me to reserve your seat in the upcoming weekend batch! 🚀\n\n` +
-              `Best regards,\nArul Xavier\nGapAnchor Operations`;
+              `Best regards,\nSam Terence\nGapAnchor Operations`;
             const waUrl = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
             return (
               <a
