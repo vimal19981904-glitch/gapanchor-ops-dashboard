@@ -82,7 +82,6 @@ export async function middleware(request: NextRequest) {
         '/broadcasts': 'broadcasts',
         '/tasks': 'tasks',
         '/ai-agent': 'ai-agent',
-        '/jarvis': 'jarvis',
       };
 
       for (const [routePrefix, moduleId] of Object.entries(routeModuleMap)) {
