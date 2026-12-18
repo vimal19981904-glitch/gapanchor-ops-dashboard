@@ -72,20 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${jakarta.variable} ${jetbrains.variable} font-sans antialiased bg-surface-0 text-[var(--text-primary)]`}>
         <ThemeProvider>
           <NavigationProvider>
-            <div className="flex flex-col h-[100dvh] overflow-hidden md:contents">
-              {/* Mobile safe-area top shield: keeps blur strictly inside status bar (time/Wi-Fi/battery) so visible viewport never blurs */}
-              <div
-                className="md:hidden shrink-0 w-full bg-white/95 dark:bg-[#080c14]/95 backdrop-blur-md z-40"
-                style={{ height: 'env(safe-area-inset-top, 0px)' }}
-                aria-hidden="true"
-              />
-              <div
-                id="mobile-app-scroller"
-                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain md:contents"
-              >
-                {children}
-              </div>
-            </div>
+            {children}
           </NavigationProvider>
           <OpsToastController />
           <PwaRegister />

@@ -111,16 +111,11 @@ export function TeamsSyncControls({
           setPanelOpen((v) => !v);
           void fetchStatus();
         }}
-        className="flex-1 md:flex-initial h-9 md:h-10 inline-flex items-center justify-center gap-1.5 px-2 md:px-3.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs cursor-pointer whitespace-nowrap min-w-0"
+        className="flex-initial h-9 md:h-10 inline-flex items-center justify-center gap-1.5 px-2.5 md:px-3.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs cursor-pointer whitespace-nowrap shrink-0"
         title="View Teams Transcript Sync status"
       >
         <TeamsBrandIcon active={true} size="sm" />
-        <span className="truncate">Teams</span>
-        {status && status.needsReviewCount > 0 && (
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shrink-0">
-            {status.needsReviewCount}
-          </span>
-        )}
+        <span>Teams</span>
       </button>
 
       {panelOpen && (

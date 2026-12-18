@@ -27,6 +27,8 @@ import { useLeadFilters } from '@/hooks/useLeadFilters';
 import { AdvancedFiltersPanel } from '@/components/enquiries/AdvancedFiltersPanel';
 import { FilterChips } from '@/components/enquiries/FilterChips';
 import { getNoteHighlightRegex } from '@/lib/lead-filters';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
+import { SkeletonBlock, SkeletonListRows } from '@/components/ui/Skeleton';
 
 interface Enquiry {
   id: string;
@@ -765,7 +767,7 @@ export default function EnquiriesPage() {
 
   return (
     <div className="min-h-screen bg-surface-0 dark:bg-[#080c14] text-slate-800 dark:text-slate-100 flex flex-col font-sans" style={{backgroundImage:'radial-gradient(ellipse at 20% 0%, rgba(6,182,212,0.07) 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(99,102,241,0.07) 0%, transparent 60%)'}}>
-      <div className="w-full max-w-full px-2 sm:px-4 md:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5 flex-1 flex flex-col">
+      <div className="w-full max-w-full px-2 sm:px-4 md:px-8 pt-2 pb-4 sm:py-6 space-y-3 sm:space-y-5 flex-1 flex flex-col">
 
         {/* ── Top Navigation Bar ── */}
         <div className="relative z-30 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-2xl w-full max-w-full overflow-visible">
@@ -921,19 +923,32 @@ export default function EnquiriesPage() {
                 <div className="flex items-center justify-between relative gap-2 sm:gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="hidden sm:block text-[10px] font-semibold text-slate-500 uppercase tracking-widest truncate">{card.label}</p>
-                    <p className="text-xl sm:text-3xl font-black text-white sm:mt-1 tracking-tight">
-                      {card.value}{card.suffix && <span className="ml-1 text-sm sm:text-xl">{card.suffix}</span>}
-                    </p>
-                    {card.sub && <p className="text-[9px] sm:text-[11px] text-slate-500 mt-0.5">{card.sub}</p>}
+                    {loading && enquiries.length === 0 ? (
+                      <div className="space-y-1.5 mt-1">
+                        <SkeletonBlock className="h-6 sm:h-8 w-16 sm:w-24 rounded-lg" />
+                        <SkeletonBlock className="h-2.5 w-14 rounded" />
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-xl sm:text-3xl font-black text-white sm:mt-1 tracking-tight">
+                          {card.value}{card.suffix && <span className="ml-1 text-sm sm:text-xl">{card.suffix}</span>}
+                        </p>
+                        {card.sub && <p className="text-[9px] sm:text-[11px] text-slate-500 mt-0.5">{card.sub}</p>}
+                      </>
+                    )}
                   </div>
                   <div className="flex items-center justify-center shrink-0">
-                    <MiniDonutChart
-                      data={card.donutData}
-                      total={card.donutTotal}
-                      title={card.label}
-                      isOpenControlled={isCardActive}
-                      onToggle={() => setActiveDonut(prev => prev === card.label ? null : card.label)}
-                    />
+                    {loading && enquiries.length === 0 ? (
+                      <SkeletonBlock className="w-10 h-10 sm:w-12 sm:h-12 rounded-full" />
+                    ) : (
+                      <MiniDonutChart
+                        data={card.donutData}
+                        total={card.donutTotal}
+                        title={card.label}
+                        isOpenControlled={isCardActive}
+                        onToggle={() => setActiveDonut(prev => prev === card.label ? null : card.label)}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -1014,44 +1029,19 @@ export default function EnquiriesPage() {
               </div>
             </div>
 
-            {/* Right-Side Segment Toggle: Unified Liquid Glass Segmented Control */}
-            <div className="grid grid-cols-3 p-1 bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_4px_20px_rgba(0,0,0,0.5)] shrink-0 w-full sm:w-[350px]">
-              <button
-                type="button"
-                onClick={() => setCourseFilter('ALL')}
-                className={`h-8 sm:h-8.5 rounded-full flex items-center justify-center px-2 text-[11px] sm:text-xs font-bold whitespace-nowrap tracking-tight transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-95 cursor-pointer ${
-                  courseFilter === 'ALL'
-                    ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                <span>All Leads</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCourseFilter('Training')}
-                className={`h-8 sm:h-8.5 rounded-full flex items-center justify-center gap-1.5 px-2 text-[11px] sm:text-xs font-bold whitespace-nowrap tracking-tight transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-95 cursor-pointer ${
-                  courseFilter === 'Training'
-                    ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5 shrink-0 opacity-90" />
-                <span>Training</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCourseFilter('Job Support')}
-                className={`h-8 sm:h-8.5 rounded-full flex items-center justify-center gap-1.5 px-2 text-[11px] sm:text-xs font-bold whitespace-nowrap tracking-tight transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-95 cursor-pointer ${
-                  courseFilter === 'Job Support'
-                    ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                <Briefcase className="w-3.5 h-3.5 shrink-0 opacity-90" />
-                <span>Job Support</span>
-              </button>
-            </div>
+            {/* Right-Side Segment Toggle: Unified Tab Pill Glide */}
+            <TabPillGlide
+              value={courseFilter}
+              onChange={(id) => setCourseFilter(id)}
+              equalWidth
+              size="sm"
+              className="shrink-0 w-full sm:w-[350px]"
+              items={[
+                { id: 'ALL', label: 'All Leads' },
+                { id: 'Training', label: 'Training', icon: <BookOpen className="w-3.5 h-3.5" /> },
+                { id: 'Job Support', label: 'Job Support', icon: <Briefcase className="w-3.5 h-3.5" /> },
+              ]}
+            />
           </div>
         </div>
 
@@ -1082,10 +1072,8 @@ export default function EnquiriesPage() {
         {/* ── Main Table ── */}
         <div className="flex-1 overflow-hidden md:bg-white dark:md:bg-slate-900/60 md:backdrop-blur-md md:border md:border-slate-200 dark:md:border-slate-700/40 md:rounded-2xl shadow-sm dark:md:shadow-2xl flex flex-col">
           {loading || serverLoading ? (
-            <div className="p-5 space-y-3" aria-label="Loading leads">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
-              ))}
+            <div className="p-3 sm:p-5" aria-label="Loading leads">
+              <SkeletonListRows rows={6} />
             </div>
           ) : filteredEnquiries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 space-y-3">
