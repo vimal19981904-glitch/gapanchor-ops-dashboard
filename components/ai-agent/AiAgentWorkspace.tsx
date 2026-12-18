@@ -543,7 +543,7 @@ export default function AiAgentWorkspace() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#070B19] text-slate-200 w-full overflow-x-hidden">
-      <div className="flex-1 flex flex-col w-full max-w-full px-3 sm:px-6 md:px-8 py-3 sm:py-5 gap-3 sm:gap-4 min-h-0">
+      <div className="flex-1 flex flex-col w-full max-w-full px-2 sm:px-6 md:px-8 py-2.5 sm:py-5 gap-2.5 sm:gap-4 min-h-0">
         {/* Clean Medium Header */}
         <div className="flex items-center justify-between gap-2.5 w-full shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">

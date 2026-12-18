@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { invalidateGapAnchorCalendarCache } from '@/lib/gapanchor-calendar';
 import { syncOutlookGraphEnquiries } from '@/lib/outlook-graph-sync';
 
 export const dynamic = 'force-dynamic';
@@ -75,6 +76,18 @@ export async function GET(request: Request) {
       }
     } catch (e) {}
 
+    const rawState = searchParams.get('state') || '';
+
+    if (accountEmail.trim().toLowerCase() !== 'contact@gapanchor.com') {
+      if (rawState.includes('/calendar')) {
+        return NextResponse.redirect(
+          `${protocol}://${host}/calendar?error=${encodeURIComponent(
+            `Only contact@gapanchor.com can be connected to GapAnchor Calendar (signed in as ${accountEmail}).`,
+          )}`,
+        );
+      }
+    }
+
     // Save tokens in IntegrationConfig
     const metadata = {
       accountEmail,
@@ -100,10 +113,11 @@ export async function GET(request: Request) {
       },
     });
 
+    invalidateGapAnchorCalendarCache();
+
     // Run immediate sync after connecting
     const syncResult = await syncOutlookGraphEnquiries();
 
-    const rawState = searchParams.get('state') || '';
     if (rawState.startsWith('/') && !rawState.startsWith('//')) {
       const sep = rawState.includes('?') ? '&' : '?';
       return NextResponse.redirect(`${protocol}://${host}${rawState}${sep}graph_connected=true`);

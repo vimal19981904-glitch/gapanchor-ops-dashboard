@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma';
 import { maskEnquiriesForDemo, DEMO_CALENDAR_EVENTS } from '@/lib/demoDataMasker';
-import { listCalendarEvents } from '@/lib/googleCalendar';
+import {
+  fetchGapAnchorCalendarEvents,
+  filterCalendarEventsForUser,
+} from '@/lib/gapanchor-calendar';
 import { getReportModuleConfig, REPORT_MODULES } from './registry';
 import {
   ReportChartPoint,
@@ -504,12 +507,11 @@ export async function executeReportQuery(
       if (isDemo) {
         events = DEMO_CALENDAR_EVENTS;
       } else {
-        const res = await listCalendarEvents({
+        const res = await fetchGapAnchorCalendarEvents({
           timeMin: from ? from.toISOString() : undefined,
           timeMax: to ? to.toISOString() : undefined,
-          search: search || undefined,
         });
-        events = res.events || [];
+        events = filterCalendarEventsForUser(res.events || [], user as any);
       }
       rows = events.map((ev: any, idx: number) => ({
         id: ev.id || `cal-${idx}`,
@@ -517,8 +519,8 @@ export async function executeReportQuery(
         start: ev.start?.dateTime || ev.start?.date || ev.start || '',
         end: ev.end?.dateTime || ev.end?.date || ev.end || '',
         location: ev.location || '',
-        organizer: ev.organizer?.email || ev.organizer?.displayName || 'GapAnchor',
-        status: ev.status || 'confirmed',
+        organizer: ev.organizer?.email || ev.organizer?.displayName || 'contact@gapanchor.com',
+        status: ev.isCancelled ? 'cancelled' : ev.status || 'confirmed',
       }));
       if (search) {
         const q = search.toLowerCase();

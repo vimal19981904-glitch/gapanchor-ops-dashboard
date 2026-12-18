@@ -8,12 +8,11 @@ import FinanceCard from '@/components/FinanceCard';
 import OpsCard from '@/components/OpsCard';
 import CommsCard from '@/components/CommsCard';
 import JobSupportCard from '@/components/JobSupportCard';
-import DevProgressCard from '@/components/DevProgressCard';
 import CalendarWidget from '@/components/CalendarWidget';
 import TrainersCard from '@/components/TrainersCard';
 import { SkeletonKPI } from '@/components/ui/Skeleton';
 import { formatCurrency } from '@/lib/utils';
-import { DollarSign, Calendar, MessageSquare, Code2 } from 'lucide-react';
+import { DollarSign, Calendar, MessageSquare } from 'lucide-react';
 import type { DashboardBootstrapData } from '@/lib/dashboard/bootstrap';
 import type { SessionUser } from '@/lib/auth/types';
 
@@ -22,7 +21,6 @@ const NavigationDrawer = dynamic(() => import('@/components/NavigationDrawer'), 
 const FinanceModal = dynamic(() => import('@/components/FinanceModal'), { ssr: false });
 const OpsModal = dynamic(() => import('@/components/OpsModal'), { ssr: false });
 const JobSupportModal = dynamic(() => import('@/components/JobSupportModal'), { ssr: false });
-const DevModal = dynamic(() => import('@/components/DevModal'), { ssr: false });
 const SetupModal = dynamic(() => import('@/components/SetupModal'), { ssr: false });
 const EnquiryModal = dynamic(() => import('@/components/EnquiryModal'), { ssr: false });
 
@@ -38,7 +36,6 @@ export default function DashboardClient({
   const [financeData, setFinanceData] = useState<any>(initialData?.financeData ?? null);
   const [opsData, setOpsData] = useState<any>(initialData?.opsData ?? null);
   const [commsData, setCommsData] = useState<any>(initialData?.commsData ?? null);
-  const [devData, setDevData] = useState<any>(initialData?.devData ?? null);
   const [jobSupportData, setJobSupportData] = useState<any>(initialData?.jobSupportData ?? null);
   const [loading, setLoading] = useState(!initialData);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,7 +49,6 @@ export default function DashboardClient({
   const [editingSession, setEditingSession] = useState<any | null>(null);
   const [isJobSupportModalOpen, setIsJobSupportModalOpen] = useState(false);
   const [editingJobSupportSession, setEditingJobSupportSession] = useState<any | null>(null);
-  const [isDevModalOpen, setIsDevModalOpen] = useState(false);
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
 
   // Setup Modal
@@ -103,13 +99,6 @@ export default function DashboardClient({
         })
         .catch(() => null);
 
-      const devPromise = fetch('/api/dev')
-        .then((r) => r.json())
-        .then((j) => {
-          if (j?.success) setDevData(j);
-        })
-        .catch(() => null);
-
       const jsPromise = fetch('/api/job-support/session')
         .then((r) => r.json())
         .then((j) => {
@@ -117,7 +106,7 @@ export default function DashboardClient({
         })
         .catch(() => null);
 
-      await Promise.all([finPromise, opsPromise, commsPromise, devPromise, jsPromise]);
+      await Promise.all([finPromise, opsPromise, commsPromise, jsPromise]);
     } catch (err) {
       console.error('Dashboard fetch error:', err);
     } finally {
@@ -154,7 +143,6 @@ export default function DashboardClient({
   const totalParticipants = opsData?.summary?.totalParticipants || 0;
   const enquiryTotal = commsData?.summary?.total || 0;
   const actionCount = commsData?.summary?.actionRequiredCount || 0;
-  const devCount = devData?.updates?.length || 0;
 
   return (
     <div className="w-full max-w-full overflow-x-hidden px-2 sm:px-6 md:px-8 py-2 sm:py-6">
@@ -168,23 +156,24 @@ export default function DashboardClient({
       />
 
       {/* Top KPI Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-5 mb-3 sm:mb-7">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-5 mb-3 sm:mb-7">
         {loading ? (
           <>
-            <SkeletonKPI />
             <SkeletonKPI />
             <SkeletonKPI />
             <SkeletonKPI />
           </>
         ) : (
           <>
-            <StatCard
-              title="Net Revenue"
-              value={formatCurrency(netProfit)}
-              subtext={`Inc: ${formatCurrency(totalIncome)} • Exp: ${formatCurrency(totalExpense)}`}
-              icon={DollarSign}
-              color="emerald"
-            />
+            <div className="col-span-2 sm:col-span-1">
+              <StatCard
+                title="Net Revenue"
+                value={formatCurrency(netProfit)}
+                subtext={`Inc: ${formatCurrency(totalIncome)} • Exp: ${formatCurrency(totalExpense)}`}
+                icon={DollarSign}
+                color="emerald"
+              />
+            </div>
             <StatCard
               title="Training Ops"
               value={`${totalSessions} Sessions`}
@@ -198,13 +187,6 @@ export default function DashboardClient({
               subtext={actionCount > 0 ? `${actionCount} pending action` : 'All processed'}
               icon={MessageSquare}
               color={actionCount > 0 ? 'amber' : 'cyan'}
-            />
-            <StatCard
-              title="Dev Progress"
-              value={`${devCount} Shipped`}
-              subtext="Features, Fixes & Infra"
-              icon={Code2}
-              color="amber"
             />
           </>
         )}
@@ -254,16 +236,7 @@ export default function DashboardClient({
           />
         </div>
 
-        {/* Dev Progress */}
-        <div id="dev-section" className="xl:col-span-2 transition-all rounded-3xl">
-          <DevProgressCard
-            devData={devData}
-            onOpenModal={() => setIsDevModalOpen(true)}
-            loading={loading}
-          />
-        </div>
-
-        {/* Google Calendar Upcoming Events Widget */}
+        {/* Microsoft Graph Calendar Upcoming Events Widget */}
         <div id="calendar-section" className="xl:col-span-2 transition-all rounded-3xl">
           <CalendarWidget />
         </div>
@@ -285,12 +258,10 @@ export default function DashboardClient({
           onOpenFinanceModal={() => setIsFinanceModalOpen(true)}
           onOpenOpsModal={() => setIsOpsModalOpen(true)}
           onOpenEnquiryModal={() => setIsEnquiryModalOpen(true)}
-          onOpenDevModal={() => setIsDevModalOpen(true)}
           onOpenSetupModal={handleOpenSetup}
           financeSummary={financeData?.summary}
           opsSummary={opsData?.summary}
           commsSummary={commsData?.summary}
-          devSummary={devData}
         />
       )}
 
@@ -323,13 +294,6 @@ export default function DashboardClient({
           }}
           onRefresh={fetchAllData}
           sessionToEdit={editingJobSupportSession}
-        />
-      )}
-      {isDevModalOpen && (
-        <DevModal
-          isOpen={isDevModalOpen}
-          onClose={() => setIsDevModalOpen(false)}
-          onRefresh={fetchAllData}
         />
       )}
       {isEnquiryModalOpen && (

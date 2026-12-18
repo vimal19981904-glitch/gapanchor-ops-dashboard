@@ -1,22 +1,24 @@
-import { NextResponse } from 'next/server';
-import { getAuthorizationUrl, isGoogleConfigured } from '@/lib/googleCalendar';
+import { NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth/rbac';
+import { disconnectGoogleCalendar } from '@/lib/googleCalendar';
+import { isCalendarAdminUser } from '@/lib/gapanchor-calendar';
 
-export async function GET() {
-  try {
-    if (!isGoogleConfigured()) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            'Google OAuth credentials are not configured. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your environment.',
-        },
-        { status: 400 }
-      );
-    }
-
-    const url = getAuthorizationUrl();
-    return NextResponse.json({ success: true, url });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+export async function GET(request: NextRequest) {
+  const user = getSessionUser(request);
+  if (!user) {
+    return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
   }
+  if (!isCalendarAdminUser(user)) {
+    return NextResponse.json({ success: false, error: 'Administrator access required' }, { status: 403 });
+  }
+
+  await disconnectGoogleCalendar().catch(() => null);
+
+  return NextResponse.json(
+    {
+      success: false,
+      error: 'Google OAuth calendar is disabled. GapAnchor Calendar exclusively syncs contact@gapanchor.com via Microsoft 365 Graph.',
+    },
+    { status: 410 },
+  );
 }

@@ -101,41 +101,41 @@ function daysBetween(fromIso: string, toMs = Date.now()): number {
 function TaskStatusPill({ task }: { task: any }) {
   if (task.isDisappeared || task.currentStatus === 'DISAPPEARED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+      <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-orange-50 text-[#C2410C] border-0 sm:border sm:border-orange-200">
         Disappeared
       </span>
     );
   }
   if (task.currentStatus === 'COMPLETED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-[#15803D] border border-emerald-200">
+      <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-emerald-50 text-[#15803D] border-0 sm:border sm:border-emerald-200">
         Completed
       </span>
     );
   }
   if (task.isOverdue) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-rose-50 text-[#DC2626] border border-rose-200">
+      <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-rose-50 text-[#DC2626] border-0 sm:border sm:border-rose-200">
         Overdue
       </span>
     );
   }
   if (task.currentStatus === 'IN_PROGRESS') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+      <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-blue-50 text-[#1D4ED8] border-0 sm:border sm:border-blue-200">
         In Progress
       </span>
     );
   }
   if (task.currentStatus === 'PENDING') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-50 text-[#B45309] border border-amber-200">
+      <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-amber-50 text-[#B45309] border-0 sm:border sm:border-amber-200">
         Pending
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-slate-100 text-slate-600 border border-slate-300">
+    <span className="inline-flex items-center px-0 py-0 sm:px-2 sm:py-0.5 sm:rounded-full text-[11px] sm:text-[10.5px] font-semibold bg-transparent sm:bg-slate-100 text-slate-600 border-0 sm:border sm:border-slate-300">
       {task.currentStatus || 'Unknown'}
     </span>
   );
@@ -521,7 +521,7 @@ export default function EmailIntelligenceHub() {
   return (
     <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-x-hidden">
       {/* Compact Header Action Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900/75 border crisp-card-border rounded-xl px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900/75 border crisp-card-border rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <MailCheck className="w-4 h-4 text-indigo-600 shrink-0" />
           <div className="min-w-0">
@@ -631,9 +631,9 @@ export default function EmailIntelligenceHub() {
       <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto">
         {/* 1. OVERVIEW */}
         {section === 'overview' && (
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {/* Daily Operational Intelligence Summary Card */}
-            <div className="bg-white border crisp-card-border rounded-xl p-4 space-y-3">
+            <div className="bg-white border crisp-card-border rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-indigo-600">
@@ -661,7 +661,7 @@ export default function EmailIntelligenceHub() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
                 {[
                   { label: 'Active Tasks', val: stats.activeTasks ?? 0, tone: 'text-[#171717]' },
                   { label: 'Completed', val: stats.completedTasks ?? 0, tone: 'text-[#15803D]' },
@@ -672,50 +672,50 @@ export default function EmailIntelligenceHub() {
                 ].map((m) => (
                   <div
                     key={m.label}
-                    className="p-2.5 rounded-lg border border-slate-200 bg-[#FAFAFA]"
+                    className="flex items-baseline justify-between sm:block px-2.5 py-2 sm:p-2.5 rounded-xl sm:rounded-lg border border-slate-200 bg-[#FAFAFA]"
                   >
                     <div className="text-[10.5px] font-medium text-[#64748B]">{m.label}</div>
-                    <div className={`text-lg font-extrabold mt-0.5 ${m.tone}`}>{m.val}</div>
+                    <div className={`text-base sm:text-lg font-extrabold sm:mt-0.5 tabular-nums ${m.tone}`}>{m.val}</div>
                   </div>
                 ))}
               </div>
 
-              {/* Requires Attention List */}
+              {/* Requires Attention List (Full-Width Compact Mobile Cards, Unchanged Desktop) */}
               {(stats.requiresAttention || []).length > 0 ? (
-                <div className="space-y-1.5 pt-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <div className="space-y-1.5 pt-0.5 sm:pt-1">
+                  <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 px-0.5 sm:px-0">
                     Requires Attention ({stats.requiresAttention.length})
                   </div>
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden">
+                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl sm:rounded-lg overflow-hidden">
                     {stats.requiresAttention.map((t: any) => (
                       <div
                         key={t.id}
-                        className="px-3 py-2.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50"
+                        className="px-2.5 py-2 sm:px-3 sm:py-2.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-xs hover:bg-slate-50"
                       >
                         <button
                           type="button"
                           onClick={() => setTimelineTaskId(t.id)}
                           className="text-left min-w-0 flex-1 cursor-pointer"
                         >
-                          <span className="font-semibold text-[#171717] hover:underline block sm:inline leading-snug">
+                          <span className="text-[12.5px] sm:text-xs font-semibold text-[#0F172A] sm:text-[#171717] hover:underline block sm:inline leading-snug">
                             {t.title}
                           </span>
                           <span className="text-[#64748B] block sm:inline sm:ml-2 text-[11px] mt-0.5 sm:mt-0">
-                            • {t.assignedToName}
+                            {t.assignedToName}
                             {t.isDisappeared
-                              ? ` • Missing from ${t.missingReportsCount} report(s)`
+                              ? ` · Missing from ${t.missingReportsCount} report(s)`
                               : t.isOverdue
-                                ? ` • Overdue (${t.carryForwardCount} carry-forward(s))`
-                                : ' • Stagnant (no progress)'}
+                                ? ` · Overdue (${t.carryForwardCount} carry-forward(s))`
+                                : ' · Stagnant (no progress)'}
                           </span>
                         </button>
-                        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 flex-wrap">
+                        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-0.5 sm:pt-0">
                           <TaskStatusPill task={t} />
                           {isAdmin && (
                             <button
                               type="button"
                               onClick={() => void handleGenerateDraft([t.id], 'INDIVIDUAL')}
-                              className="px-2.5 py-1 rounded border crisp-border bg-white text-[11px] font-semibold text-[#171717] hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                              className="h-7 sm:h-auto px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded border crisp-border bg-white text-[11px] font-semibold text-[#0F172A] sm:text-[#171717] hover:bg-slate-100 cursor-pointer whitespace-nowrap"
                             >
                               Follow Up
                             </button>
@@ -734,12 +734,12 @@ export default function EmailIntelligenceHub() {
               )}
             </div>
 
-            {/* Natural Language Email Intelligence Chat */}
-            <div className="bg-white border crisp-card-border rounded-xl p-4 space-y-3">
+            {/* Natural Language Email Intelligence Chat (Compact Full-Width Mobile, Unchanged Desktop) */}
+            <div className="bg-white border crisp-card-border rounded-xl p-2.5 sm:p-4 space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-indigo-600" />
-                  <h3 className="text-xs sm:text-sm font-bold text-[#171717]">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                  <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 shrink-0" />
+                  <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] sm:text-[#171717] truncate">
                     Ask Email Intelligence (Grounded in Real Email History)
                   </h3>
                 </div>
@@ -752,7 +752,7 @@ export default function EmailIntelligenceHub() {
                     type="button"
                     disabled={chatBusy}
                     onClick={() => void handleAskChat(preset)}
-                    className="px-2.5 py-1 rounded-full border border-slate-300 bg-[#FAFAFA] hover:bg-slate-100 text-[11px] font-medium text-slate-700 cursor-pointer disabled:opacity-50"
+                    className="text-left px-2.5 py-1 rounded-lg sm:rounded-full border border-[#E2E8F0] sm:border-slate-300 bg-[#F8FAFC] sm:bg-[#FAFAFA] hover:bg-slate-100 text-[11px] font-medium text-slate-700 leading-snug cursor-pointer disabled:opacity-50"
                   >
                     {preset}
                   </button>
@@ -764,20 +764,20 @@ export default function EmailIntelligenceHub() {
                   e.preventDefault();
                   void handleAskChat();
                 }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1.5 sm:gap-2"
               >
                 <input
                   type="text"
                   value={chatQuestion}
                   onChange={(e) => setChatQuestion(e.target.value)}
-                  placeholder="Ask about pending tasks, disappeared items, employee progress, or request a follow-up draft..."
-                  className="compact-mobile-input crisp-border flex-1 h-9 px-3 rounded-lg border bg-white text-xs text-[#171717]"
+                  placeholder="Ask about pending, overdue, or disappeared tasks..."
+                  className="compact-mobile-input crisp-border flex-1 min-w-0 h-9 px-2.5 sm:px-3 rounded-xl sm:rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] sm:bg-white text-xs text-[#0F172A] sm:text-[#171717]"
                 />
                 <button
                   type="submit"
                   disabled={chatBusy || !chatQuestion.trim()}
                   style={{ backgroundColor: '#171717', color: '#ffffff' }}
-                  className="h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="h-9 px-3 sm:px-3.5 rounded-xl sm:rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   {chatBusy ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1241,11 +1241,11 @@ export default function EmailIntelligenceHub() {
 
         {/* 5. DISAPPEARED & STAGNANT TASKS */}
         {section === 'disappeared' && (
-          <div className="space-y-3">
-            <div className="bg-white border crisp-card-border rounded-xl p-4 space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
+            <div className="bg-white border crisp-card-border rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-[#171717]">
+                  <h2 className="text-xs sm:text-sm font-bold text-[#0F172A] sm:text-[#171717]">
                     Disappeared Tasks — Requires Attention ({disappearedList.length})
                   </h2>
                   <p className="text-[11px] text-[#64748B]">
@@ -1262,7 +1262,7 @@ export default function EmailIntelligenceHub() {
                       )
                     }
                     style={{ backgroundColor: '#171717', color: '#ffffff' }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                    className="h-7 sm:h-auto px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer"
                   >
                     Draft Update Request
                   </button>
@@ -1274,46 +1274,38 @@ export default function EmailIntelligenceHub() {
                   No disappeared tasks detected.
                 </p>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden md:border-0 md:divide-y-0 md:grid md:grid-cols-2 md:gap-3">
                   {disappearedList.map((t: any) => (
                     <div
                       key={t.id}
-                      className="p-3.5 rounded-lg border border-orange-200 bg-orange-50/40 space-y-1.5 text-xs"
+                      className="p-2.5 md:p-3.5 md:rounded-lg md:border md:border-orange-200 bg-white md:bg-orange-50/40 space-y-1 sm:space-y-1.5 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => setTimelineTaskId(t.id)}
-                          className="font-bold text-[#171717] hover:underline text-left cursor-pointer"
+                          className="text-[12.5px] sm:text-xs font-semibold sm:font-bold text-[#0F172A] sm:text-[#171717] hover:underline text-left cursor-pointer leading-snug"
                         >
                           [{t.taskCode}] {t.title}
                         </button>
-                        <span className="text-[10.5px] font-bold text-[#C2410C] shrink-0">
-                          MISSING ({t.missingReportsCount} reports)
-                        </span>
                       </div>
-                      <div className="text-[11.5px] text-slate-700 space-y-0.5">
+                      <div className="text-[11px] sm:text-[11.5px] text-[#64748B] sm:text-slate-700 space-y-0.5">
                         <div>
-                          Assigned To: <strong>{t.assignedToName}</strong>
+                          Assigned To: <strong className="text-[#334155] sm:text-[#171717]">{t.assignedToName}</strong> · Missing from {t.missingReportsCount} report(s)
                         </div>
-                        <div>
-                          Allocated: {fmtDateOnly(t.allocationDate)} • Last Reported:{' '}
-                          {fmtDateOnly(t.lastReportedDate)}
-                        </div>
-                        <div>
-                          Previous Status: {t.previousStatus || 'PENDING'} • Source:{' '}
-                          {t.emailRefs?.[0]?.processedEmail?.subject || 'Original report'}
+                        <div className="truncate">
+                          Allocated: {fmtDateOnly(t.allocationDate)} · Last: {fmtDateOnly(t.lastReportedDate)} · Prev: {t.previousStatus || 'PENDING'}
                         </div>
                       </div>
                       <div className="pt-1 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-[#C2410C]">
-                          Recommendation: Request status update
+                        <span className="text-[11px] font-semibold text-[#C2410C]">
+                          Disappeared
                         </span>
                         <div className="flex gap-1.5">
                           <button
                             type="button"
                             onClick={() => setTimelineTaskId(t.id)}
-                            className="px-2 py-1 rounded border crisp-border bg-white text-[11px] font-medium text-[#171717] cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg sm:rounded border crisp-border bg-white text-[11px] font-medium text-[#171717] cursor-pointer"
                           >
                             History
                           </button>
@@ -1321,7 +1313,7 @@ export default function EmailIntelligenceHub() {
                             <button
                               type="button"
                               onClick={() => void handleGenerateDraft([t.id], 'INDIVIDUAL')}
-                              className="px-2.5 py-1 rounded bg-[#171717] text-white text-[11px] font-semibold cursor-pointer"
+                              className="h-7 px-2.5 rounded-lg sm:rounded bg-[#171717] text-white text-[11px] font-semibold cursor-pointer"
                             >
                               Follow Up
                             </button>

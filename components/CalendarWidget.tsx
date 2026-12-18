@@ -46,6 +46,7 @@ interface CalendarStatusData {
 export default function CalendarWidget() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [status, setStatus] = useState<CalendarStatusData>({ connected: false, configured: false });
+  const [canCreate, setCanCreate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -71,6 +72,7 @@ export default function CalendarWidget() {
           configured: statusJson.configured,
           email: statusJson.email,
         });
+        setCanCreate(Boolean(statusJson.roleScope?.canCreate));
       }
 
       if (eventsJson.success && Array.isArray(eventsJson.events)) {
@@ -190,7 +192,7 @@ export default function CalendarWidget() {
               {status.connected ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 max-w-[200px] sm:max-w-none truncate">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="truncate">Google Calendar ({status.email || 'Synced'})</span>
+                  <span className="truncate">GapAnchor Calendar ({status.email || 'contact@gapanchor.com'})</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
@@ -207,24 +209,26 @@ export default function CalendarWidget() {
 
         {/* Top Header Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end flex-wrap mt-1 sm:mt-0">
-          {!status.connected && (
+          {!status.connected && canCreate && (
             <button
               onClick={handleConnectGoogle}
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold border border-white/20 bg-gradient-to-b from-white/[0.12] to-white/[0.04] hover:from-white/[0.18] hover:to-white/[0.08] text-slate-200 transition-all cursor-pointer backdrop-blur-xl active:scale-95"
-              title="Connect real Google Calendar via OAuth2"
+              title="Connect contact@gapanchor.com via Microsoft 365 Graph"
             >
               <Sparkles size={13} className="text-slate-300" />
-              <span>Connect Google</span>
+              <span>Connect Outlook</span>
             </button>
           )}
 
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold bg-gradient-to-b from-white/[0.18] to-white/[0.06] hover:from-white/[0.24] hover:to-white/[0.10] text-white border border-white/25 shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all cursor-pointer active:scale-95"
-          >
-            <Plus size={13} />
-            <span>New Event</span>
-          </button>
+          {canCreate && (
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold bg-gradient-to-b from-white/[0.18] to-white/[0.06] hover:from-white/[0.24] hover:to-white/[0.10] text-white border border-white/25 shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition-all cursor-pointer active:scale-95"
+            >
+              <Plus size={13} />
+              <span>New Event</span>
+            </button>
+          )}
 
           <button
             onClick={handleManualRefresh}
@@ -271,12 +275,14 @@ export default function CalendarWidget() {
           <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>
             Your calendar is clear for the next 30 days. Click "New Event" to add a session.
           </p>
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-b from-white/[0.18] to-white/[0.06] hover:from-white/[0.24] hover:to-white/[0.10] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl transition-all cursor-pointer active:scale-95"
-          >
-            <Plus size={13} /> Add an Event
-          </button>
+          {canCreate && (
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-b from-white/[0.18] to-white/[0.06] hover:from-white/[0.24] hover:to-white/[0.10] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl transition-all cursor-pointer active:scale-95"
+            >
+              <Plus size={13} /> Add an Event
+            </button>
+          )}
         </div>
       ) : (
         /* 4 Events Compact Cards Grid */
@@ -389,7 +395,7 @@ export default function CalendarWidget() {
         onConnected={(email) => {
           fetchCalendarData();
         }}
-        defaultEmail={status.email || 'admin@gapanchor.com'}
+        defaultEmail={status.email || 'contact@gapanchor.com'}
       />
     </div>
   );

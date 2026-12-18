@@ -3,6 +3,13 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import ical from 'node-ical';
 import { cleanTeamsMeetingUrl } from './teams-utils';
+import {
+  createGapAnchorCalendarEvent,
+  fetchGapAnchorCalendarEvents,
+  GAPANCHOR_CALENDAR_EMAIL,
+  getGapAnchorCalendarStatus,
+  type GapAnchorCalendarEvent,
+} from '@/lib/gapanchor-calendar';
 
 // ─── TYPES ─────────────────────────────────────────────────────────────
 export type MeetingPlatform = 'google_meet' | 'teams' | 'zoom' | 'in_person' | 'other';
@@ -224,20 +231,13 @@ export async function disconnectGoogleCalendar(): Promise<void> {
 }
 
 export async function getCalendarStatus(): Promise<CalendarStatus> {
-  const configured = isGoogleConfigured();
-  const creds = await getStoredCredentials();
-  const icalFeed = await getIcalFeedConfig();
-
-  const isConnected = Boolean(creds?.tokens || icalFeed?.url);
-  const email = creds?.email || icalFeed?.email || (isConnected ? 'admin@gapanchor.com' : null);
-  const connectionType = creds?.tokens ? 'oauth' : icalFeed?.url ? 'ical' : null;
-
+  const s = await getGapAnchorCalendarStatus();
   return {
-    connected: isConnected,
-    configured: configured || Boolean(icalFeed?.url),
-    email,
-    connectionType,
-    lastSynced: new Date().toISOString(),
+    connected: s.connected,
+    configured: s.configured,
+    email: GAPANCHOR_CALENDAR_EMAIL,
+    connectionType: 'oauth',
+    lastSynced: s.lastSynced,
   };
 }
 
@@ -557,51 +557,31 @@ export async function fetchIcalEvents(
   return options.maxResults ? filteredItems.slice(0, options.maxResults) : filteredItems;
 }
 
-// ─── API OPERATIONS: LIST & CREATE ────────────────────────────────────
+// ─── API OPERATIONS: LIST & CREATE (STRICTLY contact@gapanchor.com) ───
 export async function listCalendarEvents(options: {
   timeMin?: string;
   timeMax?: string;
   maxResults?: number;
   search?: string;
-}): Promise<{ events: CalendarEventItem[]; connected: boolean; isDemo: boolean }> {
-  // 1. Check if OAuth client is authenticated (fetches live Google Calendar API with singleEvents expansion)
-  const authClient = await getAuthenticatedClient();
-  if (authClient) {
-    try {
-      const calendar = google.calendar({ version: 'v3', auth: authClient });
+}): Promise<{ events: GapAnchorCalendarEvent[]; connected: boolean; isDemo: boolean }> {
+  const res = await fetchGapAnchorCalendarEvents({
+    timeMin: options.timeMin,
+    timeMax: options.timeMax,
+    maxResults: options.maxResults,
+  });
 
-      const response = await calendar.events.list({
-        calendarId: 'primary',
-        timeMin: options.timeMin || undefined,
-        timeMax: options.timeMax || undefined,
-        maxResults: options.maxResults || 250,
-        singleEvents: true,
-        orderBy: 'startTime',
-        q: options.search || undefined,
-      });
-
-      const rawItems = response.data.items || [];
-      const formatted = rawItems.map(formatCalendarEvent);
-
-      return { events: formatted, connected: true, isDemo: false };
-    } catch (err: any) {
-      console.error('Google Calendar list events error:', err?.message || err);
-    }
+  let events = res.events;
+  if (options.search) {
+    const q = options.search.toLowerCase();
+    events = events.filter(
+      (e) =>
+        e.title.toLowerCase().includes(q) ||
+        e.description.toLowerCase().includes(q) ||
+        e.location.toLowerCase().includes(q),
+    );
   }
 
-  // 2. Check if an iCal feed is configured
-  const icalFeed = await getIcalFeedConfig();
-  if (icalFeed?.url) {
-    try {
-      const events = await fetchIcalEvents(icalFeed.url, options);
-      return { events, connected: true, isDemo: false };
-    } catch (err: any) {
-      console.error('Error fetching iCal feed:', err);
-    }
-  }
-
-  // 3. No connection -> return clean empty list (ZERO DUMMY DATA)
-  return { events: [], connected: false, isDemo: false };
+  return { events, connected: res.connected, isDemo: false };
 }
 
 export async function createCalendarEvent(eventData: {
@@ -612,46 +592,6 @@ export async function createCalendarEvent(eventData: {
   endTime: string;
   conferenceType?: 'google_meet' | 'teams' | 'zoom' | 'none';
   attendees?: string[];
-}): Promise<{ success: boolean; event?: CalendarEventItem; error?: string }> {
-  const authClient = await getAuthenticatedClient();
-
-  if (!authClient) {
-    return { success: false, error: 'Please connect your Google Calendar via OAuth to create live events.' };
-  }
-
-  try {
-    const calendar = google.calendar({ version: 'v3', auth: authClient });
-
-    const requestBody: any = {
-      summary: eventData.summary,
-      description: eventData.description,
-      location: eventData.location,
-      start: { dateTime: new Date(eventData.startTime).toISOString() },
-      end: { dateTime: new Date(eventData.endTime).toISOString() },
-      attendees: (eventData.attendees || []).map((e) => ({ email: e })),
-    };
-
-    let conferenceDataVersion: number | undefined;
-
-    if (eventData.conferenceType === 'google_meet') {
-      requestBody.conferenceData = {
-        createRequest: {
-          requestId: `gapanchor-${Date.now()}`,
-          conferenceSolutionKey: { type: 'hangoutsMeet' },
-        },
-      };
-      conferenceDataVersion = 1;
-    }
-
-    const res = await calendar.events.insert({
-      calendarId: 'primary',
-      conferenceDataVersion,
-      requestBody,
-    });
-
-    return { success: true, event: formatCalendarEvent(res.data) };
-  } catch (err: any) {
-    console.error('Failed to create calendar event:', err);
-    return { success: false, error: err?.message || 'Failed to create event' };
-  }
+}): Promise<{ success: boolean; event?: GapAnchorCalendarEvent; error?: string }> {
+  return createGapAnchorCalendarEvent(eventData);
 }

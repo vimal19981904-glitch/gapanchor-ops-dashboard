@@ -119,7 +119,17 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
   // Limit display to top 4 items on main landing page card
   const displayedTrainers = filteredTrainers.slice(0, 4);
 
-  const getRoleBadge = (role: string) => {
+  const getRoleBadge = (role: string, compactTextOnly = false) => {
+    if (compactTextOnly) {
+      if (role === 'Both') {
+        return <span className="text-[11px] font-semibold text-emerald-700 shrink-0">Dual Role</span>;
+      } else if (role === 'Employee') {
+        return <span className="text-[11px] font-semibold text-indigo-700 shrink-0">Job Support</span>;
+      } else {
+        return <span className="text-[11px] font-semibold text-slate-700 shrink-0">Batch Trainer</span>;
+      }
+    }
+
     if (role === 'Both') {
       return (
         <span className="inline-flex items-center justify-center gap-1 px-2 w-[130px] h-6 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 shadow-sm shrink-0 whitespace-nowrap">
@@ -144,39 +154,28 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
   return (
     <div
       id="trainers-section"
-      className="w-full rounded-3xl border border-border p-4 sm:p-6 shadow-2xl transition-all duration-300 space-y-4"
-      style={{ background: 'var(--surface-1)' }}
+      className="w-full rounded-2xl sm:rounded-3xl border border-[#E2E8F0] sm:border-border p-3 sm:p-6 shadow-xs sm:shadow-2xl transition-all duration-300 space-y-3 sm:space-y-4 bg-white dark:bg-slate-900/60"
     >
-      {/* 1. Header Row */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shadow-md shadow-indigo-500/20">
-            <Users size={20} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-indigo-400 via-cyan-200 to-indigo-100 bg-clip-text text-transparent tracking-tight">
-                Trainers & Operations
-              </h3>
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold border border-indigo-500/30">
-                {trainers.length} Staff Registered
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Work With Us Outlook Intake • Trainer Assignment & Support Staff
-            </p>
-          </div>
+      {/* 1. Header Row (Logo & subtitle removed; crisp Leads-style typography & clean width) */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 pb-2.5 sm:pb-3 border-b border-border/60">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h3 className="text-sm sm:text-lg font-bold sm:font-extrabold text-[#0F172A] sm:text-slate-900 dark:text-white tracking-tight truncate">
+            Trainers &amp; Operations
+          </h3>
+          <span className="text-[11px] font-semibold text-[#64748B] shrink-0">
+            {trainers.length} Staff
+          </span>
         </div>
 
-        {/* Header Actions (Image 2 Reference Style) */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Header Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
           <button
             onClick={handleSyncWorkWithUs}
             disabled={syncing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/15 bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-white/25 text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50 backdrop-blur-xl"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#CBD5E1] bg-white text-slate-700 hover:bg-slate-50 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
             title="Sync applications from Outlook Work With Us"
           >
-            <RefreshCw size={12} className={syncing ? 'animate-spin text-slate-300' : 'text-slate-300'} />
+            <RefreshCw size={12} className={syncing ? 'animate-spin text-slate-500' : 'text-slate-500'} />
             <span>{syncing ? 'Syncing...' : 'Sync'}</span>
           </button>
 
@@ -185,76 +184,60 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
               setEditingTrainer(null);
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-white/[0.18] to-white/[0.06] hover:from-white/[0.24] hover:to-white/[0.10] text-white border border-white/25 text-xs font-bold transition-all shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl cursor-pointer active:scale-95"
+            style={{ backgroundColor: '#171717', color: '#FFFFFF' }}
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Plus size={13} />
+            <Plus size={12} />
             <span>Add Staff</span>
           </button>
 
           <Link
             href="/trainers"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-white/[0.10] to-white/[0.04] hover:from-white/[0.16] hover:to-white/[0.08] text-slate-200 border border-white/15 hover:border-white/25 text-xs font-bold transition-all shadow-sm backdrop-blur-xl cursor-pointer no-underline active:scale-95"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer no-underline ml-auto sm:ml-0"
             title="Open full page view with Donut Chart and all staff analytics"
           >
-            <Maximize2 size={13} />
+            <Maximize2 size={12} />
             <span>Intelligence Deck</span>
           </Link>
         </div>
       </div>
 
-      {/* 2. Filters & Search */}
+      {/* 2. Filters & Search (Clean compact Leads-matched controls, no noisy dark shadows) */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-        <div className="flex items-center p-0.5 rounded-full bg-slate-900/60 border border-white/10 text-xs font-bold overflow-x-auto backdrop-blur-xl">
-          <button
-            onClick={() => setActiveRoleFilter('All')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap duration-200 active:scale-95 ${
-              activeRoleFilter === 'All'
-                ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-            }`}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setActiveRoleFilter('Trainer')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap duration-200 active:scale-95 ${
-              activeRoleFilter === 'Trainer'
-                ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-            }`}
-          >
-            Trainers
-          </button>
-          <button
-            onClick={() => setActiveRoleFilter('Employee')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap duration-200 active:scale-95 ${
-              activeRoleFilter === 'Employee'
-                ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-            }`}
-          >
-            Job Support
-          </button>
-          <button
-            onClick={() => setActiveRoleFilter('Both')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap duration-200 active:scale-95 ${
-              activeRoleFilter === 'Both'
-                ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
-            }`}
-          >
-            Dual Role
-          </button>
+        <div className="grid grid-cols-4 sm:flex items-center gap-1 p-0.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[11px] sm:text-xs font-semibold">
+          {(
+            [
+              { id: 'All', label: 'All' },
+              { id: 'Trainer', label: 'Trainers' },
+              { id: 'Employee', label: 'Support' },
+              { id: 'Both', label: 'Dual Role' },
+            ] as const
+          ).map((tabItem) => {
+            const active = activeRoleFilter === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                type="button"
+                onClick={() => setActiveRoleFilter(tabItem.id)}
+                style={active ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
+                className={`px-2 sm:px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap text-center ${
+                  active ? '' : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                {tabItem.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="relative flex-1 max-w-xs">
+        <div className="relative flex-1 sm:max-w-xs">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             placeholder="Search candidate..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-border pl-8 pr-3 py-1 text-xs bg-slate-900 text-white outline-none focus:border-indigo-500"
+            className="compact-mobile-input w-full rounded-xl border border-[#CBD5E1] pl-8 pr-3 py-1.5 text-xs bg-[#F8FAFC] text-slate-900 outline-none focus:border-indigo-500"
           />
         </div>
       </div>
@@ -354,7 +337,7 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
         </table>
       </div>
 
-      {/* Mobile Card View with Expandable Dropdown (block on mobile only) */}
+      {/* Mobile Card View with Expandable Dropdown (Matches MobileLeadCards typography & compact full-width layout) */}
       <div className="block md:hidden space-y-2">
         {loading ? (
           <div className="p-4 text-center text-slate-400 text-xs font-semibold">Loading candidates...</div>
@@ -365,7 +348,7 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
             <MobileTrainerCard
               key={trainer.id || `${trainer.email || trainer.name}-mob-${tIdx}`}
               trainer={trainer}
-              getRoleBadge={getRoleBadge}
+              getRoleBadge={(role) => getRoleBadge(role, true)}
               onEdit={() => {
                 setEditingTrainer(trainer);
                 setIsModalOpen(true);
@@ -417,20 +400,20 @@ function MobileTrainerCard({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2.5 transition-all">
-      {/* Top Header Row (Line 1: Avatar + Name on Left & Role Badge + Chevron on Right) */}
-      <div className="flex flex-col gap-1.5 cursor-pointer" onClick={() => setExpanded(!expanded)}>
+    <div className="rounded-xl bg-white dark:bg-slate-900/90 border border-[#E2E8F0] dark:border-slate-800 px-3 py-2.5 space-y-1.5 transition-all">
+      {/* Top Header Row matching MobileLeadCards (Compact Avatar + Name on Left, Text Role + Chevron on Right) */}
+      <div className="flex flex-col gap-1 cursor-pointer" onClick={() => setExpanded(!expanded)}>
         <div className="flex items-center justify-between gap-2 w-full">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 text-indigo-300 font-bold flex items-center justify-center border border-indigo-500/30 text-xs shrink-0 shadow-sm">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] font-bold flex items-center justify-center text-xs shrink-0">
               {(trainer.name || 'C').charAt(0).toUpperCase()}
             </div>
-            <span className="font-bold text-white text-xs sm:text-sm truncate">
+            <span className="font-bold text-[#0F172A] dark:text-white text-xs truncate">
               {trainer.name}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {getRoleBadge(trainer.role)}
             <button
               type="button"
@@ -438,7 +421,7 @@ function MobileTrainerCard({
                 e.stopPropagation();
                 setExpanded(!expanded);
               }}
-              className="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white border border-slate-700/60 shrink-0 cursor-pointer"
+              className="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-indigo-600 shrink-0 cursor-pointer"
               title={expanded ? 'Collapse details' : 'Expand details'}
             >
               {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -446,11 +429,15 @@ function MobileTrainerCard({
           </div>
         </div>
 
-        {/* Line 2: Email Address (Cleanly aligned under candidate name) */}
-        <div className="pl-10.5 pr-2">
-          <p className="text-[10.5px] text-slate-400 truncate">
-            {trainer.email || trainer.phone || 'Work With Us Candidate'}
-          </p>
+        {/* Line 2: Email Address + Primary Course aligned under name */}
+        <div className="pl-[36px] pr-1 flex items-center gap-1.5 text-[11px] text-[#64748B] truncate">
+          <span className="truncate">{trainer.email || trainer.phone || 'Work With Us Candidate'}</span>
+          {trainer.primaryCourse && (
+            <>
+              <span className="text-slate-300 shrink-0">|</span>
+              <span className="truncate shrink-0">{trainer.primaryCourse}</span>
+            </>
+          )}
         </div>
       </div>
 

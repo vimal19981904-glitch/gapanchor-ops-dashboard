@@ -136,8 +136,14 @@ export default function OpsCard({ opsData, onOpenModal, onEditSession, loading }
           </div>
         </div>
 
-        {/* Session Cohorts List */}
-        <div className="space-y-2 sm:space-y-3">
+        {/* Session Cohorts List — Exact 3-row fixed height when paginated so card never shrinks or jumps */}
+        <div
+          className={
+            sessions.length > pageSize
+              ? 'h-[546px] sm:h-[480px] grid grid-rows-3 gap-2 sm:gap-3'
+              : 'space-y-2 sm:space-y-3'
+          }
+        >
           {sessions.length === 0 ? (
             <div
               className="p-8 text-center text-xs font-medium border border-dashed border-border rounded-xl"
@@ -153,7 +159,7 @@ export default function OpsCard({ opsData, onOpenModal, onEditSession, loading }
                 <div
                   key={s.id}
                   onClick={() => onEditSession && onEditSession(s)}
-                  className="rounded-xl border border-border p-2.5 sm:p-3.5 transition-all hover:border-border-secondary cursor-pointer"
+                  className="rounded-xl border border-border p-2.5 sm:p-3.5 transition-all hover:border-border-secondary cursor-pointer h-full flex flex-col justify-between overflow-hidden"
                   style={{ background: 'var(--surface-2)' }}
                 >
                   {/* Row 1: Platform & Time + Status & Edit */}

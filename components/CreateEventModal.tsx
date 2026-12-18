@@ -18,7 +18,7 @@ export default function CreateEventModal({ isOpen, onClose, onEventCreated, init
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('11:00');
-  const [conferenceType, setConferenceType] = useState<'google_meet' | 'teams' | 'zoom' | 'none'>('google_meet');
+  const [conferenceType, setConferenceType] = useState<'google_meet' | 'teams' | 'zoom' | 'none'>('teams');
   const [attendeeInput, setAttendeeInput] = useState('');
   const [attendees, setAttendees] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -95,8 +95,8 @@ export default function CreateEventModal({ isOpen, onClose, onEventCreated, init
 
       const data = await res.json();
       if (data.success) {
-        toast.success('Calendar event created successfully!', {
-          description: conferenceType === 'google_meet' ? 'Google Meet link attached' : undefined,
+        toast.success('Calendar event created on contact@gapanchor.com!', {
+          description: conferenceType !== 'none' ? 'Microsoft Teams meeting link attached' : undefined,
         });
         onEventCreated(data.event);
         onClose();
@@ -135,7 +135,7 @@ export default function CreateEventModal({ isOpen, onClose, onEventCreated, init
                 Create New Event
               </h3>
               <p className="text-xs text-slate-400">
-                Syncs with Google Calendar and Ops Schedule
+                Syncs exclusively with contact@gapanchor.com Microsoft Calendar
               </p>
             </div>
           </div>

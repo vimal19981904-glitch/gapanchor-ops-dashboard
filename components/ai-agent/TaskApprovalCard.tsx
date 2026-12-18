@@ -37,27 +37,27 @@ const EXEC_STATUS_UI: Record<
   { wrap: string; label: string }
 > = {
   PENDING_APPROVAL: {
-    wrap: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
+    wrap: 'bg-transparent ring-0 px-0 text-amber-800 sm:bg-amber-50 sm:ring-1 sm:ring-amber-200',
     label: 'Pending Approval',
   },
   APPROVED: {
-    wrap: 'bg-blue-50 text-blue-800 ring-1 ring-blue-200',
+    wrap: 'bg-transparent ring-0 px-0 text-blue-800 sm:bg-blue-50 sm:ring-1 sm:ring-blue-200',
     label: 'Approved',
   },
   RUNNING: {
-    wrap: 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200',
+    wrap: 'bg-transparent ring-0 px-0 text-indigo-800 sm:bg-indigo-50 sm:ring-1 sm:ring-indigo-200',
     label: 'Running',
   },
   DONE: {
-    wrap: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+    wrap: 'bg-transparent ring-0 px-0 text-emerald-800 sm:bg-emerald-50 sm:ring-1 sm:ring-emerald-200',
     label: 'Done',
   },
   FAILED: {
-    wrap: 'bg-red-50 text-red-800 ring-1 ring-red-200',
+    wrap: 'bg-transparent ring-0 px-0 text-red-800 sm:bg-red-50 sm:ring-1 sm:ring-red-200',
     label: 'Failed',
   },
   REJECTED: {
-    wrap: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
+    wrap: 'bg-transparent ring-0 px-0 text-slate-700 sm:bg-slate-100 sm:ring-1 sm:ring-slate-200',
     label: 'Rejected',
   },
 };

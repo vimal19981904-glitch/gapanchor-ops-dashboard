@@ -1,7 +1,10 @@
 import 'isomorphic-fetch';
 import { Client } from '@microsoft/microsoft-graph-client';
 import { prisma } from '@/lib/prisma';
-import { listCalendarEvents } from '@/lib/googleCalendar';
+import {
+  fetchGapAnchorCalendarEvents,
+  invalidateGapAnchorCalendarCache,
+} from '@/lib/gapanchor-calendar';
 
 export const MICROSOFT_BOOKINGS_URL = 'https://bookings.cloud.microsoft/bookings/calendar';
 export const PUBLIC_BOOKINGS_LINK = 'https://outlook.office.com/book/gapanchortraining@gapanchor.com/s/heUF2jJPAEytxADp3YN_mg2';
@@ -206,9 +209,8 @@ let unifiedCalendarCache: {
 const UNIFIED_CALENDAR_CACHE_TTL_MS = 60 * 1000;
 
 /**
- * Unifies calendar events from both Microsoft Graph (contact@gapanchor.com)
- * and Google Calendar / iCal feed (xavierarul40@gmail.com).
- * Guarantees zero dropped schedules across all connected accounts.
+ * Unifies calendar events exclusively from Microsoft Graph (contact@gapanchor.com).
+ * Zero personal or secondary calendars are synced.
  */
 export async function getUnifiedCalendarEvents(options?: {
   startDate?: string;
@@ -227,68 +229,43 @@ export async function getUnifiedCalendarEvents(options?: {
   const now = new Date();
   const start = options?.startDate || new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const end = options?.endDate || new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
-  const maxResults = options?.maxResults || 30;
+  const maxResults = options?.maxResults || 50;
 
-  // Google / iCal is the primary connected CRM calendar (xavierarul40@gmail.com).
-  // Fetch Google calendar with a 6s budget.
-  // Microsoft Graph is checked with a 2s budget so token refresh latency never stalls responses.
-  const [googleRes, msEvents] = await Promise.all([
-    Promise.race([
-      listCalendarEvents({ timeMin: start, timeMax: end, maxResults }).catch(() => ({ events: [] as any[] })),
-      new Promise<{ events: any[] }>((resolve) => setTimeout(() => resolve({ events: [] }), 6000)),
-    ]),
-    Promise.race([
-      getMicrosoftCalendarEvents({ startDate: start, endDate: end, maxResults }).catch(() => [] as MicrosoftCalendarEvent[]),
-      new Promise<MicrosoftCalendarEvent[]>((resolve) => setTimeout(() => resolve([]), 2000)),
-    ]),
-  ]);
+  const res = await fetchGapAnchorCalendarEvents({
+    timeMin: start,
+    timeMax: end,
+    maxResults,
+    forceRefresh: options?.forceRefresh,
+  }).catch(() => ({ events: [], connected: false }));
 
   const todayDateKey = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const tomorrowObj = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const tomorrowDateKey = tomorrowObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-  const convertedGoogleEvents: MicrosoftCalendarEvent[] = (googleRes.events || []).map((g: any) => {
-    const startIso = g.start || '';
-    const endIso = g.end || startIso;
-    const startDateObj = new Date(startIso);
-    const eventDateKey = !isNaN(startDateObj.getTime())
-      ? startDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  const allEvents: MicrosoftCalendarEvent[] = (res.events || []).map((evt) => {
+    const d = new Date(evt.start);
+    const eventDateKey = !isNaN(d.getTime())
+      ? d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
       : '';
-
     return {
-      id: g.id || `gcal-${Math.random()}`,
-      subject: g.title || (g.customerName ? `Session with ${g.customerName}` : 'Scheduled Session'),
-      startIso,
-      endIso,
-      startFormattedIst: formatToIst(startIso),
-      endFormattedIst: formatToIst(endIso),
+      id: evt.id,
+      subject: evt.title,
+      startIso: evt.start,
+      endIso: evt.end,
+      startFormattedIst: formatToIst(evt.start),
+      endFormattedIst: formatToIst(evt.end),
       dateKey: eventDateKey,
       isToday: eventDateKey === todayDateKey,
       isTomorrow: eventDateKey === tomorrowDateKey,
-      attendees: (g.attendees || []).map((a: any) => ({
+      attendees: (evt.attendees || []).map((a) => ({
         name: a.name || a.email || '',
         email: a.email || '',
       })),
-      joinUrl: g.joinUrl || undefined,
-      bodyPreview: g.cleanDescription || g.description || '',
+      joinUrl: evt.joinUrl || undefined,
+      webLink: evt.webLink || undefined,
+      bodyPreview: evt.cleanDescription || evt.description || '',
     };
   });
-
-  // Filter out bank/payment instruction automated drafts that accidentally got synced
-  const isJunkEvent = (evt: MicrosoftCalendarEvent): boolean => {
-    const s = (evt.subject + ' ' + (evt.bodyPreview || '')).toLowerCase();
-    return (
-      s.includes('ifsc code') ||
-      s.includes('account number:') ||
-      s.includes('account number :') ||
-      s.includes('once the payment is completed')
-    );
-  };
-
-  const allEvents = [...msEvents, ...convertedGoogleEvents].filter((e) => !isJunkEvent(e));
-
-  // Sort ascending by start time
-  allEvents.sort((a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime());
 
   if (allEvents.length > 0) {
     unifiedCalendarCache = {
@@ -439,6 +416,8 @@ export async function bookMicrosoftCalendarMeeting(params: {
 
   try {
     const created = await client.api('/me/events').post(eventPayload);
+    unifiedCalendarCache = null;
+    invalidateGapAnchorCalendarCache();
     const startIso = created.start?.dateTime ? `${created.start.dateTime}Z` : '';
     const endIso = created.end?.dateTime ? `${created.end.dateTime}Z` : '';
 
@@ -604,6 +583,8 @@ export async function cancelMicrosoftCalendarMeeting(target: {
     }
 
     const titles = Array.from(cancelledSubjects);
+    unifiedCalendarCache = null;
+    invalidateGapAnchorCalendarCache();
     return {
       success: true,
       cancelledSubject: titles.length > 0 ? titles.join(' and ') : 'Scheduled Meeting',

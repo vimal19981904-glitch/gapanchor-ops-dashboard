@@ -411,8 +411,8 @@ export default function TasksPage() {
     <div className="min-h-screen bg-[#FAFAFA] text-[#171717]">
       {/* Top Bar — Full-width so NavDrawerButton sits at the far right edge like Dashboard */}
       <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -420,33 +420,34 @@ export default function TasksPage() {
                 router.push('/');
               }}
               disabled={navigatingDashboard}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 sm:border-slate-300 bg-white px-2 py-1 text-[11px] sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 shrink-0"
             >
               {navigatingDashboard ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <ArrowLeft className="h-3.5 w-3.5" />
               )}
-              Dashboard
+              <span className="hidden xs:inline sm:inline">Dashboard</span>
+              <span className="sm:hidden">Back</span>
             </button>
-            <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            <h1 className="text-[15px] font-bold tracking-tight text-[#0F172A] sm:text-xl sm:text-slate-900 truncate">
               Tasks &amp; Escalations
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {!isDemo && (
               <>
                 <button
                   type="button"
                   onClick={handleRunHousekeeping}
                   disabled={runningHousekeeping}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] sm:px-3 sm:py-1.5 sm:text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
                 >
                   {runningHousekeeping ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin" />
                   ) : (
-                    <Zap className="h-3.5 w-3.5" />
+                    <Zap className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   )}
                   <span className="hidden sm:inline">Run Escalation Cycle</span>
                   <span className="sm:hidden">Escalate</span>
@@ -454,9 +455,9 @@ export default function TasksPage() {
                 <button
                   type="button"
                   onClick={() => setShowNewRec(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-200 sm:border-slate-300 bg-white px-2 py-1 text-[11px] sm:px-3 sm:py-1.5 sm:text-xs font-semibold text-slate-700 hover:bg-slate-100"
                 >
-                  <Repeat className="h-3.5 w-3.5" />
+                  <Repeat className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   <span className="hidden sm:inline">New Recurrence</span>
                   <span className="sm:hidden">Recur</span>
                 </button>
@@ -464,21 +465,21 @@ export default function TasksPage() {
                   type="button"
                   onClick={() => setShowNewTask(true)}
                   style={{ backgroundColor: '#171717', color: '#FFFFFF' }}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold hover:opacity-90"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg px-2.5 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold hover:opacity-90"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   New Task
                 </button>
               </>
             )}
-            <NavDrawerButton />
+            <NavDrawerButton className="!w-8 !h-8 sm:!w-10 sm:!h-10" />
           </div>
         </div>
       </header>
 
-      <main className="w-full px-4 py-4 sm:px-6 space-y-4">
-        {/* Equal-width Stat Cards with aligned number and label baselines */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <main className="w-full px-2.5 py-2.5 sm:px-6 sm:py-4 space-y-2.5 sm:space-y-4">
+        {/* Equal-width Stat Cards: compact horizontal baseline on mobile, unchanged on tablet/desktop */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
           {[
             { label: 'OPEN', value: summary.OPEN, color: 'text-blue-700', filter: 'OPEN' },
             { label: 'IN PROGRESS', value: summary.IN_PROGRESS, color: 'text-indigo-700', filter: 'IN_PROGRESS' },
@@ -496,16 +497,16 @@ export default function TasksPage() {
                   setTab('TASKS');
                   setStatusFilter(active ? 'ALL' : card.filter);
                 }}
-                className={`flex flex-col justify-between rounded-xl border bg-white px-4 py-3.5 text-left transition-all ${
+                className={`flex flex-row items-baseline justify-between sm:flex-col sm:items-stretch sm:justify-between rounded-xl border bg-white px-3 py-2 sm:px-4 sm:py-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:shadow-none transition-all ${
                   active
                     ? 'border-indigo-500 ring-2 ring-indigo-500/20'
-                    : 'border-slate-200 hover:border-slate-300'
+                    : 'border-[#E2E8F0] sm:border-slate-200 hover:border-slate-300'
                 }`}
               >
-                <span className="text-[11px] font-bold tracking-wider text-slate-600">
+                <span className="text-[10px] sm:text-[11px] font-semibold sm:font-bold tracking-wider text-[#64748B] sm:text-slate-600 truncate">
                   {card.label}
                 </span>
-                <span className={`mt-1.5 text-2xl font-bold tabular-nums leading-none ${card.color}`}>
+                <span className={`text-base sm:mt-1.5 sm:text-2xl font-bold tabular-nums leading-none ${card.color}`}>
                   {card.value}
                 </span>
               </button>
@@ -513,31 +514,42 @@ export default function TasksPage() {
           })}
         </section>
 
-        {/* Tabs + Quick Filter Chips + Refresh on one compact bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-white p-1">
+        {/* Tabs + Quick Filter Chips + Refresh on compact mobile bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+              <div className="inline-flex rounded-xl border border-[#E2E8F0] sm:border-[#E5E7EB] bg-white p-0.5 sm:p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:shadow-none">
+                <button
+                  type="button"
+                  onClick={() => setTab('TASKS')}
+                  style={tab === 'TASKS' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold transition-colors ${
+                    tab === 'TASKS' ? '' : 'text-[#475569] hover:bg-[#FAFAFA]'
+                  }`}
+                >
+                  Tasks Queue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('RECURRENCES')}
+                  style={tab === 'RECURRENCES' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold transition-colors ${
+                    tab === 'RECURRENCES'
+                      ? ''
+                      : 'text-[#475569] hover:bg-[#FAFAFA]'
+                  }`}
+                >
+                  Recurrence Rules
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setTab('TASKS')}
-                style={tab === 'TASKS' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'TASKS' ? '' : 'text-[#475569] hover:bg-[#FAFAFA]'
-                }`}
+                onClick={() => fetchAll()}
+                className="sm:hidden inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#475569] hover:bg-[#FAFAFA]"
               >
-                Tasks Queue
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('RECURRENCES')}
-                style={tab === 'RECURRENCES' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'RECURRENCES'
-                    ? ''
-                    : 'text-[#475569] hover:bg-[#FAFAFA]'
-                }`}
-              >
-                Recurrence Rules
+                <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+                Refresh
               </button>
             </div>
 
@@ -557,10 +569,10 @@ export default function TasksPage() {
                       type="button"
                       onClick={() => setQuickFilter(active ? 'NONE' : chip.id)}
                       style={active ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`rounded-full px-2.5 py-1 text-[11px] sm:px-3 sm:py-1 sm:text-xs font-semibold transition-colors ${
                         active
                           ? ''
-                          : 'border border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#FAFAFA]'
+                          : 'border border-[#E2E8F0] sm:border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#FAFAFA]'
                       }`}
                     >
                       {chip.label}
@@ -571,7 +583,7 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={() => setQuickFilter('NONE')}
-                    className="ml-1 text-xs font-semibold text-[#64748B] hover:text-[#171717] underline"
+                    className="ml-1 text-[11px] sm:text-xs font-semibold text-[#64748B] hover:text-[#171717] underline"
                   >
                     Clear
                   </button>
@@ -583,7 +595,7 @@ export default function TasksPage() {
           <button
             type="button"
             onClick={() => fetchAll()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#FAFAFA]"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#FAFAFA]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -592,59 +604,61 @@ export default function TasksPage() {
 
         {tab === 'TASKS' ? (
           <>
-            {/* Search & Dropdowns */}
-            <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative flex-1 min-w-[220px]">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            {/* Search & Dropdowns: compact mobile grid matching Leads, unchanged on sm+ */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search title, customer, email, phone, owner..."
-                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="compact-mobile-input w-full rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white py-1.5 sm:py-2 pl-8.5 sm:pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
 
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="OPEN">Open</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="REVIEW">Review</option>
-                  <option value="OVERDUE">Overdue</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="EXPIRED">Expired</option>
-                </select>
-
-                <select
-                  value={priorityFilter}
-                  onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
-                >
-                  <option value="ALL">All Priorities</option>
-                  <option value="URGENT">Urgent</option>
-                  <option value="HIGH">High</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="LOW">Low</option>
-                </select>
-
-                {canFilterOwners && (
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
                   <select
-                    value={ownerFilter}
-                    onChange={(e) => setOwnerFilter(e.target.value)}
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
                   >
-                    <option value="ALL">All Task Owners</option>
-                    {employees.map((emp) => (
-                      <option key={emp.id} value={emp.id}>
-                        {emp.name}
-                      </option>
-                    ))}
+                    <option value="ALL">All Statuses</option>
+                    <option value="OPEN">Open</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="REVIEW">Review</option>
+                    <option value="OVERDUE">Overdue</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="EXPIRED">Expired</option>
                   </select>
-                )}
+
+                  <select
+                    value={priorityFilter}
+                    onChange={(e) => setPriorityFilter(e.target.value)}
+                    className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
+                  >
+                    <option value="ALL">All Priorities</option>
+                    <option value="URGENT">Urgent</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                  </select>
+
+                  {canFilterOwners && (
+                    <select
+                      value={ownerFilter}
+                      onChange={(e) => setOwnerFilter(e.target.value)}
+                      className="compact-mobile-input col-span-2 sm:col-span-1 w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
+                    >
+                      <option value="ALL">All Task Owners</option>
+                      {employees.map((emp) => (
+                        <option key={emp.id} value={emp.id}>
+                          {emp.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
             </div>
 
             {/* Tasks Grid List */}
@@ -719,28 +733,28 @@ export default function TasksPage() {
               recurrences.map((rec) => (
                 <div
                   key={rec.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5"
+                  className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-[#E2E8F0] sm:border-slate-200 bg-white px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:shadow-none"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-900">{rec.title}</span>
+                      <span className="text-[13px] sm:text-sm font-semibold text-[#0F172A] sm:text-slate-900">{rec.title}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`px-0 py-0 sm:rounded-full sm:px-2 sm:py-0.5 text-[11px] font-semibold ${
                           rec.isActive
-                            ? 'bg-emerald-50 text-emerald-800'
-                            : 'bg-slate-100 text-slate-700'
+                            ? 'text-emerald-700 sm:bg-emerald-50 sm:text-emerald-800'
+                            : 'text-slate-600 sm:bg-slate-100 sm:text-slate-700'
                         }`}
                       >
                         {rec.isActive ? 'Active' : 'Paused'}
                       </span>
-                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
-                        {rec.frequency === 'CUSTOM_DAYS'
+                      <span className="px-0 py-0 sm:rounded-full sm:bg-indigo-50 sm:px-2 sm:py-0.5 text-[11px] font-semibold text-indigo-700 sm:text-indigo-800">
+                        · {rec.frequency === 'CUSTOM_DAYS'
                           ? `Every ${rec.intervalDays || 1}d`
                           : rec.frequency}
                       </span>
                       {rec.checklist && rec.checklist.length > 0 && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                          {rec.checklist.length} checklist items
+                        <span className="px-0 py-0 sm:rounded-full sm:bg-slate-100 sm:px-2 sm:py-0.5 text-[11px] font-medium sm:font-semibold text-slate-600 sm:text-slate-700">
+                          · {rec.checklist.length} checklist items
                         </span>
                       )}
                     </div>

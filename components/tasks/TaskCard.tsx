@@ -116,43 +116,43 @@ export default function TaskCard({
           onSelect(task);
         }
       }}
-      className={`group grid grid-cols-1 lg:grid-cols-12 items-center gap-3 rounded-lg border bg-white px-4 py-3 text-left transition-colors cursor-pointer focus:outline-none ${
+      className={`group grid grid-cols-1 lg:grid-cols-12 items-center gap-1.5 sm:gap-3 rounded-xl sm:rounded-lg border bg-white px-3 py-2.5 sm:px-4 sm:py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:shadow-none transition-colors cursor-pointer focus:outline-none ${
         isOverdue ? 'border-l-4 border-l-[#DC2626]' : ''
       } ${
         selected
           ? 'border-[#171717] bg-[#FAFAFA]'
-          : 'border-[#E5E7EB] hover:border-[#CBD5E1]'
+          : 'border-[#E2E8F0] sm:border-[#E5E7EB] hover:border-[#CBD5E1]'
       }`}
     >
       {/* Left: Title + Plain Colored Status/Priority Text + Clean Parsed Summary */}
-      <div className="lg:col-span-6 min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="text-[13.5px] font-semibold text-[#171717] truncate max-w-full">
+      <div className="lg:col-span-6 min-w-0 space-y-0.5 sm:space-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:gap-2.5">
+          <h3 className="text-[13px] sm:text-[13.5px] font-semibold text-[#0F172A] sm:text-[#171717] truncate max-w-full leading-snug">
             {task.title}
           </h3>
 
           <span
-            className="text-[11px] font-semibold tracking-wide"
+            className="text-[10.5px] sm:text-[11px] font-semibold tracking-wide bg-transparent border-0 p-0"
             style={{ color: statusStyle.color }}
           >
             {statusStyle.label}
           </span>
 
           <span
-            className="text-[11px] font-medium"
+            className="text-[10.5px] sm:text-[11px] font-medium bg-transparent border-0 p-0"
             style={{ color: priorityStyle.color }}
           >
             · {priorityStyle.label}
           </span>
 
           {parsed?.category && (
-            <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B]">
+            <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B]">
               · {parsed.category}
             </span>
           )}
 
           {parsed?.source && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4338CA]">
+            <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-medium text-[#4338CA]">
               {aiMeta?.createdByAiAgent ? (
                 <Bot className="h-3 w-3" />
               ) : (
@@ -164,7 +164,7 @@ export default function TaskCard({
 
           {execText && (
             <span
-              className="text-[11px] font-semibold"
+              className="text-[10.5px] sm:text-[11px] font-semibold bg-transparent border-0 p-0"
               style={{ color: execText.color }}
             >
               · {execText.label}
@@ -173,7 +173,7 @@ export default function TaskCard({
         </div>
 
         {/* Clean parsed customer / course / plain description line */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#64748B]">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 sm:gap-x-3 sm:gap-y-1 text-[11px] sm:text-[12px] text-[#64748B]">
           {parsed?.customerName && (
             <span className="font-medium text-[#171717] truncate max-w-[180px]">
               {parsed.customerName}
@@ -203,17 +203,17 @@ export default function TaskCard({
       </div>
 
       {/* Middle: Owner + Due Date */}
-      <div className="lg:col-span-3 flex flex-wrap lg:flex-col lg:items-start gap-x-4 gap-y-1 text-[12px] text-[#64748B]">
-        <span className="inline-flex items-center gap-1.5 font-medium text-[#171717]">
-          <UserCheck className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
+      <div className="lg:col-span-3 flex flex-wrap lg:flex-col lg:items-start gap-x-3 gap-y-0.5 sm:gap-x-4 sm:gap-y-1 text-[11px] sm:text-[12px] text-[#64748B]">
+        <span className="inline-flex items-center gap-1 sm:gap-1.5 font-medium text-[#334155] sm:text-[#171717]">
+          <UserCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#64748B] shrink-0" />
           {task.assignedToName || 'Unassigned'}
         </span>
         <span
-          className={`inline-flex items-center gap-1.5 ${
+          className={`inline-flex items-center gap-1 sm:gap-1.5 ${
             isOverdue ? 'font-semibold text-[#DC2626]' : 'text-[#64748B]'
           }`}
         >
-          <Calendar className="h-3.5 w-3.5 shrink-0" />
+          <Calendar className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
           {task.dueAt
             ? new Date(task.dueAt).toLocaleString([], {
                 month: 'short',
