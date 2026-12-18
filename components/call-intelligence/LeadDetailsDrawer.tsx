@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import {
   X,
   Phone,
@@ -766,55 +767,54 @@ export function LeadDetailsDrawer({
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="flex items-center justify-between px-3 sm:px-5 border-b border-slate-800/80 bg-slate-950/60 shrink-0 h-10 sm:h-auto overflow-x-auto scrollbar-none">
-          <div className="flex items-center gap-1 whitespace-nowrap min-w-0 flex-1">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`flex items-center gap-1.5 h-10 sm:h-auto sm:py-3 px-2.5 sm:px-3.5 text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'overview'
-                  ? 'border-cyan-400 text-cyan-300 bg-cyan-500/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="sm:hidden">Overview</span>
-              <span className="hidden sm:inline">Inquiry Overview</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('call_intel')}
-              className={`flex items-center gap-1.5 h-10 sm:h-auto sm:py-3 px-2.5 sm:px-3.5 text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 relative ${
-                activeTab === 'call_intel'
-                  ? 'border-cyan-400 sm:border-indigo-400 text-cyan-300 sm:text-indigo-300 bg-cyan-500/5 sm:bg-indigo-500/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <PhoneCall className="w-3.5 h-3.5 text-cyan-400 sm:text-indigo-400" />
-              <span className="sm:hidden">Calls</span>
-              <span className="hidden sm:inline">Call Intelligence & Battlecards</span>
-              {enquiry.callScore && (
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  {enquiry.callScore}/10
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('cx')}
-              className={`flex items-center gap-1.5 h-10 sm:h-auto sm:py-3 px-2.5 sm:px-3.5 text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 relative ${
-                activeTab === 'cx'
-                  ? 'border-cyan-400 sm:border-emerald-400 text-cyan-300 sm:text-emerald-300 bg-cyan-500/5 sm:bg-emerald-500/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400 sm:text-emerald-400" />
-              <span className="sm:hidden">CX</span>
-              <span className="hidden sm:inline">Customer Experience</span>
-              {latestCall?.customerExperience?.trim() && (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-              )}
-            </button>
-          </div>
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/60 shrink-0">
+          <TabPillGlide
+            value={activeTab}
+            onChange={(id) => setActiveTab(id as 'overview' | 'call_intel' | 'cx')}
+            scrollable
+            size="xs"
+            className="min-w-0 max-w-full"
+            items={[
+              {
+                id: 'overview',
+                icon: <FileText className="w-3.5 h-3.5 text-indigo-500 dark:text-cyan-400" />,
+                label: (
+                  <>
+                    <span className="sm:hidden">Overview</span>
+                    <span className="hidden sm:inline">Inquiry Overview</span>
+                  </>
+                ),
+              },
+              {
+                id: 'call_intel',
+                icon: <PhoneCall className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />,
+                label: (
+                  <>
+                    <span className="sm:hidden">Calls</span>
+                    <span className="hidden sm:inline">Call Intelligence &amp; Battlecards</span>
+                  </>
+                ),
+                badge: enquiry.callScore ? (
+                  <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/30">
+                    {enquiry.callScore}/10
+                  </span>
+                ) : undefined,
+              },
+              {
+                id: 'cx',
+                icon: <Sparkles className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />,
+                label: (
+                  <>
+                    <span className="sm:hidden">CX</span>
+                    <span className="hidden sm:inline">Customer Experience</span>
+                  </>
+                ),
+                badge: latestCall?.customerExperience?.trim() ? (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-cyan-400 inline-block" />
+                ) : undefined,
+              },
+            ]}
+          />
 
           <div className="hidden sm:flex items-center gap-2">
             <CallVolumeMeter

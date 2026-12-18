@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle, MessageSquare, Mail, Shield, Key, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface Props {
   isOpen: boolean;
@@ -127,30 +128,25 @@ export default function SetupModal({ isOpen, onClose, onRefresh, initialTab = 'm
         </div>
 
         {/* Tabs */}
-        <div className="flex rounded-xl border border-border p-1 mb-6" style={{ background: 'var(--surface-2)' }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('meta')}
-            className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'meta' ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25' : 'hover:bg-surface-3'
-            }`}
-            style={activeTab !== 'meta' ? { color: 'var(--text-secondary)' } : {}}
-          >
-            <MessageSquare size={14} />
-            Meta Business Suite (WhatsApp)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('microsoft')}
-            className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'microsoft' ? 'bg-gradient-to-r from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/25' : 'hover:bg-surface-3'
-            }`}
-            style={activeTab !== 'microsoft' ? { color: 'var(--text-secondary)' } : {}}
-          >
-            <Mail size={14} />
-            Microsoft Graph (Outlook)
-          </button>
-        </div>
+        <TabPillGlide
+          value={activeTab}
+          onChange={(id) => setActiveTab(id as 'meta' | 'microsoft')}
+          equalWidth
+          size="sm"
+          className="w-full mb-6"
+          items={[
+            {
+              id: 'meta',
+              label: 'Meta Business Suite (WhatsApp)',
+              icon: <MessageSquare size={14} />,
+            },
+            {
+              id: 'microsoft',
+              label: 'Microsoft Graph (Outlook)',
+              icon: <Mail size={14} />,
+            },
+          ]}
+        />
 
         {/* Tab 1: Meta WhatsApp */}
         {activeTab === 'meta' && (

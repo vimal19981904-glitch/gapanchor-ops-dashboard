@@ -12,6 +12,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { SkeletonTaskList } from '@/components/ui/Skeleton';
 
 interface TaskTimelineModalProps {
   taskId: string | null;
@@ -113,10 +114,7 @@ export default function TaskTimelineModal({
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
           {loading ? (
-            <div className="py-12 flex flex-col items-center gap-2 text-slate-500">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
-              <span>Loading historical timeline...</span>
-            </div>
+            <SkeletonTaskList rows={3} />
           ) : error ? (
             <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-700">
               {error}

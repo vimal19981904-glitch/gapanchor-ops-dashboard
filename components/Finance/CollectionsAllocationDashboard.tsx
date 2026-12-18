@@ -12,6 +12,7 @@ import { formatCurrency } from '@/lib/utils';
 import LegendItem from './LegendItem';
 import MetricCard from './MetricCard';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface CollectionsAllocationProps {
   totalIncome?: number;
@@ -144,27 +145,19 @@ export default function CollectionsAllocationDashboard({
             </button>
           )}
 
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
-            {[
+          <TabPillGlide
+            value={dateRange}
+            onChange={setDateRange}
+            scrollable
+            size="xs"
+            items={[
               { id: 'week', label: 'Week' },
               { id: 'month', label: 'Month' },
               { id: 'quarter', label: 'Quarter' },
               { id: 'year', label: 'Year' },
               { id: 'all', label: 'All Time' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setDateRange(item.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer ${
-                  dateRange === item.id
-                    ? 'bg-indigo-600 text-white shadow-md border border-indigo-500/50'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+            ]}
+          />
         </div>
       </div>
 

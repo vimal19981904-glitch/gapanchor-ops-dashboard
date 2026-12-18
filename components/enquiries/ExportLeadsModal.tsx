@@ -15,6 +15,7 @@ import {
   generateCsvExport,
   formatCellValue
 } from '@/lib/export-engine';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import { toast } from 'sonner';
 
 interface ExportLeadsModalProps {
@@ -519,32 +520,15 @@ export default function ExportLeadsModal({
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               Format:
             </span>
-            <div className="inline-flex rounded-lg border border-white/10 bg-slate-900 p-0.5">
-              <button
-                type="button"
-                onClick={() => setFormat('xlsx')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
-                  format === 'xlsx'
-                    ? 'bg-white/10 text-white border border-white/15'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <FileSpreadsheet size={13} />
-                <span>Excel (.xlsx)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormat('csv')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
-                  format === 'csv'
-                    ? 'bg-white/10 text-white border border-white/15'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <FileText size={13} />
-                <span>CSV (.csv)</span>
-              </button>
-            </div>
+            <TabPillGlide
+              value={format}
+              onChange={(id) => setFormat(id as 'xlsx' | 'csv')}
+              size="xs"
+              items={[
+                { id: 'xlsx', label: 'Excel (.xlsx)', icon: <FileSpreadsheet size={13} /> },
+                { id: 'csv', label: 'CSV (.csv)', icon: <FileText size={13} /> },
+              ]}
+            />
           </div>
 
           {/* Action buttons */}

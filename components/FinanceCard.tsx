@@ -5,6 +5,7 @@ import { DollarSign, PlusCircle, Filter, Download, TrendingUp, Eye, Trash2, X, A
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { toast } from 'sonner';
 
@@ -160,28 +161,15 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
 
         <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
           {/* Tab toggle */}
-          <div className="flex rounded-full border border-slate-200 dark:border-white/10 p-0.5 sm:p-1 bg-slate-100 dark:bg-slate-900/60 backdrop-blur-xl">
-            <button
-              onClick={() => setActiveTab('charts')}
-              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 text-[10.5px] sm:text-xs font-bold rounded-full transition-all duration-300 active:scale-95 cursor-pointer ${
-                activeTab === 'charts'
-                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] dark:text-white dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/25 dark:backdrop-blur-xl'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-white/[0.04] border border-transparent'
-              }`}
-            >
-              Analytics
-            </button>
-            <button
-              onClick={() => setActiveTab('transactions')}
-              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 text-[10.5px] sm:text-xs font-bold rounded-full transition-all duration-300 active:scale-95 cursor-pointer ${
-                activeTab === 'transactions'
-                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] dark:text-white dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/25 dark:backdrop-blur-xl'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-white/[0.04] border border-transparent'
-              }`}
-            >
-              Transactions ({transactions.length})
-            </button>
-          </div>
+          <TabPillGlide
+            value={activeTab}
+            onChange={(id) => setActiveTab(id as 'charts' | 'transactions')}
+            size="sm"
+            items={[
+              { id: 'charts', label: 'Analytics' },
+              { id: 'transactions', label: `Transactions (${transactions.length})` },
+            ]}
+          />
 
           <div className="flex items-center gap-1.5">
             <button onClick={handleExportCSV} className="btn-secondary !py-1 sm:!py-1.5 !px-2 sm:!px-3 !text-[10.5px] sm:!text-xs">
@@ -260,26 +248,17 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
                 </span>
               </div>
 
-              {/* View Selector Pills (Image 2 Reference Style) */}
-              <div className="flex rounded-full p-0.5 border border-white/10 bg-slate-900/60 backdrop-blur-xl text-[11px] font-bold">
-                {[
+              {/* View Selector Pills */}
+              <TabPillGlide
+                value={breakdownView}
+                onChange={(id) => setBreakdownView(id as 'combined' | 'income' | 'expense')}
+                size="xs"
+                items={[
                   { id: 'combined', label: 'Single Pie' },
                   { id: 'income', label: 'Income' },
                   { id: 'expense', label: 'Expense' },
-                ].map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setBreakdownView(v.id as any)}
-                    className={`px-2.5 py-0.5 rounded-full transition-all duration-200 active:scale-95 cursor-pointer ${
-                      breakdownView === v.id
-                        ? 'bg-gradient-to-b from-white/[0.18] to-white/[0.06] text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] border border-white/25 backdrop-blur-xl font-bold'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent font-medium'
-                    }`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
+                ]}
+              />
             </div>
 
             {/* Single Pie/Doughnut Chart Container */}

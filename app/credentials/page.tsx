@@ -12,6 +12,9 @@ import {
 import { toast } from 'sonner';
 import { SYSTEM_MODULES, MASTER_ADMIN_EMAIL } from '@/lib/auth/rbac-constants';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import { Switch } from '@/components/ui/switch';
+import { SkeletonListRows } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface UserAccount {
   id: string;
@@ -400,30 +403,19 @@ export default function CredentialsManagementPage() {
 
         {/* Tab Selection & Search */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setActiveTab('users')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer ${
-                activeTab === 'users'
-                  ? 'bg-white/10 text-white border border-white/15'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Employees & Access</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('audit')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer ${
-                activeTab === 'audit'
-                  ? 'bg-white/10 text-white border border-white/15'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Audit Trail ({auditLogs.length})</span>
-            </button>
-          </div>
+          <TabPillGlide
+            value={activeTab}
+            onChange={(id) => setActiveTab(id as 'users' | 'audit')}
+            size="sm"
+            items={[
+              { id: 'users', label: 'Employees & Access', icon: <Users className="w-3.5 h-3.5" /> },
+              {
+                id: 'audit',
+                label: `Audit Trail (${auditLogs.length})`,
+                icon: <Clock className="w-3.5 h-3.5" />,
+              },
+            ]}
+          />
 
           <div className="relative min-w-[240px] sm:w-72">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -450,10 +442,7 @@ export default function CredentialsManagementPage() {
         {activeTab === 'users' && (
           <div className="rounded-xl border border-white/[0.08] bg-slate-950/70 overflow-hidden">
             {loading ? (
-              <div className="py-16 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-                <RefreshCw className="w-4 h-4 animate-spin text-slate-400" />
-                <span>Loading team directory...</span>
-              </div>
+              <SkeletonListRows rows={6} />
             ) : filteredUsers.length === 0 ? (
               <div className="py-16 text-center text-slate-400 text-xs">
                 No accounts match your search.
@@ -646,7 +635,7 @@ export default function CredentialsManagementPage() {
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 pointer-events-none">
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-[92vw] sm:w-[520px] md:w-[480px] bg-white dark:bg-slate-950/98 backdrop-blur-2xl border-l border-slate-200 dark:border-white/20 shadow-2xl dark:shadow-[-25px_0_80px_rgba(0,0,0,0.9)] text-slate-700 dark:text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
+              className="w-[92vw] sm:w-[520px] md:w-[480px] bg-white dark:bg-slate-950 backdrop-blur-2xl border-l border-slate-200 dark:border-white/20 shadow-2xl dark:shadow-[-25px_0_80px_rgba(0,0,0,0.9)] text-slate-700 dark:text-slate-100 flex flex-col relative z-10 animate-drawer-slide-in cursor-default pointer-events-auto"
             >
               {/* Header */}
               <div className="p-4 border-b border-slate-200 dark:border-white/15 bg-white dark:bg-slate-950 flex items-center justify-between">
@@ -839,15 +828,12 @@ export default function CredentialsManagementPage() {
                             </div>
                           </div>
 
-                          {/* Individual Toggle Switch - fully enabled for all modules */}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleDraftPermission(mod.id)}
-                            className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
-                              isMaster ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
-                            } ${
-                              isAllowed ? 'bg-emerald-500/80' : 'bg-slate-700'
-                            }`}
+                          {/* Individual Toggle Squash Switch - fully enabled for all modules */}
+                          <Switch
+                            checked={isAllowed}
+                            disabled={isMaster}
+                            onCheckedChange={() => handleToggleDraftPermission(mod.id)}
+                            aria-label={`Toggle ${mod.label}`}
                             title={
                               isMaster
                                 ? 'Master Admin has permanent access — select an Employee account to customize'
@@ -855,13 +841,7 @@ export default function CredentialsManagementPage() {
                                 ? `Lock ${mod.label}`
                                 : `Unlock ${mod.label}`
                             }
-                          >
-                            <span
-                              className={`w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-transform ${
-                                isAllowed ? 'left-[19px]' : 'left-[3px]'
-                              }`}
-                            />
-                          </button>
+                          />
                         </div>
                       );
                     })}
@@ -908,19 +888,11 @@ export default function CredentialsManagementPage() {
                             : 'Sign in blocked; access credentials revoked.'}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setDraftIsActive(!draftIsActive)}
-                        className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer shrink-0 ${
-                          draftIsActive ? 'bg-emerald-500/80' : 'bg-slate-300 dark:bg-slate-700'
-                        }`}
-                      >
-                        <span
-                          className={`w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-transform ${
-                            draftIsActive ? 'left-[19px]' : 'left-[3px]'
-                          }`}
-                        />
-                      </button>
+                      <Switch
+                        checked={draftIsActive}
+                        onCheckedChange={setDraftIsActive}
+                        aria-label="Toggle Account Active Status"
+                      />
                     </div>
                   </div>
                 )}

@@ -8,6 +8,7 @@ export interface SwitchProps {
   onCheckedChange: (checked: boolean) => void;
   id?: string;
   disabled?: boolean;
+  title?: string;
   'aria-label'?: string;
   className?: string;
 }
@@ -17,6 +18,7 @@ export function Switch({
   onCheckedChange,
   id,
   disabled = false,
+  title,
   'aria-label': ariaLabel,
   className,
 }: SwitchProps) {
@@ -27,20 +29,19 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      data-state={checked ? 'checked' : 'unchecked'}
+      title={title}
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-indigo-600 dark:bg-cyan-500' : 'bg-slate-300 dark:bg-slate-700',
+        'toggle-squash h-6 w-[42px] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 disabled:cursor-not-allowed disabled:opacity-55',
+        checked
+          ? 'bg-[#10B981] dark:bg-emerald-500'
+          : 'bg-slate-300 dark:bg-slate-700',
         className
       )}
     >
-      <span
-        className={cn(
-          'pointer-events-none block h-5 w-5 rounded-full bg-white shadow-md ring-0 transition-transform',
-          checked ? 'translate-x-5' : 'translate-x-0'
-        )}
-      />
+      <span className="toggle-squash-thumb" />
     </button>
   );
 }

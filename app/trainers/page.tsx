@@ -12,6 +12,8 @@ import UserNav from '@/components/UserNav';
 import { NavDrawerButton } from '@/components/NavigationContext';
 import TrainersDonutChart from '@/components/TrainersDonutChart';
 import TrainerModal, { formatPhone } from '@/components/TrainerModal';
+import { SkeletonListRows } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 export default function TrainersFullPage() {
   const [trainers, setTrainers] = useState<any[]>([]);
@@ -225,46 +227,19 @@ export default function TrainersFullPage() {
         <div className="p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md border border-slate-700/40 rounded-2xl space-y-3">
           <div className="flex flex-col lg:flex-row gap-3 items-center justify-between">
             {/* Role Filter Tabs */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-700/50 text-xs font-bold w-full lg:w-auto overflow-x-auto">
-              <button
-                onClick={() => setRoleFilter('All')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  roleFilter === 'All' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                All
-              </button>
-
-              <button
-                onClick={() => setRoleFilter('Trainer')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  roleFilter === 'Trainer' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>Trainers</span>
-              </button>
-
-              <button
-                onClick={() => setRoleFilter('Employee')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  roleFilter === 'Employee' ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <Wrench className="w-3.5 h-3.5" />
-                <span>Job Support</span>
-              </button>
-
-              <button
-                onClick={() => setRoleFilter('Both')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  roleFilter === 'Both' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5" />
-                <span>Dual Role</span>
-              </button>
-            </div>
+            <TabPillGlide
+              value={roleFilter}
+              onChange={(id) => setRoleFilter(id as 'All' | 'Trainer' | 'Employee' | 'Both')}
+              scrollable
+              size="sm"
+              className="w-full lg:w-auto"
+              items={[
+                { id: 'All', label: 'All' },
+                { id: 'Trainer', label: 'Trainers', icon: <GraduationCap className="w-3.5 h-3.5" /> },
+                { id: 'Employee', label: 'Job Support', icon: <Wrench className="w-3.5 h-3.5" /> },
+                { id: 'Both', label: 'Dual Role', icon: <Award className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {/* Search & Course Filter */}
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
@@ -297,7 +272,7 @@ export default function TrainersFullPage() {
         {/* Full Staff Table (Desktop) & Mobile Expandable Cards */}
         <div className="flex-1 bg-transparent border-0 md:bg-slate-900/60 md:backdrop-blur-md md:border md:border-slate-700/40 md:rounded-2xl overflow-hidden flex flex-col">
           {loading ? (
-            <div className="flex items-center justify-center py-24 text-slate-400">Loading staff registry...</div>
+            <SkeletonListRows rows={6} />
           ) : filteredTrainers.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-400 space-y-2">
               <Users className="w-10 h-10 text-slate-600" />

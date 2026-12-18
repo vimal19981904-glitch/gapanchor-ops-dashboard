@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { Sun, Moon, Laptop } from 'lucide-react';
 import { useTheme } from '@/components/ui/ThemeProvider';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
+import { SkeletonBlock } from '@/components/ui/Skeleton';
 
 interface ThemeToggleProps {
   className?: string;
@@ -22,47 +24,35 @@ export default function ThemeToggle({ className = '', compact = false }: ThemeTo
   }
 
   if (!mounted) {
-    return (
-      <div
-        className={`h-8 w-[140px] rounded-lg bg-slate-900/60 dark:bg-slate-900/80 border border-white/10 animate-pulse ${className}`}
-      />
-    );
+    return <SkeletonBlock className={`h-8 w-[140px] rounded-full ${className}`} />;
   }
 
   const options = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Laptop },
+    { value: 'light' as const, label: 'Light', icon: Sun },
+    { value: 'dark' as const, label: 'Dark', icon: Moon },
+    { value: 'system' as const, label: 'System', icon: Laptop },
   ];
 
   return (
-    <div
-      role="group"
-      aria-label="Theme selector"
-      className={`inline-flex items-center p-0.5 rounded-lg border bg-slate-900/80 dark:bg-slate-900/90 border-slate-700/60 dark:border-white/15 backdrop-blur-md shadow-sm ${className}`}
-    >
-      {options.map((opt) => {
+    <TabPillGlide
+      ariaLabel="Theme selector"
+      value={theme as 'light' | 'dark' | 'system'}
+      onChange={(val) => setTheme(val as any)}
+      size="xs"
+      className={className}
+      items={options.map((opt) => {
         const Icon = opt.icon;
-        const isActive = theme === opt.value;
-
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => setTheme(opt.value)}
-            className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded-md transition-all duration-200 cursor-pointer ${
-              isActive
-                ? 'bg-blue-600 dark:bg-slate-800 text-white shadow-sm dark:text-cyan-300 dark:border dark:border-cyan-500/40'
-                : 'text-slate-400 hover:text-slate-200 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-white/5'
-            }`}
-            title={`Switch to ${opt.label} mode`}
-            aria-pressed={isActive}
-          >
-            <Icon size={13} className={isActive ? 'text-white dark:text-cyan-300' : 'text-slate-400'} />
-            {!compact && <span className="hidden min-[420px]:inline">{opt.label}</span>}
-          </button>
-        );
+        return {
+          id: opt.value,
+          title: `Switch to ${opt.label} mode`,
+          icon: <Icon size={13} />,
+          label: !compact ? (
+            <span className="hidden min-[420px]:inline">{opt.label}</span>
+          ) : (
+            <span className="sr-only">{opt.label}</span>
+          ),
+        };
       })}
-    </div>
+    />
   );
 }

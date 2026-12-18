@@ -2,6 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { SkeletonTaskList, SkeletonPulseBars } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
+import { Switch } from '@/components/ui/switch';
 import {
   Activity,
   AlertCircle,
@@ -511,9 +514,8 @@ export default function EmailIntelligenceHub() {
 
   if (loading && !data) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center py-16 gap-3 text-slate-500">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-        <p className="text-xs font-medium">Loading Email Intelligence Agent...</p>
+      <div className="flex-1 py-4">
+        <SkeletonTaskList rows={4} />
       </div>
     );
   }
@@ -588,11 +590,15 @@ export default function EmailIntelligenceHub() {
       </div>
 
       {/* 9-Section Navigation Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        {visibleSections.map((s) => {
+      <TabPillGlide
+        value={section}
+        onChange={(id) => setSection(id as any)}
+        scrollable
+        size="xs"
+        className="w-full"
+        items={visibleSections.map((s) => {
           const Icon = s.icon;
-          const active = section === s.id;
-          const badge =
+          const badgeCount =
             s.id === 'overdue' && overdueList.length > 0
               ? overdueList.length
               : s.id === 'disappeared' && disappearedList.length > 0
@@ -600,32 +606,19 @@ export default function EmailIntelligenceHub() {
                 : s.id === 'drafts' && drafts.filter((d: any) => d.status === 'DRAFT' || d.status === 'PENDING_APPROVAL').length > 0
                   ? drafts.filter((d: any) => d.status === 'DRAFT' || d.status === 'PENDING_APPROVAL').length
                   : null;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSection(s.id)}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-[11.5px] font-semibold whitespace-nowrap border transition cursor-pointer shrink-0 ${
-                active
-                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{s.label}</span>
-              {badge !== null && (
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    active ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-50 text-rose-700 border border-rose-200'
-                  }`}
-                >
-                  {badge}
+          return {
+            id: s.id,
+            label: s.label,
+            icon: <Icon className="w-3.5 h-3.5" />,
+            badge:
+              badgeCount !== null ? (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30">
+                  {badgeCount}
                 </span>
-              )}
-            </button>
-          );
+              ) : undefined,
+          };
         })}
-      </div>
+      />
 
       {/* Section Content */}
       <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto">
@@ -1008,14 +1001,14 @@ export default function EmailIntelligenceHub() {
             </div>
 
             <div className="flex items-center gap-3 text-xs">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
-                <input
-                  type="checkbox"
+              <div className="inline-flex items-center gap-2 text-slate-700 font-medium">
+                <Switch
                   checked={taskOverdueOnly}
-                  onChange={(e) => setTaskOverdueOnly(e.target.checked)}
+                  onCheckedChange={setTaskOverdueOnly}
+                  aria-label="Overdue Duration Only"
                 />
                 <span>Overdue Duration Only</span>
-              </label>
+              </div>
             </div>
 
             {filteredTasks.length === 0 ? (
@@ -2078,16 +2071,16 @@ export default function EmailIntelligenceHub() {
                 </div>
 
                 <div className="flex items-end pb-1">
-                  <label className="inline-flex items-center gap-2 cursor-pointer font-medium text-[#171717]">
-                    <input
-                      type="checkbox"
+                  <div className="inline-flex items-center gap-2.5 font-medium text-[#171717]">
+                    <Switch
                       checked={Boolean(configDraft.includeSentItems)}
-                      onChange={(e) =>
-                        setConfigDraft((p: any) => ({ ...p, includeSentItems: e.target.checked }))
+                      onCheckedChange={(val) =>
+                        setConfigDraft((p: any) => ({ ...p, includeSentItems: val }))
                       }
+                      aria-label="Monitor Sent Items"
                     />
                     <span>Monitor Sent Items</span>
-                  </label>
+                  </div>
                 </div>
               </div>
 

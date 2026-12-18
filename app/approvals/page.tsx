@@ -11,6 +11,8 @@ import AppleApprovalAnimation, {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { SkeletonTaskList } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface ApprovalItem {
   id: string;
@@ -477,67 +479,21 @@ export default function ApprovalsPage() {
       <main className="w-full px-3 sm:px-5 lg:px-6 py-5 space-y-5">
         {/* Category Tabs & Filters */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3">
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            <div className="flex-1 md:flex-initial inline-flex flex-nowrap overflow-x-auto no-scrollbar rounded-xl border border-[#E2E8F0] dark:border-slate-700 p-1 bg-white dark:bg-slate-900/70 gap-1 min-w-0">
-              {(
-                [
-                  ['PAYMENT', 'Payments'],
-                  ['AI_AGENT', 'AI Agent'],
-                  ['TASK_REVIEW', 'Task Reviews'],
-                  ['CALENDAR', 'Calendar'],
-                ] as const
-              ).map(([tabKey, label]) => (
-                <button
-                  key={tabKey}
-                  type="button"
-                  onClick={() => setActiveTab(tabKey)}
-                  style={
-                    activeTab === tabKey
-                      ? { backgroundColor: '#171717', color: '#ffffff' }
-                      : undefined
-                  }
-                  className={`px-2.5 md:px-3 py-1 rounded-lg text-[11px] md:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeTab === tabKey
-                      ? ''
-                      : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setActiveTab('ALL')}
-                style={
-                  activeTab === 'ALL'
-                    ? { backgroundColor: '#171717', color: '#ffffff' }
-                    : undefined
-                }
-                className={`hidden md:inline-flex px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeTab === 'ALL'
-                    ? ''
-                    : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                All
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('ALL')}
-              style={
-                activeTab === 'ALL'
-                  ? { backgroundColor: '#171717', color: '#ffffff' }
-                  : undefined
-              }
-              className={`md:hidden inline-flex items-center justify-center px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'ALL'
-                  ? 'border-[#171717]'
-                  : 'border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              All
-            </button>
+          <div className="flex items-center gap-2 w-full md:w-auto min-w-0">
+            <TabPillGlide
+              value={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              scrollable
+              size="xs"
+              className="w-full md:w-auto"
+              items={[
+                { id: 'PAYMENT', label: 'Payments' },
+                { id: 'AI_AGENT', label: 'AI Agent' },
+                { id: 'TASK_REVIEW', label: 'Task Reviews' },
+                { id: 'CALENDAR', label: 'Calendar' },
+                { id: 'ALL', label: 'All' },
+              ]}
+            />
           </div>
 
           <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-2 w-full md:w-auto">
@@ -569,9 +525,8 @@ export default function ApprovalsPage() {
         {/* Two Equal-Width Side-by-Side Sections */}
         {loading ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {[...Array(2)].map((_, i) => (
-              <div key={i} className="h-52 rounded-xl bg-slate-200/60 dark:bg-slate-800/50 animate-pulse" />
-            ))}
+            <SkeletonTaskList rows={3} />
+            <SkeletonTaskList rows={3} />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">

@@ -23,6 +23,8 @@ import { NavDrawerButton } from '@/components/NavigationContext';
 import ChecklistEditor from '@/components/tasks/ChecklistEditor';
 import TaskCard, { type TaskItem } from '@/components/tasks/TaskCard';
 import TaskDetailDrawer, { type EmployeeOption } from '@/components/tasks/TaskDetailDrawer';
+import { SkeletonTaskList, SkeletonPulseBars } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import type { ChecklistItem } from '@/lib/tasks/task-utils';
 
 interface RecurrenceItem {
@@ -497,11 +499,10 @@ export default function TasksPage() {
                   setTab('TASKS');
                   setStatusFilter(active ? 'ALL' : card.filter);
                 }}
-                className={`flex flex-row items-baseline justify-between sm:flex-col sm:items-stretch sm:justify-between rounded-xl border bg-white px-3 py-2 sm:px-4 sm:py-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:shadow-none transition-all ${
-                  active
+                className={`flex flex-row items-baseline justify-between sm:flex-col sm:items-stretch sm:justify-between rounded-xl border bg-white px-3 py-2 sm:px-4 sm:py-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:shadow-none transition-all ${active
                     ? 'border-indigo-500 ring-2 ring-indigo-500/20'
                     : 'border-[#E2E8F0] sm:border-slate-200 hover:border-slate-300'
-                }`}
+                  }`}
               >
                 <span className="text-[10px] sm:text-[11px] font-semibold sm:font-bold tracking-wider text-[#64748B] sm:text-slate-600 truncate">
                   {card.label}
@@ -518,30 +519,15 @@ export default function TasksPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
-              <div className="inline-flex rounded-xl border border-[#E2E8F0] sm:border-[#E5E7EB] bg-white p-0.5 sm:p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:shadow-none">
-                <button
-                  type="button"
-                  onClick={() => setTab('TASKS')}
-                  style={tab === 'TASKS' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold transition-colors ${
-                    tab === 'TASKS' ? '' : 'text-[#475569] hover:bg-[#FAFAFA]'
-                  }`}
-                >
-                  Tasks Queue
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab('RECURRENCES')}
-                  style={tab === 'RECURRENCES' ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold transition-colors ${
-                    tab === 'RECURRENCES'
-                      ? ''
-                      : 'text-[#475569] hover:bg-[#FAFAFA]'
-                  }`}
-                >
-                  Recurrence Rules
-                </button>
-              </div>
+              <TabPillGlide
+                value={tab}
+                onChange={(id) => setTab(id as 'TASKS' | 'RECURRENCES')}
+                size="xs"
+                items={[
+                  { id: 'TASKS', label: 'Tasks Queue' },
+                  { id: 'RECURRENCES', label: 'Recurrence Rules' },
+                ]}
+              />
 
               <button
                 type="button"
@@ -569,11 +555,10 @@ export default function TasksPage() {
                       type="button"
                       onClick={() => setQuickFilter(active ? 'NONE' : chip.id)}
                       style={active ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                      className={`rounded-full px-2.5 py-1 text-[11px] sm:px-3 sm:py-1 sm:text-xs font-semibold transition-colors ${
-                        active
+                      className={`rounded-full px-2.5 py-1 text-[11px] sm:px-3 sm:py-1 sm:text-xs font-semibold transition-colors ${active
                           ? ''
                           : 'border border-[#E2E8F0] sm:border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#FAFAFA]'
-                      }`}
+                        }`}
                     >
                       {chip.label}
                     </button>
@@ -606,67 +591,64 @@ export default function TasksPage() {
           <>
             {/* Search & Dropdowns: compact mobile grid matching Leads, unchanged on sm+ */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search title, customer, email, phone, owner..."
-                    className="compact-mobile-input w-full rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white py-1.5 sm:py-2 pl-8.5 sm:pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                  />
-                </div>
+              <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title, customer, email, phone, owner..."
+                  className="compact-mobile-input w-full rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white py-1.5 sm:py-2 pl-8.5 sm:pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
 
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="OPEN">Open</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="REVIEW">Review</option>
+                  <option value="OVERDUE">Overdue</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="EXPIRED">Expired</option>
+                </select>
+
+                <select
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                  className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
+                >
+                  <option value="ALL">All Priorities</option>
+                  <option value="URGENT">Urgent</option>
+                  <option value="HIGH">High</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="LOW">Low</option>
+                </select>
+
+                {canFilterOwners && (
                   <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
+                    value={ownerFilter}
+                    onChange={(e) => setOwnerFilter(e.target.value)}
+                    className="compact-mobile-input col-span-2 sm:col-span-1 w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
                   >
-                    <option value="ALL">All Statuses</option>
-                    <option value="OPEN">Open</option>
-                    <option value="IN_PROGRESS">In Progress</option>
-                    <option value="REVIEW">Review</option>
-                    <option value="OVERDUE">Overdue</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="EXPIRED">Expired</option>
+                    <option value="ALL">All Task Owners</option>
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name}
+                      </option>
+                    ))}
                   </select>
-
-                  <select
-                    value={priorityFilter}
-                    onChange={(e) => setPriorityFilter(e.target.value)}
-                    className="compact-mobile-input w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
-                  >
-                    <option value="ALL">All Priorities</option>
-                    <option value="URGENT">Urgent</option>
-                    <option value="HIGH">High</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="LOW">Low</option>
-                  </select>
-
-                  {canFilterOwners && (
-                    <select
-                      value={ownerFilter}
-                      onChange={(e) => setOwnerFilter(e.target.value)}
-                      className="compact-mobile-input col-span-2 sm:col-span-1 w-full sm:w-auto rounded-lg sm:rounded-xl border border-[#CBD5E1] sm:border-slate-300 bg-[#F8FAFC] sm:bg-white px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-medium sm:font-semibold text-slate-700 sm:text-slate-800 truncate"
-                    >
-                      <option value="ALL">All Task Owners</option>
-                      {employees.map((emp) => (
-                        <option key={emp.id} value={emp.id}>
-                          {emp.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                )}
+              </div>
             </div>
 
             {/* Tasks Grid List */}
             {loading ? (
-              <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-sm font-medium text-slate-600">
-                <Loader2 className="mr-2 h-5 w-5 animate-spin text-indigo-600" />
-                Loading tasks...
-              </div>
+              <SkeletonTaskList rows={4} />
             ) : paginatedTasks.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white px-6 py-14 text-center">
                 <p className="text-base font-bold text-slate-900">All clear 🎉</p>
@@ -739,11 +721,10 @@ export default function TasksPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[13px] sm:text-sm font-semibold text-[#0F172A] sm:text-slate-900">{rec.title}</span>
                       <span
-                        className={`px-0 py-0 sm:rounded-full sm:px-2 sm:py-0.5 text-[11px] font-semibold ${
-                          rec.isActive
+                        className={`px-0 py-0 sm:rounded-full sm:px-2 sm:py-0.5 text-[11px] font-semibold ${rec.isActive
                             ? 'text-emerald-700 sm:bg-emerald-50 sm:text-emerald-800'
                             : 'text-slate-600 sm:bg-slate-100 sm:text-slate-700'
-                        }`}
+                          }`}
                       >
                         {rec.isActive ? 'Active' : 'Paused'}
                       </span>
@@ -935,7 +916,7 @@ export default function TasksPage() {
                   style={{ backgroundColor: '#171717', color: '#FFFFFF' }}
                   className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold hover:opacity-90 disabled:opacity-50"
                 >
-                  {savingTask && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {savingTask && <SkeletonPulseBars />}
                   Create Task
                 </button>
               </div>
@@ -1084,7 +1065,7 @@ export default function TasksPage() {
                   style={{ backgroundColor: '#171717', color: '#FFFFFF' }}
                   className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold hover:opacity-90 disabled:opacity-50"
                 >
-                  {savingRec && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {savingRec && <SkeletonPulseBars />}
                   Create Rule
                 </button>
               </div>

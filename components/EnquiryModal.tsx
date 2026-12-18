@@ -7,6 +7,7 @@ import {
   Send, Calendar, ArrowUpDown, Upload, Clock, PhoneCall, XCircle, Zap, ShieldAlert, Circle
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { SkeletonListRows } from '@/components/ui/Skeleton';
 
 interface Enquiry {
   id: string;
@@ -544,10 +545,7 @@ export default function EnquiryModal({ isOpen, onClose, onRefreshParent }: Enqui
         {/* Main Table Content Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-              <RefreshCw className="w-8 h-8 animate-spin text-cyan-500" />
-              <p className="text-sm">Loading Excel enquiry records...</p>
-            </div>
+            <SkeletonListRows rows={6} />
           ) : filteredEnquiries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-2">
               <AlertCircle className="w-10 h-10 text-slate-600" />

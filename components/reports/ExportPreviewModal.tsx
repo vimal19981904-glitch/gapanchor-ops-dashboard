@@ -3,6 +3,7 @@
 import React from 'react';
 import { FileSpreadsheet, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SkeletonListRows, SkeletonPulseBars } from '@/components/ui/Skeleton';
 
 export interface ExportPreviewItem {
   moduleId: string;
@@ -59,10 +60,7 @@ export function ExportPreviewModal({
 
         <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto text-xs">
           {loadingPreview ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Preparing workbook summary...</span>
-            </div>
+            <SkeletonListRows rows={4} compact />
           ) : (
             <>
               <p className="text-slate-600 dark:text-slate-400">

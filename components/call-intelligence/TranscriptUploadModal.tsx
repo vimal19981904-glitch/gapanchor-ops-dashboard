@@ -17,6 +17,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface TranscriptUploadModalProps {
   isOpen: boolean;
@@ -211,33 +212,16 @@ export function TranscriptUploadModal({
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
           
           {/* Tabs */}
-          <div className="flex items-center justify-between">
-            <div className="flex rounded-xl bg-slate-950/80 p-1 border border-slate-800">
-              <button
-                type="button"
-                onClick={() => setTab('paste')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  tab === 'paste'
-                    ? 'bg-slate-800 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Paste Text</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('upload')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  tab === 'upload'
-                    ? 'bg-slate-800 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <UploadCloud className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Upload File (.vtt / .txt)</span>
-              </button>
-            </div>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <TabPillGlide
+              value={tab}
+              onChange={(id) => setTab(id as 'paste' | 'upload')}
+              size="xs"
+              items={[
+                { id: 'paste', label: 'Paste Text', icon: <FileText className="w-3.5 h-3.5 text-cyan-400" /> },
+                { id: 'upload', label: 'Upload File (.vtt / .txt)', icon: <UploadCloud className="w-3.5 h-3.5 text-indigo-400" /> },
+              ]}
+            />
 
             <button
               type="button"

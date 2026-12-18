@@ -7,6 +7,7 @@ import {
   GraduationCap, Wrench, ExternalLink, ShieldCheck, ChevronRight
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface Props {
   isOpen: boolean;
@@ -285,32 +286,16 @@ export default function TrainerModal({ isOpen, onClose, onRefresh, trainerToEdit
 
         {/* Tab Switcher */}
         {trainerToEdit && (
-          <div className="px-3 sm:px-6 py-2 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between gap-2 text-xs font-bold">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setActiveTab('details')}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl transition-all cursor-pointer text-[11px] sm:text-xs ${
-                  activeTab === 'details'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-extrabold'
-                    : 'text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800'
-                }`}
-              >
-                <FileText size={13} />
-                <span>Profile & Details</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('edit')}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl transition-all cursor-pointer text-[11px] sm:text-xs ${
-                  activeTab === 'edit'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-extrabold'
-                    : 'text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800'
-                }`}
-              >
-                <Edit3 size={13} />
-                <span>Edit Candidate Info</span>
-              </button>
-            </div>
+          <div className="px-3 sm:px-6 py-2 bg-white dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-bold">
+            <TabPillGlide
+              value={activeTab}
+              onChange={(id) => setActiveTab(id as 'details' | 'edit')}
+              size="xs"
+              items={[
+                { id: 'details', label: 'Profile & Details', icon: <FileText size={13} /> },
+                { id: 'edit', label: 'Edit Candidate Info', icon: <Edit3 size={13} /> },
+              ]}
+            />
 
             <span className="text-[10px] sm:text-[11px] text-slate-500 font-mono hidden sm:inline">
               ID: {trainerToEdit.id?.slice(0, 12)}

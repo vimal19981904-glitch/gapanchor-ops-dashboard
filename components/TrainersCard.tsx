@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import {
   Users,
   RefreshCw,
@@ -204,31 +205,19 @@ export default function TrainersCard({ onRefreshParent, initialTrainers }: Train
 
       {/* 2. Filters & Search (Clean compact Leads-matched controls, no noisy dark shadows) */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-        <div className="grid grid-cols-4 sm:flex items-center gap-1 p-0.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[11px] sm:text-xs font-semibold">
-          {(
-            [
-              { id: 'All', label: 'All' },
-              { id: 'Trainer', label: 'Trainers' },
-              { id: 'Employee', label: 'Support' },
-              { id: 'Both', label: 'Dual Role' },
-            ] as const
-          ).map((tabItem) => {
-            const active = activeRoleFilter === tabItem.id;
-            return (
-              <button
-                key={tabItem.id}
-                type="button"
-                onClick={() => setActiveRoleFilter(tabItem.id)}
-                style={active ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                className={`px-2 sm:px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap text-center ${
-                  active ? '' : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                {tabItem.label}
-              </button>
-            );
-          })}
-        </div>
+        <TabPillGlide
+          value={activeRoleFilter}
+          onChange={(id) => setActiveRoleFilter(id as 'All' | 'Trainer' | 'Employee' | 'Both')}
+          equalWidth
+          size="xs"
+          className="w-full sm:w-auto"
+          items={[
+            { id: 'All', label: 'All' },
+            { id: 'Trainer', label: 'Trainers' },
+            { id: 'Employee', label: 'Support' },
+            { id: 'Both', label: 'Dual Role' },
+          ]}
+        />
 
         <div className="relative flex-1 sm:max-w-xs">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

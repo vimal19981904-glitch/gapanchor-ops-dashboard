@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
+import { SkeletonCalendarMonth } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import {
   format,
   startOfMonth,
@@ -384,7 +386,7 @@ export default function CalendarPage() {
 
   return (
     <div className="min-h-screen w-full bg-[#FAFAFA] dark:bg-[#080c14] text-slate-900 dark:text-slate-100 pb-20 sm:pb-8 overflow-x-hidden">
-      <div className="max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 space-y-3 sm:space-y-4">
+      <div className="w-full max-w-full px-2 sm:px-6 md:px-8 pt-2.5 sm:pt-6 space-y-3 sm:space-y-4">
         {/* ──── TOP iOS CALENDAR HEADER BAR ─────────────────────────────── */}
         <header className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
@@ -434,38 +436,24 @@ export default function CalendarPage() {
             {/* Right: iOS Frosted Action Pill (View / Search / Refresh / + / NavDrawer) */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Desktop View Segmented Pills */}
-              <div className="hidden sm:inline-flex items-center rounded-full p-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
-                {(
-                  [
+              <div className="hidden sm:inline-flex">
+                <TabPillGlide
+                  value={viewMode}
+                  onChange={(id) => {
+                    if (id === 'year') handleOpenYearView();
+                    else {
+                      triggerTransition('animate-ios-zoom-in');
+                      setViewMode(id as any);
+                    }
+                  }}
+                  size="xs"
+                  items={[
                     { id: 'year', label: 'Year' },
                     { id: 'month', label: 'Month' },
                     { id: 'week', label: 'Week' },
                     { id: 'list', label: 'Agenda' },
-                  ] as const
-                ).map((v) => {
-                  const active = viewMode === v.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        if (v.id === 'year') handleOpenYearView();
-                        else {
-                          triggerTransition('animate-ios-zoom-in');
-                          setViewMode(v.id);
-                        }
-                      }}
-                      style={active ? { backgroundColor: '#171717', color: '#FFFFFF' } : undefined}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                        active
-                          ? 'shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
-                      }`}
-                    >
-                      {v.label}
-                    </button>
-                  );
-                })}
+                  ]}
+                />
               </div>
 
               {/* Glass Action Cluster (Search + Refresh + Add Event matching Screenshot 1) */}
@@ -619,12 +607,7 @@ export default function CalendarPage() {
 
         {/* ──── MAIN VIEW AREA ────────────────────────────────────────── */}
         {loading && events.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-12 flex flex-col items-center justify-center gap-3 text-slate-500">
-            <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
-            <p className="text-xs font-medium">
-              Synchronizing schedule from contact@gapanchor.com…
-            </p>
-          </div>
+          <SkeletonCalendarMonth />
         ) : viewMode === 'year' ? (
           <div key={`year-${activeYear}-${animNonce}`}>
             <IosYearView
@@ -682,7 +665,7 @@ export default function CalendarPage() {
                               key={day.toISOString()}
                               onClick={() => setSelectedDate(day)}
                               onDoubleClick={() => handleOpenCreateForDate(day)}
-                              className={`px-0.5 sm:px-1.5 pt-1.5 pb-2.5 flex flex-col gap-1 transition-colors cursor-pointer border-r last:border-r-0 border-slate-100/80 dark:border-slate-800/50 min-w-0 ${
+                              className={`px-0.5 sm:px-1.5 pt-1.5 pb-2.5 sm:min-h-[118px] xl:min-h-[132px] flex flex-col gap-1 transition-colors cursor-pointer border-r last:border-r-0 border-slate-100/80 dark:border-slate-800/50 min-w-0 ${
                                 isSelected && !isTodayDate
                                   ? 'bg-slate-50/90 dark:bg-slate-800/40'
                                   : isCurrentMonth
@@ -740,8 +723,8 @@ export default function CalendarPage() {
                                       }`}
                                     >
                                       <div
-                                        className={`text-[9.5px] sm:text-[11px] font-semibold leading-[1.15] ${
-                                          isCompactChip ? 'truncate' : 'line-clamp-2'
+                                        className={`text-[9.5px] sm:text-[11px] font-semibold leading-[1.15] overflow-hidden ${
+                                          isCompactChip ? 'truncate' : 'line-clamp-2 break-words'
                                         }`}
                                       >
                                         {ev.title}
@@ -949,9 +932,9 @@ export default function CalendarPage() {
                 </div>
               )}
 
-              {/* Selected Day Quick Schedule Beneath Month Grid (Instant Access on Mobile & Desktop) */}
+              {/* Selected Day Quick Schedule Beneath Month Grid on Mobile/Tablet (< xl) */}
               {viewMode === 'month' && (
-                <div className="mt-3 sm:mt-4 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-3">
+                <div className="xl:hidden mt-3 sm:mt-4 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
@@ -1000,6 +983,10 @@ export default function CalendarPage() {
                             ? cleanTeamsMeetingUrl(ev.joinUrl) || ev.joinUrl
                             : ev.joinUrl
                           : null;
+                        const cleanLoc =
+                          ev.location && /^https?:\/\//i.test(ev.location.trim())
+                            ? ev.platformName || 'Online Meeting'
+                            : ev.location;
 
                         return (
                           <div
@@ -1020,10 +1007,10 @@ export default function CalendarPage() {
                                   <span>{formatFullCalTime(ev.start)}</span>
                                   <span>·</span>
                                   <span>{ev.durationText}</span>
-                                  {ev.location && (
+                                  {cleanLoc && (
                                     <>
                                       <span>·</span>
-                                      <span className="truncate max-w-[140px]">{ev.location}</span>
+                                      <span className="truncate max-w-[140px]">{cleanLoc}</span>
                                     </>
                                   )}
                                 </p>
@@ -1062,8 +1049,112 @@ export default function CalendarPage() {
               )}
             </main>
 
-            {/* Desktop Secondary Sidebar (Mailbox Status, Filters & Quick Inspector) */}
+            {/* Desktop Secondary Sidebar (Day Schedule, Mailbox Status & Platform Filters) */}
             <aside className="xl:col-span-3 space-y-4">
+              {/* Desktop Selected Day Schedule (eliminates empty vertical space on xl) */}
+              {viewMode === 'month' && (
+                <div className="hidden xl:flex flex-col bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 tabular-nums"
+                        style={
+                          isToday(selectedDate)
+                            ? { backgroundColor: '#FF3B30', color: '#FFFFFF' }
+                            : { backgroundColor: '#F1F5F9', color: '#0F172A' }
+                        }
+                      >
+                        {format(selectedDate, 'd')}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {format(selectedDate, 'EEEE, d MMM yyyy')}
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          {selectedDayEvents.length === 0
+                            ? 'No meetings scheduled'
+                            : `${selectedDayEvents.length} meeting${
+                                selectedDayEvents.length > 1 ? 's' : ''
+                              }`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {roleScope.canCreate && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCreateForDate(selectedDate)}
+                        style={{ backgroundColor: '#171717', color: '#FFFFFF' }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold hover:opacity-90 cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {selectedDayEvents.length > 0 && (
+                    <div className="space-y-1.5 max-h-[340px] overflow-y-auto pr-0.5">
+                      {selectedDayEvents.map((ev) => {
+                        const palette = getIosEventPalette(ev);
+                        const joinHref = ev.joinUrl
+                          ? ev.platform === 'teams'
+                            ? cleanTeamsMeetingUrl(ev.joinUrl) || ev.joinUrl
+                            : ev.joinUrl
+                          : null;
+                        const cleanLoc =
+                          ev.location && /^https?:\/\//i.test(ev.location.trim())
+                            ? ev.platformName || 'Online Meeting'
+                            : ev.location;
+
+                        return (
+                          <div
+                            key={ev.id}
+                            onClick={() => handleExpandEvent(ev, selectedDate)}
+                            className="p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all cursor-pointer flex items-center justify-between gap-2"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className="w-1 self-stretch rounded-full shrink-0"
+                                style={{ backgroundColor: palette.accent }}
+                              />
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                  {ev.title}
+                                </p>
+                                <p className="text-[10.5px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                                  <span>{formatFullCalTime(ev.start)}</span>
+                                  <span>·</span>
+                                  <span>{ev.durationText}</span>
+                                  {cleanLoc && (
+                                    <>
+                                      <span>·</span>
+                                      <span className="truncate">{cleanLoc}</span>
+                                    </>
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+
+                            {joinHref && (
+                              <a
+                                href={joinHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-900 no-underline shrink-0"
+                              >
+                                Join
+                              </a>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Calendar Account & Permission Scope Card */}
               <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
@@ -1139,9 +1230,10 @@ export default function CalendarPage() {
                           <span>{p.label}</span>
                         </span>
                         <span
+                          style={active ? { backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' } : undefined}
                           className={`text-[10.5px] font-mono px-2 py-0.5 rounded-full ${
                             active
-                              ? 'bg-white/20 text-white'
+                              ? ''
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                           }`}
                         >
@@ -1158,7 +1250,7 @@ export default function CalendarPage() {
       </div>
 
       {/* ──── FLOATING iOS BOTTOM DOCK (Screenshots 1 & 3) ─────────────── */}
-      <div className="fixed bottom-3 left-0 right-0 z-30 px-3 sm:px-6 pointer-events-none flex items-center justify-between max-w-[1440px] mx-auto">
+      <div className="fixed bottom-3 left-0 right-0 z-30 w-full max-w-full px-2 sm:px-6 md:px-8 pointer-events-none flex items-center justify-between">
         <button
           type="button"
           onClick={handleToday}

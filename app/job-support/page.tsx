@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
 import JobSupportModal from '@/components/JobSupportModal';
+import { SkeletonTaskList } from '@/components/ui/Skeleton';
 
 interface Participant {
   id?: string;
@@ -270,7 +271,9 @@ export default function JobSupportOpsPage() {
         {/* Main Job Support Sessions Table (1:1 Training Operations Layout) */}
         <div className="flex-1 bg-slate-900/60 backdrop-blur-md border border-slate-700/40 rounded-2xl overflow-hidden flex flex-col">
           {loading ? (
-            <div className="flex items-center justify-center py-24 text-slate-400">Loading Job Support operations…</div>
+            <div className="p-2.5 sm:p-4">
+              <SkeletonTaskList rows={4} />
+            </div>
           ) : filteredSessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-400 space-y-2">
               <Briefcase className="w-10 h-10 text-slate-600" />

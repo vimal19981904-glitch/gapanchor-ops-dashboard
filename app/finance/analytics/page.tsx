@@ -18,6 +18,8 @@ import IncomeBreakdownDashboard from '@/components/Finance/IncomeBreakdownDashbo
 import AddCollectionModal from '@/components/Finance/AddCollectionModal';
 import SessionFinanceBarChart from '@/components/Finance/SessionFinanceBarChart';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import { SkeletonBlock, SkeletonPulseBars } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 
@@ -480,12 +482,12 @@ export default function FinanceAnalyticsPage() {
 
         {/* Active Sync & Loading Banner */}
         {loading && (
-          <div className="glass-card p-2.5 sm:p-3 rounded-xl flex items-center justify-between border border-white/10 bg-slate-900/60 text-slate-200 font-bold text-xs animate-pulse">
-            <div className="flex items-center gap-2">
-              <Loader2 size={15} className="animate-spin text-slate-400" />
+          <div className="glass-card p-2.5 sm:p-3 rounded-xl flex items-center justify-between border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 font-bold text-xs">
+            <div className="flex items-center gap-2.5">
+              <SkeletonPulseBars className="text-indigo-600 dark:text-cyan-400" />
               <span className="text-xs">Synchronizing Financial Analytics & Statement Records...</span>
             </div>
-            <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">Refreshing Data</span>
+            <SkeletonBlock className="h-3 w-20 rounded-md hidden sm:block" />
           </div>
         )}
 
@@ -603,24 +605,16 @@ export default function FinanceAnalyticsPage() {
 
               {/* Timeframe Granularity Toggle & Calendar Popover Button */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <div className="flex items-center p-0.5 bg-slate-900/80 border border-white/10 rounded-xl gap-0.5 shrink-0">
-                  {[
+                <TabPillGlide
+                  value={timelineGranularity}
+                  onChange={(id) => setTimelineGranularity(id as any)}
+                  size="xs"
+                  items={[
                     { id: 'hourly', label: 'Hourly' },
                     { id: 'day', label: 'Day' },
                     { id: 'weekly', label: 'Weekly' },
-                  ].map((gran) => (
-                    <button
-                      key={gran.id}
-                      onClick={() => setTimelineGranularity(gran.id as any)}
-                      className={`h-7 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${timelineGranularity === gran.id
-                        ? 'bg-white/15 text-white shadow-sm border border-white/20 font-bold'
-                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                        }`}
-                    >
-                      {gran.label}
-                    </button>
-                  ))}
-                </div>
+                  ]}
+                />
 
                 {/* Compact Calendar Button & Floating Popover */}
                 <div className="relative">
@@ -792,24 +786,16 @@ export default function FinanceAnalyticsPage() {
               </div>
 
               {/* View Selector Pills */}
-              <div className="flex rounded-xl p-0.5 border border-white/10 bg-slate-900/80 text-xs font-semibold shrink-0">
-                {[
+              <TabPillGlide
+                value={breakdownView}
+                onChange={(id) => setBreakdownView(id as any)}
+                size="xs"
+                items={[
                   { id: 'combined', label: 'Single Pie' },
                   { id: 'income', label: 'Income' },
                   { id: 'expense', label: 'Expense' },
-                ].map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setBreakdownView(v.id as any)}
-                    className={`h-7 px-2.5 rounded-lg transition-all cursor-pointer text-xs font-semibold ${breakdownView === v.id
-                      ? 'bg-white/15 text-white shadow-sm border border-white/20 font-bold'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                      }`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
+                ]}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
@@ -1079,21 +1065,40 @@ export default function FinanceAnalyticsPage() {
           {/* Table Filter Controls */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-border/60">
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex rounded-xl border border-white/10 p-0.5 bg-slate-900/80">
-                {(['all', 'income', 'expense'] as const).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setFilterType(type)}
-                    className={`h-7 px-2.5 sm:px-3 text-xs font-semibold rounded-lg transition-all cursor-pointer ${filterType === type
-                      ? 'bg-white/15 text-white shadow-sm border border-white/20 font-bold'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                      }`}
-                  >
-                    <span className="sm:hidden">{type === 'all' ? 'All' : type === 'income' ? '↑ Credit' : '↓ Debit'}</span>
-                    <span className="hidden sm:inline">{type === 'all' ? 'All Transactions' : type === 'income' ? '↑ Credit (Income)' : '↓ Debit (Expense)'}</span>
-                  </button>
-                ))}
-              </div>
+              <TabPillGlide
+                value={filterType}
+                onChange={(id) => setFilterType(id as 'all' | 'income' | 'expense')}
+                size="xs"
+                items={[
+                  {
+                    id: 'all',
+                    label: (
+                      <>
+                        <span className="sm:hidden">All</span>
+                        <span className="hidden sm:inline">All Transactions</span>
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'income',
+                    label: (
+                      <>
+                        <span className="sm:hidden">↑ Credit</span>
+                        <span className="hidden sm:inline">↑ Credit (Income)</span>
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'expense',
+                    label: (
+                      <>
+                        <span className="sm:hidden">↓ Debit</span>
+                        <span className="hidden sm:inline">↓ Debit (Expense)</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
 
               {/* Quarter Filter */}
               <select

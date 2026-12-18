@@ -13,6 +13,7 @@ import {
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { NavDrawerButton } from '@/components/NavigationContext';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import { toast } from 'sonner';
 
 // Monochrome Slate / Black-Grey Gradient Palette (Matching Leads Dashboard Dark Mode)
@@ -406,21 +407,16 @@ function AnalyticsModuleCard({
             </div>
           )}
 
-          <div className="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-700/50 text-[11px] sm:text-xs font-bold">
-            {(['daily', 'weekly', 'monthly'] as TimeFrame[]).map((tf) => (
-              <button
-                key={tf}
-                onClick={() => onTimeframeChange(tf)}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg capitalize transition-all ${
-                  timeframe === tf
-                    ? 'bg-gradient-to-b from-slate-200 to-slate-400 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
+          <TabPillGlide
+            value={timeframe}
+            onChange={(id) => onTimeframeChange(id as TimeFrame)}
+            size="xs"
+            items={[
+              { id: 'daily', label: 'Daily' },
+              { id: 'weekly', label: 'Weekly' },
+              { id: 'monthly', label: 'Monthly' },
+            ]}
+          />
         </div>
       </div>
 

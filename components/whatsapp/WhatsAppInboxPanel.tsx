@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { SkeletonListRows, SkeletonPulseBars } from '@/components/ui/Skeleton';
 import {
   ArrowLeft,
   Check,
@@ -367,10 +368,7 @@ export default function WhatsAppInboxPanel({
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
             {loading ? (
-              <div className="p-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
-                Loading WhatsApp conversations...
-              </div>
+              <SkeletonListRows rows={6} compact />
             ) : chats.length === 0 ? (
               <div className="p-6 text-center space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mx-auto">
@@ -538,7 +536,7 @@ export default function WhatsAppInboxPanel({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition disabled:opacity-50"
                     >
                       {syncingLeadId === activeChat.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <SkeletonPulseBars />
                       ) : (
                         <UserPlus className="w-3.5 h-3.5" />
                       )}
@@ -632,7 +630,7 @@ export default function WhatsAppInboxPanel({
                   className="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {sendingReply ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <SkeletonPulseBars />
                   ) : (
                     <Send className="w-3.5 h-3.5" />
                   )}

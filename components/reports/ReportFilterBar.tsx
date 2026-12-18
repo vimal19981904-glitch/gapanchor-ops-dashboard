@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface AssigneeOption {
   id: string;
@@ -296,22 +297,15 @@ export function ReportFilterBar({
       {showAdvanced && (
         <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900">
-              {(['AND', 'OR'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => onChange({ ...filters, logic: mode, page: 1 })}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
-                    (filters.logic || 'AND') === mode
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {mode === 'AND' ? 'Match ALL (AND)' : 'Match ANY (OR)'}
-                </button>
-              ))}
-            </div>
+            <TabPillGlide
+              value={filters.logic || 'AND'}
+              onChange={(mode) => onChange({ ...filters, logic: mode as 'AND' | 'OR', page: 1 })}
+              size="xs"
+              items={[
+                { id: 'AND', label: 'Match ALL (AND)' },
+                { id: 'OR', label: 'Match ANY (OR)' },
+              ]}
+            />
             <Button variant="outline" size="sm" onClick={addCondition}>
               <Plus className="w-3.5 h-3.5" />
               <span>Add Condition</span>

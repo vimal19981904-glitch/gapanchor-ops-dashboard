@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { NavDrawerButton } from '@/components/NavigationContext';
+import { SkeletonChatMessages, SkeletonPulseBars } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import TaskApprovalCard from '@/components/ai-agent/TaskApprovalCard';
 import EmailIntelligenceHub from '@/components/ai-agent/email-agent/EmailIntelligenceHub';
 import type { EmployeeOwnerOption } from '@/lib/ai-agent/task-parser';
@@ -608,32 +610,25 @@ export default function AiAgentWorkspace() {
 
         {/* Native AI Agent Module Selector inside AI Agent (Beta) */}
         <div className="flex items-center justify-between gap-2 shrink-0">
-          <div className="grid grid-cols-2 w-full md:w-auto md:inline-flex rounded-xl border crisp-card-border dark:border-slate-700 p-1 bg-white dark:bg-slate-900/75 gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveAgent('advisor')}
-              className={`inline-flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer min-w-0 ${
-                activeAgent === 'advisor'
-                  ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30'
-                  : 'bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-transparent'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">CRM Advisor &amp; Task Copilot</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveAgent('email')}
-              className={`inline-flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer min-w-0 ${
-                activeAgent === 'email'
-                  ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30'
-                  : 'bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-transparent'
-              }`}
-            >
-              <MailCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Email Intelligence Agent</span>
-            </button>
-          </div>
+          <TabPillGlide
+            value={activeAgent}
+            onChange={(id) => setActiveAgent(id as 'advisor' | 'email')}
+            equalWidth
+            size="sm"
+            className="w-full md:w-auto"
+            items={[
+              {
+                id: 'advisor',
+                label: 'CRM Advisor & Task Copilot',
+                icon: <Sparkles className="w-3.5 h-3.5" />,
+              },
+              {
+                id: 'email',
+                label: 'Email Intelligence Agent',
+                icon: <MailCheck className="w-3.5 h-3.5" />,
+              },
+            ]}
+          />
         </div>
 
         {activeAgent === 'email' ? (
@@ -785,10 +780,7 @@ export default function AiAgentWorkspace() {
           <div className="flex-1 lg:col-span-9 bg-white dark:bg-slate-900/35 border border-slate-200 dark:border-slate-800/80 rounded-xl flex flex-col overflow-hidden min-h-[300px] lg:min-h-[560px] lg:max-h-[calc(100vh-14.5rem)]">
             <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 min-h-0">
               {loadingHistory ? (
-                <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-col items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin text-indigo-600 dark:text-cyan-400" />
-                  Loading LangGraph thread checkpoint...
-                </div>
+                <SkeletonChatMessages rows={3} />
               ) : messages.length === 0 ? (
                 <div className="py-8 sm:py-12 px-2 text-center max-w-lg mx-auto space-y-3">
                   <img
@@ -1028,8 +1020,8 @@ export default function AiAgentWorkspace() {
               )}
 
               {sending && (
-                <div className="flex items-center gap-2 text-xs text-slate-400 p-3 rounded-xl bg-slate-950/50 border border-slate-800 w-fit">
-                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 w-fit">
+                  <SkeletonPulseBars className="text-indigo-600 dark:text-cyan-400" />
                   Running LangGraph StateGraph (read_crm_data → analyze_and_suggest)...
                 </div>
               )}
@@ -1090,7 +1082,7 @@ export default function AiAgentWorkspace() {
                 }`}
               >
                 {voiceState === 'transcribing' ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-cyan-400" />
+                  <SkeletonPulseBars className="text-indigo-600 dark:text-cyan-400" />
                 ) : voiceState === 'listening' ? (
                   <MicOff className="w-4 h-4" />
                 ) : (
@@ -1103,7 +1095,7 @@ export default function AiAgentWorkspace() {
                 className="h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {sending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <SkeletonPulseBars />
                 ) : (
                   <Send className="w-3.5 h-3.5" />
                 )}

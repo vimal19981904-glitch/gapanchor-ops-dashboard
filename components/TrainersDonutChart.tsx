@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Users, Award, BookOpen, UserCheck, Calendar, Sparkles, BarChart2 } from 'lucide-react';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 interface TrainersDonutChartProps {
   trainers: any[];
@@ -97,28 +98,15 @@ export default function TrainersDonutChart({ trainers = [], summary }: TrainersD
           </select>
 
           {!selectedTrainer && (
-            <div className="flex items-center p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold">
-              <button
-                onClick={() => setChartMode('workload')}
-                className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                  chartMode === 'workload'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Workload
-              </button>
-              <button
-                onClick={() => setChartMode('courses')}
-                className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                  chartMode === 'courses'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Courses
-              </button>
-            </div>
+            <TabPillGlide
+              value={chartMode}
+              onChange={(id) => setChartMode(id as 'workload' | 'courses')}
+              size="xs"
+              items={[
+                { id: 'workload', label: 'Workload' },
+                { id: 'courses', label: 'Courses' },
+              ]}
+            />
           )}
         </div>
       </div>

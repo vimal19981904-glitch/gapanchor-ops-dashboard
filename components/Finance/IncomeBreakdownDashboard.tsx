@@ -13,6 +13,7 @@ import LegendItem from './LegendItem';
 import ExpenseChart from './ExpenseChart';
 import CategoryDrillDownModal from './CategoryDrillDownModal';
 import { formatCurrency } from '@/lib/utils';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 
 export default function IncomeBreakdownDashboard() {
   const {
@@ -62,27 +63,21 @@ export default function IncomeBreakdownDashboard() {
           </p>
         </div>
 
-        {/* Time-Based Filtering Controls - Grey Glass Pills */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 self-start sm:self-auto">
-          {[
+        {/* Time-Based Filtering Controls */}
+        <TabPillGlide
+          value={dateRange}
+          onChange={setDateRange}
+          scrollable
+          size="xs"
+          className="self-start sm:self-auto"
+          items={[
             { id: 'week', label: 'Week' },
             { id: 'month', label: 'Month' },
             { id: 'quarter', label: 'Quarter' },
             { id: 'year', label: 'Year' },
             { id: 'all', label: 'All Time' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setDateRange(item.id)}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${dateRange === item.id
-                ? 'bg-blue-600 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] text-white shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.3)] border border-blue-600 dark:border-white/20 backdrop-blur-xl font-bold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.04]'
-                }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
       </div>
 
       {/* KPI Cards (Metric Grid) */}

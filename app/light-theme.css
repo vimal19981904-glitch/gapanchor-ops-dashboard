@@ -781,3 +781,26 @@ html:not(.dark) [role="group"][aria-label="Theme selector"] button[aria-pressed=
     padding-bottom: 6px !important;
   }
 }
+
+/* ─── Unified Tab Pill Glide Protection in Light Mode ─── */
+html:not(.dark) .tab-pill-track {
+  background-color: #F1F5F9 !important;
+  border-color: #E2E8F0 !important;
+}
+
+html:not(.dark) .tab-pill-track .tab-pill-glider {
+  background: #FFFFFF !important;
+  border-color: rgba(203, 213, 225, 0.9) !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+html:not(.dark) .tab-pill-track .tab-pill-btn,
+html:not(.dark) .tab-pill-track .tab-pill-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .tab-pill-track .tab-pill-btn-active {
+  color: #0F172A !important;
+}
