@@ -180,30 +180,25 @@ export default function CalendarWidget() {
     <div className="glass-card animate-slide-up w-full max-w-full overflow-hidden !p-3 sm:!p-6 rounded-2xl sm:rounded-3xl transition-all duration-300">
       {/* Widget Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-border/50">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-            <CalendarIcon size={20} />
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <CalendarIcon size={17} strokeWidth={1.75} className="sm:w-[19px] sm:h-[19px]" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                Upcoming Events
-              </h2>
-              {status.connected ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 max-w-[200px] sm:max-w-none truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="truncate">GapAnchor Calendar ({status.email || 'contact@gapanchor.com'})</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
-                  Scheduled Feed
-                </span>
-              )}
-            </div>
-            <p className="text-[10px] sm:text-xs truncate" style={{ color: 'var(--text-tertiary)' }}>
-              Next schedule batches, client syncs & corporate training sessions
-            </p>
+          <div className="min-w-0 flex items-center gap-2 flex-wrap">
+            <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+              Upcoming Events
+            </h2>
+            {status.connected ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 max-w-[200px] sm:max-w-none truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="truncate">GapAnchor Calendar ({status.email || 'contact@gapanchor.com'})</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                Scheduled Feed
+              </span>
+            )}
           </div>
         </div>
 

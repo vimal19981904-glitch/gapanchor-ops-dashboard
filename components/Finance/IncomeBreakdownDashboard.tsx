@@ -58,9 +58,6 @@ export default function IncomeBreakdownDashboard() {
               <Sparkles size={11} className="text-emerald-500 dark:text-slate-400" /> Revenue Intelligence
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-            Financial revenue breakdown & income streams analysis
-          </p>
         </div>
 
         {/* Time-Based Filtering Controls */}

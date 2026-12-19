@@ -6,6 +6,7 @@ import { MessageSquare, AlertTriangle, Clock, CheckCircle2, Shield, ChevronDown,
 import { formatRelativeTime } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import { TabPillGlide } from '@/components/ui/TabPillGlide';
 import AssignLeadModal from '@/components/AssignLeadModal';
 
 interface Props {
@@ -76,20 +77,15 @@ export default function CommsCard({ commsData, onRefresh, loading, onOpenExcelMo
       <div>
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-4 pb-2.5 sm:pb-4 border-b border-border/50">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-brand-500/15 border border-blue-200 dark:border-brand-500/30 text-blue-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-              <MessageSquare size={16} className="sm:w-5 sm:h-5" />
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+              <MessageSquare size={17} strokeWidth={1.75} className="sm:w-[19px] sm:h-[19px]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Leads Command Center</h2>
-                <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded-full bg-blue-50 dark:bg-cyan-500/10 text-blue-700 dark:text-cyan-400 border border-blue-200 dark:border-cyan-500/20 shrink-0">
-                  {total} Enquiries
-                </span>
-              </div>
-              <p className="text-[10px] sm:text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                WhatsApp & Outlook Sync
-              </p>
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h2 className="text-sm sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Leads Command Center</h2>
+              <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded-full bg-blue-50 dark:bg-cyan-500/10 text-blue-700 dark:text-cyan-400 border border-blue-200 dark:border-cyan-500/20 shrink-0">
+                {total} Enquiries
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap shrink-0">
@@ -131,38 +127,16 @@ export default function CommsCard({ commsData, onRefresh, loading, onOpenExcelMo
             <h4 className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
               Enquiry Threads & Actions
             </h4>
-            <div className="flex items-center gap-1 p-0.5 rounded-full border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900/60 backdrop-blur-xl">
-              <button
-                onClick={() => handleFilterChange('all')}
-                className={`text-[10px] px-2.5 py-1 rounded-full font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
-                  typeFilter === 'all'
-                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] dark:text-white dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/25 dark:backdrop-blur-xl'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => handleFilterChange('training')}
-                className={`flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
-                  typeFilter === 'training'
-                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] dark:text-white dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/25 dark:backdrop-blur-xl'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                Training
-              </button>
-              <button
-                onClick={() => handleFilterChange('job_support')}
-                className={`flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
-                  typeFilter === 'job_support'
-                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200 dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.18] dark:to-white/[0.06] dark:text-white dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/25 dark:backdrop-blur-xl'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                Job Support
-              </button>
-            </div>
+            <TabPillGlide
+              value={typeFilter}
+              onChange={(id) => handleFilterChange(id as 'all' | 'training' | 'job_support')}
+              size="xs"
+              items={[
+                { id: 'all', label: 'All' },
+                { id: 'training', label: 'Training' },
+                { id: 'job_support', label: 'Job Support' },
+              ]}
+            />
           </div>
 
           {paginatedEnquiries.length === 0 ? (

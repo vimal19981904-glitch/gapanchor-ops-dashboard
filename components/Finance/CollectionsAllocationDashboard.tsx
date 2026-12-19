@@ -125,12 +125,6 @@ export default function CollectionsAllocationDashboard({
               <Sparkles size={12} className="text-indigo-400" /> Training Financial Model
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1 font-medium flex items-center gap-1">
-            <Info size={13} className="text-indigo-400 shrink-0" />
-            <span>
-              Client Collections (100%) split into Trainer Cost ({trainerPercentage}%) and Gross Margin ({100 - trainerPercentage}%). Trainer Payable is an accrued liability.
-            </span>
-          </p>
         </div>
 
         {/* Time-Based Filter Toggles & Actions */}

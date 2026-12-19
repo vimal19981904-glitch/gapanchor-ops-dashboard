@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { DollarSign, PlusCircle, Filter, Download, TrendingUp, Eye, Trash2, X, AlertTriangle, Loader2, Info, Maximize2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Wallet, PlusCircle, Filter, Download, TrendingUp, Eye, Trash2, X, AlertTriangle, Loader2, Info, Maximize2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { SkeletonCard } from '@/components/ui/Skeleton';
@@ -149,13 +149,12 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
     <div className="glass-card xl:col-span-2 animate-slide-up !p-2.5 sm:!p-6 rounded-2xl sm:rounded-3xl w-full max-w-full overflow-hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-6">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-            <DollarSign size={18} className="sm:w-[22px] sm:h-[22px]" />
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <Wallet size={17} strokeWidth={1.75} className="sm:w-[19px] sm:h-[19px]" />
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-xl font-extrabold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>Finance & Revenue Intelligence</h2>
-            <p className="text-[10px] sm:text-xs font-medium truncate" style={{ color: 'var(--text-tertiary)' }}>Quarterly Running Totals • Category Breakdown • Outlook Email Auto-Sync Ready</p>
           </div>
         </div>
 
@@ -242,9 +241,6 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider block" style={{ color: 'var(--text-primary)' }}>
                   Income & Expense Breakdown
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  Single Pie Distribution • Income vs. Expense
                 </span>
               </div>
 
@@ -687,27 +683,27 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
       {/* Transaction Detail View Modal */}
       {isDetailOpen && selectedTx && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in"
           onClick={() => setIsDetailOpen(false)}
         >
           <div
-            className="w-full max-w-xl rounded-3xl border border-border bg-[#0b1329] p-6 shadow-2xl animate-slide-up text-white"
+            className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-border bg-[#0b1329] p-4 sm:p-6 shadow-2xl animate-slide-up text-white my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center shadow-lg shrink-0">
-                  <Info size={20} />
+            <div className="flex items-center justify-between pb-3 sm:pb-4 mb-4 sm:mb-5 border-b border-slate-800 gap-2">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                  <Info size={17} strokeWidth={1.75} />
                 </div>
-                <div>
-                  <h3 className="text-lg font-extrabold text-white flex items-center gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-lg font-extrabold text-white flex items-center gap-2 flex-wrap">
                     Transaction Details
                     <span className={selectedTx.type === 'income' ? 'badge-income badge' : 'badge-expense badge'}>
                       {selectedTx.type.toUpperCase()}
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-400 font-mono">
+                  <p className="text-[11px] sm:text-xs text-slate-400 font-mono truncate">
                     ID: {selectedTx.id}
                   </p>
                 </div>
@@ -715,15 +711,15 @@ export default function FinanceCard({ financeData, onOpenModal, onRefresh, loadi
               <button
                 type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Modal Body Info Fields */}
-            <div className="space-y-4 mb-6">
-              <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-surface-2 border border-border/80">
+            <div className="space-y-4 mb-5 sm:mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 sm:p-4 rounded-2xl bg-surface-2 border border-border/80">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Category / Source</span>
                   <span className="text-sm font-extrabold text-white">{selectedTx.sourceOrCategory}</span>

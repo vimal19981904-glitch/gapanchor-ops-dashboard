@@ -696,11 +696,30 @@
     margin-top: 0;
   }
 
-  /* Mobile: Safe area inset for notched iPhones */
+  /* Mobile: Bottom safe area inset only (top stays cleanly below iOS status bar without blur) */
   body {
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: 0px;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+}
+
+/* ─── Global Modal / Drawer Background Scroll Lock (Desktop & iOS Mobile) ─── */
+html:has(div.fixed.inset-0:not([data-no-scroll-lock])),
+body:has(div.fixed.inset-0:not([data-no-scroll-lock])) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+div.fixed.inset-0 {
+  overscroll-behavior: contain;
+}
+
+div.fixed.inset-0.overflow-y-auto,
+div.fixed.inset-0 [class*="overflow-y-auto"] {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 /* ═══════════════════════════════════════════════════════════════

@@ -63,9 +63,6 @@ export default function ExpenseBreakdownDashboard({ refreshTrigger }: { refreshT
               <Sparkles size={11} className="text-blue-500 dark:text-slate-400" /> Enterprise Analytics
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-            Financial breakdown & spending analysis
-          </p>
         </div>
 
         {/* Time-Based Filtering Controls */}

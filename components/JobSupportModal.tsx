@@ -317,20 +317,18 @@ export default function JobSupportModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-700/60 sm:border-amber-500/30 rounded-2xl p-3.5 sm:p-5 md:p-7 max-w-3xl w-full shadow-2xl relative my-2 sm:my-8 space-y-3 sm:space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-slate-900 border border-slate-700/60 sm:border-amber-500/30 rounded-2xl p-3.5 sm:p-5 md:p-7 max-w-3xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl relative my-auto space-y-3 sm:space-y-4">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 sm:pb-3.5">
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="p-1.5 sm:p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-              <Briefcase className="w-4 h-4" />
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5 sm:pb-3.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+              <Briefcase className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-lg font-extrabold text-white leading-tight">
-                {sessionToEdit ? 'Edit Job Support & Finance' : 'New Job Support & Finance'}
-              </h2>
-            </div>
+            <h2 className="text-sm sm:text-lg font-extrabold text-white leading-tight truncate">
+              {sessionToEdit ? 'Edit Job Support & Finance' : 'New Job Support & Finance'}
+            </h2>
           </div>
           <button
             onClick={onClose}

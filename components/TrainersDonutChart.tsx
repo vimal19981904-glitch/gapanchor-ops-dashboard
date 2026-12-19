@@ -65,20 +65,13 @@ export default function TrainersDonutChart({ trainers = [], summary }: TrainersD
     <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-slate-900/90 via-slate-950/80 to-slate-900/90 border border-indigo-500/20 backdrop-blur-xl shadow-2xl space-y-4">
       {/* Top Header & Controls */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-800/80">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/30 text-indigo-400 shrink-0">
-            <Sparkles size={16} />
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <BarChart2 size={16} strokeWidth={1.75} />
           </div>
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-indigo-300 via-cyan-200 to-white bg-clip-text text-transparent flex items-center gap-2">
-              Trainer Status & Operational Distribution
-            </h4>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              {selectedTrainer
-                ? `Individual operational metrics for ${selectedTrainer.name}`
-                : 'Workload & course specialization analytics across all registered staff'}
-            </p>
-          </div>
+          <h4 className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-indigo-300 via-cyan-200 to-white bg-clip-text text-transparent flex items-center gap-2">
+            Trainer Status & Operational Distribution
+          </h4>
         </div>
 
         {/* Controls: Selector & Mode Toggle */}

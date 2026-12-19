@@ -67,23 +67,17 @@ export default function JobSupportCard({ jobSupportData, onRefresh, onOpenModal,
       <div>
         {/* Header (1:1 with Training Operations OpsCard) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-4 pb-2.5 sm:pb-4 border-b border-border/50">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Orange icon badge for logo as requested */}
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Briefcase size={18} className="sm:w-5 sm:h-5" />
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+              <Briefcase size={17} strokeWidth={1.75} className="sm:w-[19px] sm:h-[19px]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Job Support Operations
-                </h2>
-                <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold rounded-full bg-blue-50 dark:bg-brand-500/10 text-blue-700 dark:text-brand-400 border border-blue-200 dark:border-brand-500/20 shrink-0">
-                  {totalLeads} {totalLeads === 1 ? 'Engagement' : 'Engagements'}
-                </span>
-              </div>
-              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Dedicated 1-on-1 Engineer Assignments & Fee Tracking
-              </p>
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h2 className="text-sm sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                Job Support Operations
+              </h2>
+              <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold rounded-full bg-blue-50 dark:bg-brand-500/10 text-blue-700 dark:text-brand-400 border border-blue-200 dark:border-brand-500/20 shrink-0">
+                {totalLeads} {totalLeads === 1 ? 'Engagement' : 'Engagements'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap shrink-0">

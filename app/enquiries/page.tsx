@@ -773,8 +773,8 @@ export default function EnquiriesPage() {
         <div className="relative z-30 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-2xl w-full max-w-full overflow-visible">
           <div className="flex items-center justify-between w-full xl:w-auto gap-2">
             <div className="flex items-start md:items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-              <Link href="/" className="group flex items-center gap-2 p-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all shadow-sm dark:shadow-inner shrink-0">
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              <Link href="/" prefetch={true} className="group flex items-center gap-2 p-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-inner shrink-0">
+                <ArrowLeft className="w-4 h-4 md:group-hover:-translate-x-0.5 transition-transform" />
                 <span className="text-xs font-semibold hidden md:inline">Dashboard</span>
               </Link>
               <div className="flex-1 min-w-0">

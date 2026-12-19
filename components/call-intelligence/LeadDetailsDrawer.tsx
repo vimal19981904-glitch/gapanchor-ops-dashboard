@@ -686,7 +686,7 @@ export function LeadDetailsDrawer({
       {/* 40% Width Drawer Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[540px] md:w-[48vw] lg:w-[42vw] xl:w-[40vw] h-full bg-[#0b1324] border-l border-slate-700/80 shadow-[-20px_0_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-slate-100 animate-in slide-in-from-right duration-300 overscroll-contain"
+        className="w-full max-w-full sm:w-[540px] md:w-[48vw] lg:w-[42vw] xl:w-[40vw] h-[100dvh] bg-[#0b1324] border-l border-slate-700/80 shadow-[-20px_0_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-slate-100 animate-in slide-in-from-right duration-300 overscroll-contain"
       >
         {/* Header */}
         <div className="p-3 sm:p-5 border-b border-slate-800 bg-slate-900/60 backdrop-blur-md flex items-start justify-between shrink-0">
@@ -767,23 +767,18 @@ export function LeadDetailsDrawer({
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/60 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/60 shrink-0 min-w-0">
           <TabPillGlide
             value={activeTab}
             onChange={(id) => setActiveTab(id as 'overview' | 'call_intel' | 'cx')}
             scrollable
             size="xs"
-            className="min-w-0 max-w-full"
+            className="min-w-0 flex-1 max-w-full"
             items={[
               {
                 id: 'overview',
                 icon: <FileText className="w-3.5 h-3.5 text-indigo-500 dark:text-cyan-400" />,
-                label: (
-                  <>
-                    <span className="sm:hidden">Overview</span>
-                    <span className="hidden sm:inline">Inquiry Overview</span>
-                  </>
-                ),
+                label: 'Overview',
               },
               {
                 id: 'call_intel',
@@ -791,7 +786,7 @@ export function LeadDetailsDrawer({
                 label: (
                   <>
                     <span className="sm:hidden">Calls</span>
-                    <span className="hidden sm:inline">Call Intelligence &amp; Battlecards</span>
+                    <span className="hidden sm:inline">Call Intel</span>
                   </>
                 ),
                 badge: enquiry.callScore ? (
@@ -816,7 +811,7 @@ export function LeadDetailsDrawer({
             ]}
           />
 
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <CallVolumeMeter
               enquiryId={enquiry.id}
               initialScore={enquiry.callScore || latestCall?.score || null}
@@ -826,7 +821,7 @@ export function LeadDetailsDrawer({
         </div>
 
         {/* ─── MOBILE ONLY: Status Chips Row (Pending, Unrated in one small row) ─── */}
-        <div className="flex sm:hidden items-center gap-2 px-3 py-1.5 bg-slate-950/40 border-b border-slate-800/60">
+        <div className="flex sm:hidden items-center gap-2 px-3 py-1.5 bg-slate-950/40 border-b border-slate-800/60 shrink-0">
           <DrawerStatusSelect
             value={contactStatus}
             className="h-7 py-0.5 px-2 text-[10px]"
@@ -856,7 +851,7 @@ export function LeadDetailsDrawer({
         </div>
 
         {/* ─── MOBILE ONLY: Action Buttons (In ONE row, compact 32-34px height) ─── */}
-        <div className="flex sm:hidden items-center gap-1.5 px-3 py-1.5 bg-slate-900/60 border-b border-slate-800/80 overflow-x-auto scrollbar-none h-[42px]">
+        <div className="flex sm:hidden items-center gap-1.5 px-3 py-1.5 bg-slate-900/60 border-b border-slate-800/80 overflow-x-auto scrollbar-none h-[42px] shrink-0">
           {enquiry.phone && (() => {
             const cleanPhone = enquiry.phone.replace(/\D/g, '');
             return (

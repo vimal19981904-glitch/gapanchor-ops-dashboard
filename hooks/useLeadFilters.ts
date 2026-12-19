@@ -121,7 +121,10 @@ export function useLeadFilters(basicFilters: BasicLeadQueryFilters) {
 
     const qs = currentParams.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-    window.history.replaceState(null, '', nextUrl);
+    const currUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
   }, [appliedFilters, hydratedFromUrl]);
 
   const updateDraftFilters = useCallback(

@@ -391,25 +391,23 @@ export default function OpsModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/75 backdrop-blur-md z-[9999] flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto animate-fade-in"
+      className="fixed inset-0 bg-black/75 backdrop-blur-md z-[9999] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl rounded-2xl sm:rounded-3xl border border-border p-3.5 sm:p-7 animate-slide-up my-2 sm:my-auto shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-border p-3.5 sm:p-7 animate-slide-up my-auto shadow-2xl"
         style={{ background: '#0b1329' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3.5 mb-4 sm:mb-5 border-b border-border/60">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shadow-md shadow-cyan-500/20 shrink-0">
-              <Calendar size={18} className="sm:w-5 sm:h-5" />
+        <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 sm:mb-5 border-b border-border/60">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+              <Calendar size={17} strokeWidth={1.75} />
             </div>
-            <div>
-              <h3 className="text-sm sm:text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                {sessionToEdit ? 'Edit Training & Finance Session' : 'Schedule Training & Finance Session'}
-              </h3>
-            </div>
+            <h3 className="text-sm sm:text-xl font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+              {sessionToEdit ? 'Edit Training & Finance Session' : 'Schedule Training & Finance Session'}
+            </h3>
           </div>
           <button
             onClick={onClose}
